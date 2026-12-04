@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Marker, Popup } from "maplibre-gl";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
@@ -13,6 +15,9 @@ const EMPTY_SPOTS = [];
 
 export default function MapCanvas({
                                       spots = EMPTY_SPOTS,
+                                      online = navigator.onLine,
+                                      selectedPosition = null,
+                                      selectedAddress = "",
                                       userPosition = null,
                                       focusPosition = null,
                                       mode = "browse",
@@ -22,10 +27,19 @@ export default function MapCanvas({
     const containerRef = useRef(null);
     const mapRef = useRef(null);
     const previousFocusRef = useRef(null);
+    const [searchElement] = useState(() => {
+        const element = document.createElement("button");
 
-    const [online, setOnline] = useState(
-        () => navigator.onLine,
-    );
+        element.type = "button";
+        element.setAttribute(
+            "aria-label",
+            strings.map.searchResult,
+        );
+        element.className =
+            "flex h-touch w-touch items-center justify-center rounded-full border-2 border-ink bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+
+        return element;
+    });
 
     const { instance, status, retry } = useMapInstance(
         containerRef,
@@ -34,24 +48,44 @@ export default function MapCanvas({
 
     const targetPosition = mode === "booked"
         ? bookedSpot?.position
-        : focusPosition;
+        : focusPosition ?? selectedPosition;
 
     const validTarget = isPosition(targetPosition);
     const targetLongitude = validTarget ? targetPosition[0] : null;
     const targetLatitude = validTarget ? targetPosition[1] : null;
 
     useEffect(() => {
-        const handleOnline = () => setOnline(true);
-        const handleOffline = () => setOnline(false);
+        if (
+            !instance ||
+            instance !== mapRef.current ||
+            mode !== "browse" ||
+            !isPosition(selectedPosition)
+        ) {
+            return;
+        }
 
-        window.addEventListener("online", handleOnline);
-        window.addEventListener("offline", handleOffline);
+        const popup = new Popup({
+            closeButton: false,
+        }).setText(selectedAddress);
+
+        const marker = new Marker({
+            element: searchElement,
+            anchor: "center",
+        })
+            .setLngLat(selectedPosition)
+            .setPopup(popup)
+            .addTo(instance);
 
         return () => {
-            window.removeEventListener("online", handleOnline);
-            window.removeEventListener("offline", handleOffline);
+            marker.remove();
         };
-    }, []);
+    }, [
+        instance,
+        mode,
+        selectedPosition,
+        selectedAddress,
+        searchElement,
+    ]);
 
     useEffect(() => {
         if (
@@ -128,6 +162,14 @@ export default function MapCanvas({
                 aria-label={strings.nav.map}
             />
 
+            {createPortal(
+                <span
+                    className="size-3 rounded-full bg-ink"
+                    aria-hidden="true"
+                />,
+                searchElement,
+            )}
+
             {instance && instance === mapRef.current && (
                 <MapPositionMarkers
                     map={instance}
@@ -141,7 +183,11 @@ export default function MapCanvas({
                 <div className="absolute inset-x-4 top-4 z-10 mx-auto max-w-xl">
                     <MapMessage
                         status={status}
-                        onRetry={status === "error" ? retry : undefined}
+                        onRetry={
+                            status === "error"
+                                ? retry
+                                : undefined
+                        }
                     >
                         {status === "error"
                             ? strings.map.basemapError
