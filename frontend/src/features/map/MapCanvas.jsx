@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Marker, Popup } from "maplibre-gl";
-import { MapPinIcon } from "@phosphor-icons/react";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
@@ -93,7 +92,6 @@ export default function MapCanvas({
             />
 
             {createPortal(
-                <MapPinIcon
                     size={32}
                     weight="bold"
                     aria-hidden="true"
