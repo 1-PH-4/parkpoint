@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Marker, Popup } from "maplibre-gl";
+import { MapPinIcon } from "@phosphor-icons/react";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
@@ -27,7 +28,11 @@ export default function MapCanvas({
         const element = document.createElement("button");
 
         element.type = "button";
-        element.setAttribute("aria-label", strings.map.searchResult);
+        element.setAttribute(
+            "aria-label",
+            strings.map.searchResult,
+        );
+
         element.className =
             "flex h-touch w-touch items-center justify-center border-0 bg-transparent text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
@@ -35,7 +40,9 @@ export default function MapCanvas({
     });
 
     useEffect(() => {
-        if (!instance || instance !== mapRef.current) return;
+        if (!instance || instance !== mapRef.current) {
+            return;
+        }
 
         const detach = attachSpotLayers(
             instance,
@@ -44,8 +51,9 @@ export default function MapCanvas({
         );
 
         return () => {
-            // Map removal already releases its layers and handlers.
-            if (instance === mapRef.current) detach();
+            if (instance === mapRef.current) {
+                detach();
+            }
         };
     }, [instance, spots]);
 
@@ -58,15 +66,16 @@ export default function MapCanvas({
             return;
         }
 
+        const popup = new Popup({
+            closeButton: false,
+        }).setText(selectedAddress);
+
         const marker = new Marker({
             element: searchElement,
             anchor: "bottom",
         })
             .setLngLat(selectedPosition)
-            .setPopup(
-                new Popup({ closeButton: false })
-                    .setText(selectedAddress),
-            )
+            .setPopup(popup)
             .addTo(instance);
 
         instance.flyTo({
@@ -75,7 +84,9 @@ export default function MapCanvas({
             duration: 1200,
         });
 
-        return () => marker.remove();
+        return () => {
+            marker.remove();
+        };
     }, [
         instance,
         selectedPosition,
@@ -92,6 +103,7 @@ export default function MapCanvas({
             />
 
             {createPortal(
+                <MapPinIcon
                     size={32}
                     weight="bold"
                     aria-hidden="true"
@@ -103,7 +115,11 @@ export default function MapCanvas({
                 <div className="absolute inset-x-4 top-4 z-10 mx-auto max-w-xl">
                     <MapMessage
                         status={status}
-                        onRetry={status === "error" ? retry : undefined}
+                        onRetry={
+                            status === "error"
+                                ? retry
+                                : undefined
+                        }
                     >
                         {status === "error"
                             ? strings.map.basemapError
