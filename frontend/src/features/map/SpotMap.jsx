@@ -61,7 +61,7 @@ export default function SpotMap() {
     return (
         <section
             aria-label={strings.nav.map}
-            className="fixed inset-x-0 top-0 flex h-dvh flex-col overflow-hidden bg-surface"
+            className="flex h-full flex-col overflow-hidden bg-surface"
         >
             <header className="z-20 shrink-0 border-b border-border bg-surface p-4">
                 <div className="mx-auto w-full max-w-xl">

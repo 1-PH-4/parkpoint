@@ -5,6 +5,14 @@ export const strings = {
         profile: "Profil",
     },
 
+    bookings: {
+        title: "Moje rezervácie",
+    },
+
+    profile: {
+        title: "Môj profil",
+    },
+
     map: {
         title: "ParkPoint",
         searchLabel: "Vyhľadať adresu",

@@ -198,6 +198,7 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
 
   --spacing-touch: 44px;
   --spacing-gutter: 16px;
+  --spacing-safe-bottom: env(safe-area-inset-bottom);
 }
 
 @layer base {

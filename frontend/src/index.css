@@ -117,6 +117,7 @@
 
   --spacing-touch: 44px;
   --spacing-gutter: 16px;
+  --spacing-safe-bottom: env(safe-area-inset-bottom);
 }
 
 @layer base {
