@@ -1,62 +1,44 @@
-import { Popup } from "maplibre-gl";
-import { strings } from "../../lib/strings";
-import { formatPrice } from "../../lib/formatPrice";
 import { getMapColors } from "./mapStyle";
+import { createSpotRing, isPosition } from "./mapPosition";
 
 const SOURCE = "parkpoint-spots";
 const FILL = "parkpoint-spots-fill";
 const OUTLINE = "parkpoint-spots-outline";
 
-const RADIUS_METERS = 75;
-const EARTH_RADIUS_METERS = 6371008.8;
-const SEGMENTS = 64;
-
-function circleCoordinates([longitude, latitude]) {
-    const lat = latitude * Math.PI / 180;
-    const lon = longitude * Math.PI / 180;
-    const distance = RADIUS_METERS / EARTH_RADIUS_METERS;
-    const coordinates = [];
-
-    for (let index = 0; index < SEGMENTS; index += 1) {
-        const bearing = index / SEGMENTS * Math.PI * 2;
-
-        const targetLat = Math.asin(
-            Math.sin(lat) * Math.cos(distance) +
-            Math.cos(lat) * Math.sin(distance) * Math.cos(bearing),
-        );
-
-        const targetLon = lon + Math.atan2(
-            Math.sin(bearing) * Math.sin(distance) * Math.cos(lat),
-            Math.cos(distance) - Math.sin(lat) * Math.sin(targetLat),
-        );
-
-        coordinates.push([
-            targetLon * 180 / Math.PI,
-            targetLat * 180 / Math.PI,
-        ]);
-    }
-
-    coordinates.push([...coordinates[0]]);
-    return coordinates;
-}
-
-export function attachSpotLayers(map, spots, container) {
+export function attachSpotLayers(
+    map,
+    spots,
+    container,
+    onSpotClick,
+) {
     const colors = getMapColors(container);
-    let popup = null;
+
+    const validSpots = (Array.isArray(spots) ? spots : []).filter(
+        (spot) => (
+            spot &&
+            (
+                typeof spot.id === "string" ||
+                (
+                    typeof spot.id === "number" &&
+                    Number.isFinite(spot.id)
+                )
+            ) &&
+            isPosition(spot.position)
+        ),
+    );
 
     map.addSource(SOURCE, {
         type: "geojson",
         data: {
             type: "FeatureCollection",
-            features: spots.map((spot) => ({
+            features: validSpots.map((spot, index) => ({
                 type: "Feature",
                 properties: {
-                    name: spot.name,
-                    price: spot.price,
+                    spotIndex: index,
                 },
                 geometry: {
                     type: "Polygon",
-                    coordinates: [circleCoordinates(spot.position)],
+                    coordinates: [createSpotRing(spot.position)],
                 },
             })),
         },
@@ -66,7 +48,9 @@ export function attachSpotLayers(map, spots, container) {
         id: FILL,
         type: "fill",
         source: SOURCE,
-        paint: { "fill-color": colors.spotFill },
+        paint: {
+            "fill-color": colors.spotFill,
+        },
     });
 
     map.addLayer({
@@ -79,52 +63,51 @@ export function attachSpotLayers(map, spots, container) {
         },
     });
 
-    const showSpot = (event) => {
-        const feature = event.features?.[0];
-        if (!feature) return;
+    const handleClick = (event) => {
+        if (typeof onSpotClick !== "function") return;
 
-        popup?.remove();
+        const index = event.features?.[0]?.properties?.spotIndex;
 
-        const content = document.createElement("div");
-        content.className = "font-sans text-body-sm text-ink";
+        if (!Number.isInteger(index)) return;
 
-        const title = document.createElement("strong");
-        title.textContent = feature.properties.name;
+        const spot = validSpots[index];
 
-        const price = document.createElement("p");
-        price.className = "text-num-sm";
-        price.textContent =
-            `${formatPrice(Number(feature.properties.price))} ${strings.common.perHour}`;
-
-        content.append(title, price);
-
-        popup = new Popup({ closeButton: false })
-            .setLngLat(event.lngLat)
-            .setDOMContent(content)
-            .addTo(map);
+        if (spot) {
+            onSpotClick(spot.id);
+        }
     };
 
-    const enter = () => {
-        map.getCanvas().classList.add("cursor-pointer");
+    const handleEnter = () => {
+        if (typeof onSpotClick === "function") {
+            map.getCanvas().classList.add("cursor-pointer");
+        }
     };
 
-    const leave = () => {
+    const handleLeave = () => {
         map.getCanvas().classList.remove("cursor-pointer");
     };
 
-    map.on("click", FILL, showSpot);
-    map.on("mouseenter", FILL, enter);
-    map.on("mouseleave", FILL, leave);
+    map.on("click", FILL, handleClick);
+    map.on("mouseenter", FILL, handleEnter);
+    map.on("mouseleave", FILL, handleLeave);
 
     return () => {
-        popup?.remove();
-        map.off("click", FILL, showSpot);
-        map.off("mouseenter", FILL, enter);
-        map.off("mouseleave", FILL, leave);
-        leave();
+        map.off("click", FILL, handleClick);
+        map.off("mouseenter", FILL, handleEnter);
+        map.off("mouseleave", FILL, handleLeave);
 
-        if (map.getLayer(OUTLINE)) map.removeLayer(OUTLINE);
-        if (map.getLayer(FILL)) map.removeLayer(FILL);
-        if (map.getSource(SOURCE)) map.removeSource(SOURCE);
+        handleLeave();
+
+        if (map.getLayer(OUTLINE)) {
+            map.removeLayer(OUTLINE);
+        }
+
+        if (map.getLayer(FILL)) {
+            map.removeLayer(FILL);
+        }
+
+        if (map.getSource(SOURCE)) {
+            map.removeSource(SOURCE);
+        }
     };
 }
