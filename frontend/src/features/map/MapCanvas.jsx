@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Marker, Popup } from "maplibre-gl";
-import { MapPin, Minus, Plus } from "@phosphor-icons/react";
+import { MapPin } from "@phosphor-icons/react";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
@@ -77,10 +77,12 @@ export default function MapCanvas({
         });
 
         return () => marker.remove();
-    }, [instance, selectedPosition, selectedAddress, searchElement]);
-
-    const controlsDisabled =
-        !instance || instance !== mapRef.current;
+    }, [
+        instance,
+        selectedPosition,
+        selectedAddress,
+        searchElement,
+    ]);
 
     return (
         <>
@@ -98,34 +100,6 @@ export default function MapCanvas({
                 />,
                 searchElement,
             )}
-
-            <div
-                role="group"
-                aria-label={strings.nav.map}
-                className="absolute bottom-16 right-4 z-10 flex flex-col overflow-hidden rounded-md border border-border-strong bg-surface"
-            >
-                <button
-                    type="button"
-                    aria-label={strings.map.zoomIn}
-                    disabled={controlsDisabled}
-                    onClick={() => mapRef.current?.zoomIn()}
-                    className="flex h-touch w-touch items-center justify-center text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:text-ink-subtle"
-                >
-                    <Plus size={20} weight="bold" aria-hidden="true" />
-                </button>
-
-                <div className="border-t border-border" />
-
-                <button
-                    type="button"
-                    aria-label={strings.map.zoomOut}
-                    disabled={controlsDisabled}
-                    onClick={() => mapRef.current?.zoomOut()}
-                    className="flex h-touch w-touch items-center justify-center text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:text-ink-subtle"
-                >
-                    <Minus size={20} weight="bold" aria-hidden="true" />
-                </button>
-            </div>
 
             {online && status !== "ready" && (
                 <div className="absolute inset-x-4 top-4 z-10 mx-auto max-w-xl">
