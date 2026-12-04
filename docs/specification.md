@@ -133,7 +133,7 @@ Otvorí sa z formulára Pridať miesto alebo Upraviť miesto. Má dve časti.
 
 **Týždenný rozvrh.** Pre každý deň v týždni prepínač dostupnosti a ľubovoľný počet časových okien (napríklad 07:00 – 09:00 a 17:00 – 22:00). Okná v jednom dni sa neprekrývajú. Okno, ktorého koniec je skôr ako začiatok, pokračuje do nasledujúceho dňa. Nové okno sa pridáva v samostatnom okne „Pravidelné okno" s časom od a do. Rozvrh sa uloží tlačidlom „Uložiť rozvrh". Jednorazové okná sa v rozvrhu nezobrazujú.
 
-**Kalendár.** Mesačný kalendár, v ktorom sú označené dni s aspoň jedným dostupným oknom. Po výbere dňa sa pod kalendárom zobrazí zoznam všetkého v ten deň: pravidelné okná s možnosťou „Zablokovať" (len pre tento deň, rozvrh sa nezmení), zablokované pravidelné okná s možnosťou „Zrušiť blok", jednorazové okná s možnosťou „Odstrániť" a potvrdené rezervácie. Tlačidlo „Pridať jednorazové okno" otvorí okno „Jednorazové okno" pre vybraný dátum.
+**Kalendár.** Mesačný kalendár, v ktorom sú označené dni s aspoň jedným dostupným oknom. Po výbere dňa sa pod kalendárom zobrazí zoznam všetkého v ten deň: pravidelné okná s možnosťou „Zablokovať" (len pre tento deň, rozvrh sa nezmení), zablokované pravidelné okná s možnosťou „Aktivovať", jednorazové okná s možnosťou „Odstrániť" a potvrdené rezervácie. Tlačidlo „Pridať jednorazové okno" otvorí okno „Jednorazové okno" pre vybraný dátum.
 
 Blok sa nedá vytvoriť na čas, v ktorom je už potvrdená rezervácia. Zablokovaný čas sa zákazníkom nezobrazuje ako dostupný. Blok sa líši od dočasného pozastavenia, ktoré vypne celú ponuku. Zmena rozvrhu ani kalendára nemení potvrdené rezervácie.
 

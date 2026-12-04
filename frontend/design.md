@@ -254,7 +254,7 @@ Global rules. A control edge is 1.5px `border-strong`; a card or grouped list is
 
 **Listing card.** `surface`, 1px `border`, `radius-lg`, clipped, with no padding of its own: the photo spans the full width at the top, and a `p-4` block below holds a title row (name in `heading` truncated to one line, the status badge, the row menu), the address in `body-sm` `ink-muted`, and the price in `num-md` with `€ / hod`.
 
-**Nearest-spot card.** Compact and horizontal: `surface`, 1px `border`, `radius-lg`, `p-3`, `gap-3`. A 72 x 54px thumbnail at `radius-sm`, then the street address in `heading`, the distance alone in `body-sm` `ink-muted` (`180 m`, never a walking time — the customer arrives by car), the price in `num-md` with `€ / hod`, and a `CaretRight` 20 at the right edge. One tap target, opening the spot sheet. Two stack with `gap-2` at a `gutter` inset.
+**Nearest-spot card.** Compact and horizontal: `surface`, 1px `border`, `radius-lg`, `p-3`, `gap-3`. A 96 x 72px thumbnail (4:3) at `radius-sm`, as tall as the three text lines beside it, then the street address in `heading`, the distance alone in `body-sm` `ink-muted` (`180 m`, never a walking time — the customer arrives by car), the price in `num-md` with `€ / hod`, and a `CaretRight` 20 at the right edge. One tap target, opening the spot sheet. Two stack with `gap-2` at a `gutter` inset.
 
 **Row menu.** `DotsThreeVertical` 24 `ink` in a 44px target with negative margins so the row does not grow, at the top right of every listing card, owner list row, vehicle card and payment-method card. It opens that item's actions and **never** the detail where there is one: the card itself is the tap target for the detail, so one gesture always means one thing. On vehicle and payment-method cards the menu is the only tap target. The popup it opens is a `surface` `radius-lg` panel with `shadow-card`, beside the ⋮, closing on a tap outside. Reservation cards do not have a row menu (see Reservation card).
 
@@ -344,7 +344,7 @@ Availability has two layers: a **weekly schedule** that repeats every week, and 
 
 Under the card the selected day in `heading` ("Štvrtok 10. 12.") and a grouped list of everything on that day, one 64px list row each, with an icon 24 `ink-muted`, the time range in `body` with `.tnum`, its source in `body-sm` `ink-muted`, and at most one text action at the right in `button-sm` `ink`:
 - recurring window: `ArrowClockwise`, "Pravidelné, každý štvrtok", action "Zablokovať" (blocks it for this date only);
-- recurring window blocked for this date: the same row with the time in `ink-muted` and struck through, "Pravidelné, zablokované na tento deň", action "Zrušiť blok";
+- recurring window blocked for this date: the same row with the time in `ink-muted` and struck through, "Pravidelné, zablokované na tento deň", action "Aktivovať";
 - one-off window: `Plus`, "Jednorazové okno", action "Odstrániť";
 - confirmed reservation: `CalendarCheck`, "Rezervácia, KE 412 BC", no action.
 
