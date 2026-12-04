@@ -1,434 +1,218 @@
+import { useMemo, useState } from "react";
+import { MagnifyingGlass, X } from "@phosphor-icons/react";
 
-import { useState, useEffect } from "react";
-import {
-    MapContainer,
-    TileLayer,
-    Marker,
-    Popup,
-    useMap
-} from "react-leaflet";
+import { strings } from "../../lib/strings";
+import MapCanvas from "./MapCanvas";
+import MapMessage from "./MapMessage";
+import { useAddressSearch, useOnline, useSpots } from "./useMapData";
 
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-
-// Súradnice Košíc
-const INITIAL_POSITION = [48.718950849, 21.251254255];
-
-// API kľúč nastav vo frontend/.env ako VITE_MAPY_API_KEY
-const MAPY_API_KEY = import.meta.env.VITE_MAPY_API_KEY;
-
-// Ikonka parkovacieho miesta
-const parkingIcon = new L.Icon({
-    iconUrl: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/marker-icon.png",
-    shadowUrl: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/marker-shadow.png",
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-});
-
-// Ikonka vyhľadanej adresy
-const searchIcon = new L.Icon({
-    iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-orange.png",
-    shadowUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-orange.png",
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-});
-
-// Parkovacie miesta
-const parkingSpots = [
-    {
-        id: 1,
-        name: "Parkovacie miesto 1",
-        position: [48.718950849, 21.251254255],
-        price: "2,50 € / hodina",
-    },
-];
-
-// Mapy.com vracia názov miesta a doplňujúcu lokalitu.
 function getAddress(place) {
-    return [place.name, place.location]
-        .filter(Boolean)
-        .filter((value, index, array) => array.indexOf(value) === index)
+    return [...new Set([place.name, place.location].filter(Boolean))]
         .join(", ");
 }
 
-// Komponent na presunutie mapy
-function MapMover({ position }) {
-    const map = useMap();
-
-    useEffect(() => {
-        if (position) {
-            map.flyTo(position, 17, {
-                duration: 1.2
-            });
-        }
-    }, [position, map]);
-
-    return null;
-}
-
 export default function SpotMap() {
+    const online = useOnline();
+    const spots = useSpots(online);
 
-    const [inputValue, setInputValue] = useState("");
-    const [suggestions, setSuggestions] = useState([]);
+    const [query, setQuery] = useState("");
     const [selectedPlace, setSelectedPlace] = useState(null);
-    const [selectedPosition, setSelectedPosition] = useState(null);
+    const [suggestionsOpen, setSuggestionsOpen] = useState(false);
 
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+    const search = useAddressSearch(query, selectedPlace, online);
 
-    // Automatické vyhľadávanie počas písania
-    useEffect(() => {
+    const selectedPosition = useMemo(
+        () => selectedPlace
+            ? [selectedPlace.position.lon, selectedPlace.position.lat]
+            : null,
+        [selectedPlace],
+    );
 
-        if (selectedPlace || inputValue.trim().length < 3) {
-            setSuggestions([]);
-            setLoading(false);
-            return;
-        }
-
-        const controller = new AbortController();
-
-        const timeout = setTimeout(async () => {
-
-            try {
-                setLoading(true);
-                setError("");
-
-                if (!MAPY_API_KEY) {
-                    throw new Error("Chýba Mapy.com API kľúč. Skontroluj frontend/.env.");
-                }
-
-                const params = new URLSearchParams({
-                    apikey: MAPY_API_KEY,
-                    query: inputValue.trim(),
-                    limit: "5",
-                    lang: "sk",
-                    locality: "SK",
-                    preferNear: `${INITIAL_POSITION[1]},${INITIAL_POSITION[0]}`
-                });
-
-                // Mapy.com Suggest API – našeptávanie počas písania.
-                const response = await fetch(
-                    `https://api.mapy.com/v1/suggest?${params}`,
-                    { signal: controller.signal }
-                );
-
-                if (!response.ok) {
-                    const errorText = await response.text();
-
-                    console.error("Mapy.com API chyba:", {
-                        status: response.status,
-                        response: errorText
-                    });
-
-                    throw new Error(
-                        `Mapy.com API chyba ${response.status}: ${errorText}`
-                    );
-                }
-
-                const data = await response.json();
-
-                // Mapy.com vracia výsledky v poli "items".
-                const results = Array.isArray(data.items) ? data.items : [];
-
-                setSuggestions(results);
-
-                if (results.length === 0) {
-                    setError("Nenašli sa žiadne adresy.");
-                }
-
-            } catch (err) {
-                if (err.name !== "AbortError") {
-                    console.error(err);
-                    setError(err.message);
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setLoading(false);
-                }
-            }
-
-        }, 400);
-
-        return () => {
-            clearTimeout(timeout);
-            controller.abort();
-        };
-
-    }, [inputValue, selectedPlace]);
-
-    // Výber adresy
     const selectPlace = (place) => {
-
-        // Mapy.com vracia súradnice v place.position (lon, lat).
-        const position = [place.position.lat, place.position.lon];
-
-        const address = getAddress(place);
-
-        setInputValue(address);
         setSelectedPlace(place);
-        setSelectedPosition(position);
-
-        setSuggestions([]);
-        setError("");
+        setQuery(getAddress(place));
+        setSuggestionsOpen(false);
     };
 
-    // Vymazanie adresy a vyhľadávacieho pinu
     const clearSearch = () => {
-        setInputValue("");
+        setQuery("");
         setSelectedPlace(null);
-        setSelectedPosition(null);
-        setSuggestions([]);
-        setError("");
-        setLoading(false);
+        setSuggestionsOpen(false);
     };
 
-    // Enter vyberie prvý návrh
-    const handleKeyDown = (event) => {
-        if (event.key === "Enter" && suggestions.length > 0) {
-            selectPlace(suggestions[0]);
-        }
+    const showResults =
+        suggestionsOpen && search.status === "ready";
 
-        if (event.key === "Escape") {
-            setSuggestions([]);
-        }
+    const searchMessages = {
+        loading: strings.map.searching,
+        empty: strings.map.noResults,
+        error: strings.map.searchError,
+        unavailable: strings.map.searchUnavailable,
     };
+
+    const spotsMessages = {
+        loading: strings.map.loading,
+        error: strings.map.error,
+        empty: strings.map.empty,
+    };
+
+    const searchMessage = searchMessages[search.status];
 
     return (
-        <div style={{
-            width: "100vw",
-            height: "100vh",
-            position: "fixed",
-            top: 0,
-            left: 0,
-            overflow: "hidden"
-        }}>
+        <section
+            aria-label={strings.nav.map}
+            className="fixed inset-x-0 top-0 flex h-dvh flex-col overflow-hidden bg-surface"
+        >
+            <header className="z-20 shrink-0 border-b border-border bg-surface p-4">
+                <div className="mx-auto w-full max-w-xl">
+                    <h1 className="mb-3 text-center font-sans text-title-lg font-extrabold tracking-tight text-accent">
+                        {strings.map.title}
+                    </h1>
 
-            {/* Mapa na celú obrazovku */}
-            <MapContainer
-                center={INITIAL_POSITION}
-                zoom={14}
-                zoomControl={true}
-                style={{
-                    width: "100%",
-                    height: "100%"
-                }}
-            >
+                    <div className="relative">
+                        <div className="flex min-h-14 items-center gap-2 rounded-full border-2 border-border-strong bg-surface pl-4 pr-1 focus-within:border-accent">
+                            <MagnifyingGlass
+                                size={20}
+                                weight="bold"
+                                aria-hidden="true"
+                                className="shrink-0 text-ink-muted"
+                            />
 
-                <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                    className="dark-map"
-                />
+                            <label htmlFor="map-address" className="sr-only">
+                                {strings.map.searchLabel}
+                            </label>
 
-                <MapMover position={selectedPosition} />
-
-                {/* Pôvodné parkovacie miesta */}
-                {parkingSpots.map((spot) => (
-                    <Marker
-                        key={spot.id}
-                        position={spot.position}
-                        icon={parkingIcon}
-                    >
-                        <Popup>
-                            <strong>{spot.name}</strong>
-                            <br />
-                            Cena: {spot.price}
-                            <br />
-                            Ukážkové parkovacie miesto
-                        </Popup>
-                    </Marker>
-                ))}
-
-                {/* Vyhľadaná adresa */}
-                {selectedPosition && (
-                    <Marker
-                        position={selectedPosition}
-                        icon={searchIcon}
-                    >
-                        <Popup>
-                            <strong>Vyhľadané miesto</strong>
-                            <br />
-                            {inputValue}
-                        </Popup>
-                    </Marker>
-                )}
-
-            </MapContainer>
-
-            {/* Vyhľadávací panel */}
-            <div style={{
-                position: "absolute",
-                top: "16px",
-                left: "50%",
-                transform: "translateX(-50%)",
-                width: "min(600px, calc(100% - 32px))",
-                zIndex: 1000,
-                fontFamily: "Arial, sans-serif"
-            }}>
-
-                <div style={{
-                    display: "flex",
-                    alignItems: "center",
-                    background: "white",
-                    borderRadius: "12px",
-                    boxShadow: "0 2px 12px rgba(0,0,0,0.25)",
-                    padding: "5px 8px",
-                    gap: "8px"
-                }}>
-
-                    {/* Ikonka lupy */}
-                    <span style={{
-                        fontSize: "21px",
-                        paddingLeft: "8px",
-                        color: "#666"
-                    }}>
-                        <icon name="search" />
-                    </span>
-
-                    {/* Vstupné pole */}
-                    <input
-                        type="text"
-                        value={inputValue}
-                        onChange={(e) => {
-                            setInputValue(e.target.value);
-                            setSelectedPlace(null);
-                            setSelectedPosition(null);
-                            setError("");
-                        }}
-                        onKeyDown={handleKeyDown}
-                        placeholder="Vyhľadať miesto alebo adresu..."
-                        style={{
-                            flex: 1,
-                            minWidth: 0,
-                            padding: "13px 5px",
-                            border: "none",
-                            outline: "none",
-                            fontSize: "15px",
-                            background: "transparent",
-                            color: "#333"
-                        }}
-                    />
-
-                    {/* Načítavanie */}
-                    {loading && (
-                        <span style={{
-                            fontSize: "12px",
-                            color: "#777"
-                        }}>
-                            Hľadám...
-                        </span>
-                    )}
-
-                    {/* Vymazanie */}
-                    {inputValue && (
-                        <button
-                            onClick={clearSearch}
-                            title="Vymazať vyhľadávanie"
-                            style={{
-                                border: "none",
-                                background: "transparent",
-                                fontSize: "22px",
-                                color: "#777",
-                                cursor: "pointer",
-                                padding: "5px 10px"
-                            }}
-                        >
-                            ×
-                        </button>
-                    )}
-
-                </div>
-
-                {/* Zoznam návrhov */}
-                {suggestions.length > 0 && (
-                    <div style={{
-                        background: "white",
-                        marginTop: "5px",
-                        borderRadius: "10px",
-                        boxShadow: "0 3px 12px rgba(0,0,0,0.2)",
-                        overflow: "hidden"
-                    }}>
-
-                        {suggestions.map((place, index) => (
-                            <button
-                                key={`${place.name}-${place.position?.lon}-${place.position?.lat}-${index}`}
-                                onClick={() => selectPlace(place)}
-                                style={{
-                                    width: "100%",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "14px",
-                                    padding: "13px 16px",
-                                    border: "none",
-                                    borderBottom: index !== suggestions.length - 1
-                                        ? "1px solid #eee"
-                                        : "none",
-                                    background: "white",
-                                    textAlign: "left",
-                                    cursor: "pointer",
-                                    color: "#333"
+                            <input
+                                id="map-address"
+                                type="text"
+                                inputMode="search"
+                                enterKeyHint="search"
+                                autoComplete="off"
+                                spellCheck={false}
+                                value={query}
+                                placeholder={strings.map.searchPlaceholder}
+                                aria-controls={
+                                    showResults ? "map-suggestions" : undefined
+                                }
+                                aria-describedby={
+                                    searchMessage ? "map-search-status" : undefined
+                                }
+                                className="min-w-0 flex-1 appearance-none border-0 bg-transparent py-3 text-body text-ink outline-none placeholder:text-ink-muted focus-visible:outline-none"
+                                onChange={(event) => {
+                                    setQuery(event.target.value);
+                                    setSelectedPlace(null);
+                                    setSuggestionsOpen(true);
                                 }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.background = "#f3f6fa";
+                                onFocus={() => setSuggestionsOpen(true)}
+                                onKeyDown={(event) => {
+                                    if (
+                                        event.key === "Enter" &&
+                                        showResults &&
+                                        search.results.length
+                                    ) {
+                                        event.preventDefault();
+                                        selectPlace(search.results[0]);
+                                    }
+
+                                    if (event.key === "Escape") {
+                                        setSuggestionsOpen(false);
+                                    }
                                 }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.background = "white";
-                                }}
+                            />
+
+                            {query && (
+                                <button
+                                    type="button"
+                                    onClick={clearSearch}
+                                    aria-label={strings.map.clearSearch}
+                                    className="flex h-touch w-touch shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                >
+                                    <X size={20} weight="bold" aria-hidden="true" />
+                                </button>
+                            )}
+                        </div>
+
+                        {showResults && (
+                            <ul
+                                id="map-suggestions"
+                                className="absolute inset-x-0 top-full z-30 mt-2 max-h-64 overflow-y-auto rounded-md border border-border bg-surface"
                             >
-
-                                <span style={{
-                                    fontSize: "19px",
-                                    color: "#777"
-                                }}>
-                                    <icon name="map-pin" />
-                                </span>
-
-                                <span style={{
-                                    fontSize: "14px",
-                                    lineHeight: "1.5"
-                                }}>
-                                    {getAddress(place)}
-                                </span>
-
-                            </button>
-                        ))}
-
+                                {search.results.map((place, index) => (
+                                    <li
+                                        key={`${place.position.lon}-${place.position.lat}-${index}`}
+                                        className="border-b border-border last:border-b-0"
+                                    >
+                                        <button
+                                            type="button"
+                                            onClick={() => selectPlace(place)}
+                                            className="min-h-touch w-full px-4 py-3 text-left text-body-sm text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                        >
+                                            {getAddress(place)}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
                     </div>
-                )}
 
-                {/* Informácie o vyhľadávaní */}
-                {error && inputValue.length >= 3 && (
-                    <div style={{
-                        background: "white",
-                        marginTop: "5px",
-                        padding: "14px",
-                        borderRadius: "10px",
-                        boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-                        fontSize: "13px",
-                        color: "#666"
-                    }}>
-                        {error}
-                    </div>
-                )}
-
-                {!selectedPlace && inputValue.length > 0 &&
-                    inputValue.length < 3 && (
-                        <div style={{
-                            background: "white",
-                            marginTop: "5px",
-                            padding: "12px",
-                            borderRadius: "10px",
-                            fontSize: "13px",
-                            color: "#777"
-                        }}>
-                            Napíš aspoň 3 znaky.
+                    {!online && (
+                        <div className="mt-3">
+                            <MapMessage status="offline">
+                                {strings.map.offline}
+                            </MapMessage>
                         </div>
                     )}
 
-            </div>
+                    {searchMessage && online && (
+                        <div id="map-search-status" className="mt-3">
+                            <MapMessage
+                                status={search.status}
+                                onRetry={
+                                    search.status === "error"
+                                        ? search.retry
+                                        : undefined
+                                }
+                            >
+                                {searchMessage}
+                            </MapMessage>
+                        </div>
+                    )}
 
-        </div>
+                    {query.trim().length > 0 &&
+                        query.trim().length < 3 &&
+                        !selectedPlace && (
+                            <p className="mt-2 text-caption text-ink-muted">
+                                {strings.map.minimumCharacters}
+                            </p>
+                        )}
+
+                    {online && spotsMessages[spots.status] && (
+                        <div className="mt-3">
+                            <MapMessage
+                                status={spots.status}
+                                onRetry={
+                                    spots.status === "error"
+                                        ? spots.retry
+                                        : undefined
+                                }
+                            >
+                                {spotsMessages[spots.status]}
+                            </MapMessage>
+                        </div>
+                    )}
+                </div>
+            </header>
+
+            <div className="relative min-h-0 flex-1">
+                <MapCanvas
+                    spots={spots.spots}
+                    online={online}
+                    selectedPosition={selectedPosition}
+                    selectedAddress={
+                        selectedPlace ? getAddress(selectedPlace) : ""
+                    }
+                />
+            </div>
+        </section>
     );
 }
