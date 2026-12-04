@@ -1,6 +1,6 @@
 # ParkPoint design.md
 
-Revised 30. 11. 2026.
+Revised 4. 12. 2026.
 
 ## About this document
 
@@ -12,7 +12,7 @@ Where this document and `specification.md` disagree, the specification wins and 
 
 **Non-negotiables**, each a pointer to the section that defines it: one orange and nothing but (Color) · one soft shadow family, never on buttons (Elevation and focus) · tokens or nothing (Tailwind theme) · one family, Inter (Typography) · every screen designs its loading, error and empty state (Screen patterns and states).
 
-Scope of v1: mobile-first, design width 390 px, light mode only, no dark mode and no theme switch. UI language Slovak with formal vykanie; this document is English, as is everything in the repository. Stack: React (plain JavaScript) + Vite + Tailwind CSS 4 + Leaflet over CARTO Positron; Capacitor later.
+Scope of v1: mobile-first, design width 390 px, light mode only, no dark mode and no theme switch. UI language Slovak with formal vykanie; this document is English, as is everything in the repository. Stack: React (plain JavaScript) + Vite + Tailwind CSS 4 + MapLibre GL JS over OpenFreeMap vector tiles; Capacitor later.
 
 ## Color
 
@@ -284,7 +284,7 @@ Global rules. A control edge is 1.5px `border-strong`; a card or grouped list is
 
 ## Map
 
-The base map is CARTO Positron raster tiles with `grayscale(1)` on the tile pane, so the base is purely black and white and the orange discs are the only colour. The attribution "© OpenStreetMap contributors, © CARTO" is always visible — it is a licence requirement of both CARTO and the ODbL, and a map without it can have its tile key suspended — as a `caption` `ink-muted` label on a `surface` chip at `radius-xs`, bottom left, never covered by anything. The tile key lives in `.env`, never in committed code; the repo ships `.env.example` only. Points of interest, transit stops and every other icon the tile style draws are filtered out: the only pin in the product is the booked pin. The map is static — it fills the space between the header and the bottom navigation and does not scroll.
+The base map is the OpenFreeMap Positron vector style, restyled in code: the style's layers are recoloured from the tokens in `@theme` (read from the CSS variables at runtime, never raw hex in the map code), so the base is purely black and white and the orange discs are the only colour. OpenFreeMap needs no key. The attribution the style provides (OpenFreeMap, © OpenMapTiles, data from OpenStreetMap) is always visible and never altered — it is a licence requirement of OpenMapTiles and the ODbL — bottom left and never covered by anything; its text is styled as a `caption` `ink-muted` label on a `surface` chip at `radius-xs`. Points of interest, transit stops and every other icon the tile style draws are filtered out: the only pin in the product is the booked pin. The map is static — it fills the space between the header and the bottom navigation and does not scroll.
 
 **Header.** White and fixed: a title row 40px high with the title "Moja mapa" in `title-lg` at the left and the notification button at the right, and under it a search row with the pill search field "Zadajte adresu" (48px, `MagnifyingGlass` 20) beside a 48px filter button (`SlidersHorizontal` 20, `radius-md`). The logo is not used in the app header. There is no profile shortcut in the header — Profil is a tab. Date and time live in the filter sheet, not the header.
 
@@ -292,7 +292,7 @@ The base map is CARTO Positron raster tiles with `grayscale(1)` on the tile pane
 
 **Locate button.** `Crosshair` 20 in a 44px `surface` square, 1.5px `border-strong`, `radius-md`, labelled "Moja poloha", floating at the top right of the map, 12px under the header, on the same line as the Predikcia pill. Without it a customer who has panned the map has no way back to their own position, so it is on every map state except after payment, where the map is pinned to the booked spot.
 
-**Approximate spot.** Before payment a spot is a translucent orange disc, never a pin and never a price: `map-spot-fill` with a 1px `map-spot-stroke` edge. A disc stands for the approximate 100 m area of one spot, so every disc is the same size at a given zoom (48px at the default) with a 28px minimum when zoomed out. Few discs, about six in view, none overlapping and none on water. Discs never cluster into counts. Tapping one opens the spot sheet.
+**Approximate spot.** Before payment a spot is a translucent orange disc, never a pin and never a price: `map-spot-fill` with a 1px `map-spot-stroke` edge. A disc stands for the approximate 100 m area of one spot: it is a real circle of 100 m radius drawn in map coordinates, so it grows and shrinks with the zoom like the streets around it and every disc is the same size at a given zoom. There is no pixel size and no minimum. Few discs, about six in view, none overlapping and none on water. Discs never cluster into counts. Tapping one opens the spot sheet.
 
 **User position.** A 16px `ink` dot with a 3px `surface` ring and a 30px `map-user-halo`. Not blue, not orange.
 
@@ -405,6 +405,8 @@ Appearance-relevant gaps. None of them invents behaviour.
 14. **The cancellation deadline and the entry code.** The specification sets free cancellation at X minutes before the start, X not yet fixed. The entry code is shown 5 minutes before the start (at payment, if the reservation is paid after the cancellation deadline), so X must be at least 5. The terms still describe the older rule (cancellation up to five minutes after the start, the code available at once after payment) in articles 13.1 to 13.3 and 14.1 to 14.3; Marek updates them. The statutory right of withdrawal in 14.4 is unaffected.
 15. **Partly resolved: Availability and blocking times.** Designed as a weekly schedule with any number of windows per day, an availability calendar and two window sheets (Dostupnosť miesta). Still open: (a) the specification allows one block from a date and time to a date and time across several days; the design blocks only one window on one date, so a multi-day absence means blocking day by day — either add a range block or change the specification; (b) what "Zablokovať" does on a window that overlaps a confirmed reservation — hide the action or show the collision in a message block, as the specification requires; (c) the schedule of a new spot before the owner opens it — a default or a required step before publishing, since the entry row shows no summary; (d) the data model, agreed with the backend before code: the bookable time of a date is the schedule plus one-off windows, minus blocks and confirmed reservations, computed on the server. Updated 30. 11. 2026.
 16. **UX details to settle in code.** The principles in UX principles need figures and a few decisions that do not exist yet: the maximum number of steps from the map to a paid reservation (1); which map controls move down within thumb reach (2); the motion and haptic feedback after a successful payment (3); the exact wording and recovery path for each payment failure, including a successful charge without a confirmation (5); the last-known-content rules offline and how old content is marked (6); the largest system text size the layout supports (7); the first-launch location prompt and the first empty screens (8). Each is decided together with the screen it belongs to and then written into the relevant component or pattern.
+17. **Parking labels from the base map.** The current map code draws a grey "P" at every public car park found in the OpenStreetMap data (zoom 16 and closer). The Map section says the only pin in the product is the booked pin and that every other icon is filtered out, and a customer could take such a "P" for a ParkPoint spot. Decide: remove them, or allow them and write the rule here. Until then the Map section stands.
+18. **Disc radius in code.** The map code draws discs of 75 m; the specification and this document say 100 m. The code follows the specification once it is changed. Also still open from the Approximate spot rule: the server must send a shifted centre, not the exact position, or the circle hides nothing.
 
 ## Before shipping a screen
 
