@@ -40,7 +40,7 @@ Frontend:
 - Use functional components and mobile-first layouts: design for a phone screen first, with big touch targets. Every data fetch needs a loading state and an error state.
 - Add new UI text to the Slovak dictionary file and use its key. Never write Slovak strings inline.
 - Keep mock data in one place, with the same shape as the agreed API, so switching to the real API is one change.
-- Map: Leaflet uses [latitude, longitude]; PostGIS uses (longitude, latitude). Check the order every time.
+- Map: MapLibre and PostGIS both use [longitude, latitude]; Mapy.com search results give `{lat, lon}`. Flag a swapped order.
 
 Backend:
 - Keep routes thin and put logic in services. Validate input and output with Pydantic schemas; never return raw database objects.
