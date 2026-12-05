@@ -1,218 +1,94 @@
-import { useMemo, useState } from "react";
-import { MagnifyingGlass, X } from "@phosphor-icons/react";
+import { useRef, useState } from "react";
 
 import { strings } from "../../lib/strings";
+import ErrorBlock from "./ErrorBlock";
+import FilterSheet from "./FilterSheet";
 import MapCanvas from "./MapCanvas";
+import MapControls from "./MapControls";
+import MapHeader from "./MapHeader";
 import MapMessage from "./MapMessage";
-import { useAddressSearch, useOnline, useSpots } from "./useMapData";
+import SearchScreen from "./SearchScreen";
+import useFilters from "./useFilters";
+import useGeolocation from "./useGeolocation";
+import { useOnline, useSpots } from "./useMapData";
+import useRecentSearches from "./useRecentSearches";
 
-function getAddress(place) {
-    return [...new Set([place.name, place.location].filter(Boolean))]
-        .join(", ");
+const locationMessages={
+    denied:strings.map.locationDenied,
+    unavailable:strings.map.locationUnavailable,
 }
 
-export default function SpotMap() {
-    const online = useOnline();
-    const spots = useSpots(online);
+export default function SpotMap(){
+    const online=useOnline()
+    const spots=useSpots(online)
+    const location=useGeolocation()
+    const filters=useFilters()
+    const {recent,addRecent,clearRecent}=useRecentSearches()
 
-    const [query, setQuery] = useState("");
-    const [selectedPlace, setSelectedPlace] = useState(null);
-    const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+    const [searchOpen,setSearchOpen]=useState(false)
+    const [filtersOpen,setFiltersOpen]=useState(false)
+    // `key` changes on every request, so MapCanvas can re-fly to the same coordinates.
+    const [focus,setFocus]=useState({position:null,key:0})
+    const searchRef=useRef(null)
 
-    const search = useAddressSearch(query, selectedPlace, online);
+    const flyTo=(position)=>setFocus((current)=>({position,key:current.key+1}))
+    const locate=()=>location.locate(flyTo)
 
-    const selectedPosition = useMemo(
-        () => selectedPlace
-            ? [selectedPlace.position.lon, selectedPlace.position.lat]
-            : null,
-        [selectedPlace],
-    );
+    const closeSearch=()=>{
+        setSearchOpen(false)
+        // Wait until the map screen is no longer inert, then give focus back.
+        requestAnimationFrame(()=>searchRef.current?.focus())
+    }
 
-    const selectPlace = (place) => {
-        setSelectedPlace(place);
-        setQuery(getAddress(place));
-        setSuggestionsOpen(false);
-    };
+    const selectPlace=(place)=>{
+        addRecent(place)
+        flyTo(place.position)
+        closeSearch()
+    }
 
-    const clearSearch = () => {
-        setQuery("");
-        setSelectedPlace(null);
-        setSuggestionsOpen(false);
-    };
+    const openFilters=()=>{
+        filters.open()
+        setFiltersOpen(true)
+    }
 
-    const showResults =
-        suggestionsOpen && search.status === "ready";
+    return(
+        <section aria-label={strings.nav.map} className="relative flex h-full flex-col overflow-hidden bg-surface">
+            {/* The map stays mounted under the search screen; inert keeps keyboard focus out of it. */}
+            <div inert={searchOpen} className="flex min-h-0 flex-1 flex-col">
+                <MapHeader searchRef={searchRef} onOpenSearch={()=>setSearchOpen(true)} onOpenFilters={openFilters}/>
+                {!online&&(
+                    <div className="px-gutter pb-3">
+                        <MapMessage status="offline">{strings.map.offline}</MapMessage>
+                    </div>
+                )}
 
-    const searchMessages = {
-        loading: strings.map.searching,
-        empty: strings.map.noResults,
-        error: strings.map.searchError,
-        unavailable: strings.map.searchUnavailable,
-    };
-
-    const spotsMessages = {
-        loading: strings.map.loading,
-        error: strings.map.error,
-        empty: strings.map.empty,
-    };
-
-    const searchMessage = searchMessages[search.status];
-
-    return (
-        <section
-            aria-label={strings.nav.map}
-            className="flex h-full flex-col overflow-hidden bg-surface"
-        >
-            <header className="z-20 shrink-0 border-b border-border bg-surface p-4">
-                <div className="mx-auto w-full max-w-xl">
-                    <h1 className="mb-3 text-center font-sans text-title-lg font-extrabold tracking-tight text-accent">
-                        {strings.map.title}
-                    </h1>
-
-                    <div className="relative">
-                        <div className="flex min-h-14 items-center gap-2 rounded-full border-2 border-border-strong bg-surface pl-4 pr-1 focus-within:border-accent">
-                            <MagnifyingGlass
-                                size={20}
-                                weight="bold"
-                                aria-hidden="true"
-                                className="shrink-0 text-ink-muted"
-                            />
-
-                            <label htmlFor="map-address" className="sr-only">
-                                {strings.map.searchLabel}
-                            </label>
-
-                            <input
-                                id="map-address"
-                                type="text"
-                                inputMode="search"
-                                enterKeyHint="search"
-                                autoComplete="off"
-                                spellCheck={false}
-                                value={query}
-                                placeholder={strings.map.searchPlaceholder}
-                                aria-controls={
-                                    showResults ? "map-suggestions" : undefined
-                                }
-                                aria-describedby={
-                                    searchMessage ? "map-search-status" : undefined
-                                }
-                                className="min-w-0 flex-1 appearance-none border-0 bg-transparent py-3 text-body text-ink outline-none placeholder:text-ink-muted focus-visible:outline-none"
-                                onChange={(event) => {
-                                    setQuery(event.target.value);
-                                    setSelectedPlace(null);
-                                    setSuggestionsOpen(true);
-                                }}
-                                onFocus={() => setSuggestionsOpen(true)}
-                                onKeyDown={(event) => {
-                                    if (
-                                        event.key === "Enter" &&
-                                        showResults &&
-                                        search.results.length
-                                    ) {
-                                        event.preventDefault();
-                                        selectPlace(search.results[0]);
-                                    }
-
-                                    if (event.key === "Escape") {
-                                        setSuggestionsOpen(false);
-                                    }
-                                }}
-                            />
-
-                            {query && (
-                                <button
-                                    type="button"
-                                    onClick={clearSearch}
-                                    aria-label={strings.map.clearSearch}
-                                    className="flex h-touch w-touch shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                                >
-                                    <X size={20} weight="bold" aria-hidden="true" />
-                                </button>
-                            )}
-                        </div>
-
-                        {showResults && (
-                            <ul
-                                id="map-suggestions"
-                                className="absolute inset-x-0 top-full z-30 mt-2 max-h-64 overflow-y-auto rounded-md border border-border bg-surface"
-                            >
-                                {search.results.map((place, index) => (
-                                    <li
-                                        key={`${place.position.lon}-${place.position.lat}-${index}`}
-                                        className="border-b border-border last:border-b-0"
-                                    >
-                                        <button
-                                            type="button"
-                                            onClick={() => selectPlace(place)}
-                                            className="min-h-touch w-full px-4 py-3 text-left text-body-sm text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                                        >
-                                            {getAddress(place)}
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
+                <div className="relative min-h-0 flex-1 bg-surface-muted">
+                    <MapCanvas
+                        spots={spots.spots}
+                        online={online}
+                        userPosition={location.position}
+                        focusPosition={focus.position}
+                        focusKey={focus.key}
+                    />
+                    <MapControls onLocate={locate} locating={location.status==="locating"}/>
+                    <div className="absolute inset-x-gutter top-17 z-10 flex flex-col gap-2">
+                        {spots.status==="empty"&&<MapMessage status="empty">{strings.map.empty}</MapMessage>}
+                        {locationMessages[location.status]&&(
+                            <MapMessage status="error" onRetry={locate}>{locationMessages[location.status]}</MapMessage>
                         )}
                     </div>
-
-                    {!online && (
-                        <div className="mt-3">
-                            <MapMessage status="offline">
-                                {strings.map.offline}
-                            </MapMessage>
-                        </div>
-                    )}
-
-                    {searchMessage && online && (
-                        <div id="map-search-status" className="mt-3">
-                            <MapMessage
-                                status={search.status}
-                                onRetry={
-                                    search.status === "error"
-                                        ? search.retry
-                                        : undefined
-                                }
-                            >
-                                {searchMessage}
-                            </MapMessage>
-                        </div>
-                    )}
-
-                    {query.trim().length > 0 &&
-                        query.trim().length < 3 &&
-                        !selectedPlace && (
-                            <p className="mt-2 text-caption text-ink-muted">
-                                {strings.map.minimumCharacters}
-                            </p>
-                        )}
-
-                    {online && spotsMessages[spots.status] && (
-                        <div className="mt-3">
-                            <MapMessage
-                                status={spots.status}
-                                onRetry={
-                                    spots.status === "error"
-                                        ? spots.retry
-                                        : undefined
-                                }
-                            >
-                                {spotsMessages[spots.status]}
-                            </MapMessage>
+                    {spots.status==="error"&&(
+                        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-gutter">
+                            <ErrorBlock text={strings.map.error} onRetry={spots.retry}/>
                         </div>
                     )}
                 </div>
-            </header>
-
-            <div className="relative min-h-0 flex-1">
-                <MapCanvas
-                    spots={spots.spots}
-                    online={online}
-                    selectedPosition={selectedPosition}
-                    selectedAddress={
-                        selectedPlace ? getAddress(selectedPlace) : ""
-                    }
-                />
             </div>
+
+            {searchOpen&&(
+                <SearchScreen online={online} recent={recent} onClearRecent={clearRecent} onSelect={selectPlace} onClose={closeSearch}/>
+            )}
+            {filtersOpen&&<FilterSheet filters={filters} onClose={()=>setFiltersOpen(false)}/>}
         </section>
-    );
+    )
 }
