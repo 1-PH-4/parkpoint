@@ -16,7 +16,7 @@ Scope of v1: mobile-first, design width 390 px, light mode only, no dark mode an
 
 ## Color
 
-One theme (light). Values live here and in the `@theme` block, which is a verbatim copy. Text needs 4.5:1; large text (24px, or 18.66px bold) and non-text marks (control borders, icons, focus rings) need 3:1. All ratios are computed, not estimated.
+One theme (light). Values live here and in the `@theme` block, which is a verbatim copy. Text needs 4.5:1; large text (24px, or 18.66px bold) and non-text marks (control borders, icons, focus rings) need 3:1 (the resting control edge is the one knowing exception). All ratios are computed, not estimated.
 
 | Token | Hex | Role | Contrast |
 |---|---|---|---|
@@ -24,7 +24,9 @@ One theme (light). Values live here and in the `@theme` block, which is a verbat
 | `surface-muted` | #f5f5f5 | Page background, disabled fills, unavailable states, skeletons | ground |
 | `surface-sunken` | #ebebeb | Segmented track, slide-switch off track, notification button, photo placeholder, empty-state circle | decorative |
 | `border` | #e5e5e5 | 1px dividers, card outlines, chart separators and baseline | 1.26 on surface (never a control edge) |
-| `border-strong` | #767676 | Control edges (1.5px) and placeholder glyphs only | 4.54 on surface, 4.17 on surface-muted |
+| `border-strong` | #767676 | Dashed photo slot, placeholder glyphs, the off track of the settings switch, unselected values of the time wheel | 4.54 on surface, 4.17 on surface-muted |
+| `border-control` | #d4d4d4 | Resting edge (1px) of inputs, chips, capsules, option tiles and floating map controls, always with `shadow-card` | 1.48 on surface (deliberate exception, see Elevation and focus) |
+| `border-selected` | #8f8f8f | The 2px edge of a focused field or a selected option | 3.23 on surface, 2.97 on surface-muted |
 | `ink` | #171717 | Primary text, icons, amounts; fills the "Majiteľ" chip and the offline banner | 17.93 on surface, 16.44 on surface-muted |
 | `ink-muted` | #404040 | Every secondary text: addresses, captions, status labels, chart labels, placeholders, inactive icons | 10.37 on surface, 9.51 on surface-muted |
 | `ink-subtle` | #8a8a8a | Disabled text and non-essential hints only | 3.45 on surface (never essential text) |
@@ -45,14 +47,15 @@ One theme (light). Values live here and in the `@theme` block, which is a verbat
 | `pred-mid` | rgba(201,138,0,0.38) | Prediction: moderate | map layer |
 | `pred-hard` | rgba(220,38,38,0.40) | Prediction: hard to park | map layer |
 | `scrim` | rgba(23,23,23,0.40) | Behind an open sheet | n/a |
+| `wheel-band` | rgba(255,77,0,0.14) | Selection band of the time wheel | decorative |
 
 ### The orange rule
 
-There is exactly one orange and no darker or lighter variant: no pressed orange, no second tint. The only derived values are the same orange with alpha, and they are allowed in exactly two places: the map tokens (the approximate spot disc: translucent fill and edge) and the flat 16 % area under the line of the income chart on Prehľad. A translucent orange anywhere else, including a tinted card, outline or badge, is not allowed.
+There is exactly one orange and no darker or lighter variant: no pressed orange, no second tint. The only derived values are the same orange with alpha, and they are allowed in exactly three places: the map tokens (the approximate spot disc: translucent fill and edge), the flat 16 % area under the line of the income chart on Prehľad, and the see-through selection band of the time wheel (`wheel-band`). A translucent orange anywhere else, including a tinted card, outline or badge, is not allowed.
 
-**Orange fills** the primary (commit) button, the selected chip and segment, the checked checkbox, the Predikcia pill when on, the mode slide switch when on, the booked pin and the map discs, the elapsed part of a progress bar and the unread dot (9px on the bell, 8px in the notification list); it colors the active nav icon with its indicator bar, a saved `Heart` and the line, area and end dot of the overview chart. That list is complete: anything not on it is not orange.
+**Orange fills** the primary (commit) button, the selected chip and segment, the checked checkbox, the Predikcia pill when on, the mode slide switch when on, the booked pin and the map discs, the elapsed part of a progress bar and the unread dot (9px on the bell, 8px in the notification list); it colors the active nav icon with its indicator bar, a saved `Heart` the line, area and end dot of the overview chart, the text caret with its drop handle, and the time wheel band. That list is complete: anything not on it is not orange.
 
-**Orange is never** a header, a solid card or panel, body text, or a second filled button on one screen. It is never a text color on white or grey at any size, and never an icon colour under 24px. The saved `Heart` is the one deliberate exception (a 24px glyph that always sits beside the spot it marks).
+**Orange is never** a border of any control (focused and selected included), a header, a solid card or panel, body text, or a second filled button on one screen. It is never a text color on white or grey at any size, and never an icon colour under 24px. The saved `Heart` is the one deliberate exception (a 24px glyph that always sits beside the spot it marks).
 
 **A small orange mark on grey** gets a `surface` block or a white ring behind it, because orange on the page grey is 3.05:1, barely over the bar; the chart's end dot carries that ring. The booked pin is exempt: at 60px it is far above the size where the bar is a concern, so it sits on the map with no ring and only its ground mark.
 
@@ -60,7 +63,7 @@ There is exactly one orange and no darker or lighter variant: no pressed orange,
 
 ### The other colors
 
-**Two greys, not three.** `ink` for primary text, `ink-muted` for every secondary text in the product. `border-strong` is a control edge and a placeholder glyph, never a text color: a card that labels its figures in a third grey looks like it came from another app.
+**Two greys, not three.** `ink` for primary text, `ink-muted` for every secondary text in the product. `border-strong` is for placeholder glyphs and dashed slots, never a text color: a card that labels its figures in a third grey looks like it came from another app.
 
 **Green and red are functional, not brand.** They always come with a Phosphor icon and a word. White on a solid fill is allowed (red 4.83:1; green 3.30:1, which passes only as large bold text), so a solid green or red fill carries only a `button`-size label or an icon. On a tint the word is `ink` and the color lives in the tint and the icon; small text is never green or red. Red text is allowed on `surface` only. They never fill a primary action except the final confirm of a destructive sheet. There is no warning color: an attention banner is `ink` with a text action, and a time overrun is a `danger` case.
 
@@ -102,7 +105,7 @@ Inputs stay at 16px to stop iOS zoom. Every amount of money uses a `num-*` style
 
 Tailwind's default 4px scale: `p-4` is 16px, `h-14` is 56px, `gap-6` is 24px. Two custom tokens only: `touch` 44px and `gutter` 16px. Screen gutter `gutter`; section gap `gap-6`; item gap `gap-3`; heading to content `gap-2`; card padding `p-4`, `p-3` on the compact map card, `p-3.5` on the overview card. The spacing scale is not reset, so an off-step value still compiles and is caught in review, not by the build.
 
-Radius: `radius-xs` 8 (badges), `radius-sm` 12 (thumbnails and photos inside a padded card, time fields), `radius-md` 16 (card photos, inputs, the filter and locate buttons), `radius-lg` 20 (cards, grouped lists, sheet top, detail photos), `radius-xl` 28 (overview card, large sheets), `radius-full` 9999 (every pill).
+Radius: `radius-xs` 8 (badges), `radius-sm` 12 (thumbnails and photos inside a padded card, time fields), `radius-md` 16 (card photos, inputs, the filter and locate buttons, time grid cells, the time wheel band), `radius-lg` 20 (cards, grouped lists, sheet top, detail photos), `radius-xl` 28 (overview card, large sheets), `radius-full` 9999 (every pill).
 
 **Nested corners are concentric.** When an element sits in the corner of a rounded parent, the gap between the two curves must be even, so its radius is not a free choice. Let `d` be the distance between the parent's outer edge and the element: border plus padding. The element's radius is `max(R − d, R/2)`, where `R` is the parent's radius, and as `d` grows past `R/2` it eases back toward the element's own radius, reaching it fully at `d = 2R`. A 1px border counts in `d`. In practice, in a `radius-lg` (20) card with `p-3` or `p-4`, a thumbnail or photo that touches a corner of the content area uses `radius-sm` (12), not `radius-md`. This applies only to corner-adjacent elements; badges, icons, text and pills in the middle of a card keep their own radius, and a photo that is flush with the card's edge is clipped by the card and rounds with it.
 
@@ -112,14 +115,20 @@ Photos are rounded rectangles at fixed ratios, never circles; the only circle is
 
 Elevation is one soft shadow family, applied sparingly. Surfaces are still separated first by a 1px `border` and by whitespace; the shadow is added on top of the border, never instead of it.
 
-- **Card shadow** `shadow-card` (`0 1px 2px` at 6 % black plus `0 4px 12px` at 5 %): cards and tappable cards (reservations, notifications, vehicles, payment methods, listings), grouped lists, the income card, form-like surfaces, popup menus, the prediction legend, the booking card over the map, the nearest-spot cards and the swiper dots.
+- **Card shadow** `shadow-card` (`0 1px 2px` at 6 % black plus `0 4px 12px` at 5 %): cards and tappable cards (reservations, notifications, vehicles, payment methods, listings), grouped lists, the income card, form-like surfaces, popup menus, the prediction legend, the booking card over the map, the nearest-spot cards, the swiper dots, and every control that has a `border-control` edge (inputs, chips, time capsules, option tiles, the search field, the filter, locate and Predikcia controls).
 - **Sheet shadow** `shadow-sheet`: the same two layers mirrored upward (`0 -1px 2px`, `0 -4px 12px`) on every bottom sheet, together with its `scrim`.
 - **Slide switch:** the thumb carries `shadow-switch-thumb` (`0 1px 3px` at 10 % plus `0 3px 8px` at 8 %); the *on* track (orange) carries `shadow-switch-on` (`0 2px 4px` at 18 % plus `0 8px 18px` at 16 %). The *off* track (`surface-sunken`) carries `shadow-card`: the one deliberate exception to "no shadow on a track", because it is a tactile control and not a segmented track.
-- **Never a shadow:** below any button (primary, text, destructive, chip, floating map button, Predikcia pill), the orange selected segment, the segmented track, inputs, badges, the bottom navigation and the header, the booked pin and map pins, and anything on the map layer.
+- **Never a shadow:** below the primary, text and destructive buttons, the orange selected segment and selected chip, the segmented track, badges, locked and disabled fields, the bottom navigation and the header, the booked pin and map pins, and anything on the map layer (the floating Predikcia and locate controls are not part of that layer).
 
 Other non-flat things: the map discs, the user-position halo, the booked pin's ground mark, the prediction layer and the sheet scrim. No gradients, no blur, no glass, no neumorphism.
 
-Focus is a 2px solid `ink` outline at a 2px offset, on `:focus-visible` only, so a tapped button never shows a ring. One color everywhere: the offset puts the ring on the surface behind the control, never on the orange, so `ink` clears 3:1 on every ground. Write `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`, never bare `focus:` and never `ring`. An input marks focus with a 2px `accent` border instead of the outline. Buttons have no resting border or ring of any kind.
+**Control edges.** At rest a control has a 1px `border-control` edge, a `surface` fill and `shadow-card`. At 1.48:1 the edge alone does not clear the 3:1 bar for control boundaries; the team accepts this for the lighter look, and the label, value or icon inside and the shadow carry the control. Do not make resting edges lighter than this.
+
+**Selected and focused** look the same: a 2px `border-selected` edge, never orange and never black. In a text field it is drawn as the 1px edge in `border-selected` plus a 1px solid shadow of the same colour (`0 0 0 1px`) in front of `shadow-card`, so the content does not move. The error state stays a 1.5px `danger` edge.
+
+The product is used on phones only. Text fields (input, text area, search field) show focus **only** with the 2px `border-selected` edge: browsers match `:focus-visible` on a tapped text field, so the ink outline is removed there and nowhere else. Every other control keeps a 2px solid `ink` outline at a 2px offset on `:focus-visible` (`focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`), never bare `focus:` and never `ring`. Primary, text and destructive buttons have no resting border or ring of any kind.
+
+**Caret and handle.** The text caret is `accent`. When the cursor is placed inside existing text, the drag handle under it is an `accent` drop. In the Capacitor build the handle colour comes from the Android theme (`colorControlActivated` / `colorAccent`), not from CSS.
 
 ## Tailwind theme
 
@@ -135,6 +144,8 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
   --color-surface-sunken: #ebebeb;
   --color-border: #e5e5e5;
   --color-border-strong: #767676;
+  --color-border-control: #d4d4d4;
+  --color-border-selected: #8f8f8f;
   --color-ink: #171717;
   --color-ink-muted: #404040;
   --color-ink-subtle: #8a8a8a;
@@ -155,6 +166,7 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
   --color-pred-mid: rgba(201, 138, 0, 0.38);
   --color-pred-hard: rgba(220, 38, 38, 0.40);
   --color-scrim: rgba(23, 23, 23, 0.40);
+  --color-wheel-band: rgba(255, 77, 0, 0.14);
 
   --text-*: initial;
   --text-display: 30px;   --text-display--line-height: 36px;   --text-display--font-weight: 800;
@@ -171,6 +183,7 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
   --text-segment: 15px;   --text-segment--line-height: 20px;   --text-segment--font-weight: 600;
   --text-label-sm: 13px;  --text-label-sm--line-height: 16px;  --text-label-sm--font-weight: 600;
   --text-caption: 12px;   --text-caption--line-height: 16px;   --text-caption--font-weight: 600;
+  --text-wheel: 20px;     --text-wheel--line-height: 24px;     --text-wheel--font-weight: 500;
   --text-num-hero: 36px;  --text-num-hero--line-height: 42px;  --text-num-hero--font-weight: 600;
   --text-num-xl: 34px;    --text-num-xl--line-height: 38px;    --text-num-xl--font-weight: 700;
   --text-num-lg: 26px;    --text-num-lg--line-height: 30px;    --text-num-lg--font-weight: 700;
@@ -203,11 +216,12 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
 
 @layer base {
   body { @apply bg-surface-muted font-sans text-body text-ink; }
+  input, textarea { caret-color: var(--color-accent); }
   .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
 }
 ```
 
-Inter comes from `body`, so no element names a family. Two traps: a bare `border` sets width only and paints in `currentColor`, so always name the color (`border border-border`, `border-[1.5px] border-accent`); and focus never uses `ring`. Tailwind 4 needs Chrome 111, Safari 16.4 or Firefox 128, which sets the oldest Android WebView the Capacitor build supports. An earlier version of this block compiled clean under Tailwind 4.3.5 and emitted no default classes; the tokens added since follow the same format and have not been recompiled.
+Inter comes from `body`, so no element names a family. Two traps: a bare `border` sets width only and paints in `currentColor`, so always name the color (`border border-border`, `border-[1.5px] border-accent`); and focus never uses `ring` (`border-border-control` and `border-border-selected` are the control edge classes). Tailwind 4 needs Chrome 111, Safari 16.4 or Firefox 128, which sets the oldest Android WebView the Capacitor build supports. An earlier version of this block compiled clean under Tailwind 4.3.5 and emitted no default classes; the tokens added since follow the same format and have not been recompiled.
 
 ## Iconography
 
@@ -216,8 +230,8 @@ Phosphor only (`@phosphor-icons/react`), imported by name. **Bold** weight for e
 Sizes: 16 in badges, status labels and captions; 20 in buttons, inputs, trailing carets and floating map buttons; 21 in the header notification button; 24 for nav, list-leading, row menus and the app bar; 32 for photo placeholders and empty or error states. Colors: `ink` by default, `ink-muted` when inactive or secondary, `border-strong` for a placeholder glyph, `accent` only for the active nav item and a saved `Heart`, `on-accent` on the orange button, `success` or `danger` only inside a badge or message, plus the one large `SealCheck` (96, `success` over a `success-surface` fill) on the payment-confirmed sheet. Every icon-only button has a Slovak `aria-label` and a 44px hit area; a decorative icon is `aria-hidden`. Export names shift between Phosphor versions: use the name the installed version exports and add new ones to this list in the same PR.
 
 - **Navigation:** `MapTrifold` (Mapa), `CalendarCheck` (Rezervácie; also a reservation in the availability calendar), `User` (Profil), `LetterCircleP` (Moje miesta), `ChartBar` (Prehľad).
-- **Everywhere:** `Bell` (notifications), `DotsThreeVertical` (row menu), `CaretRight` / `CaretLeft`, `X` (close a sheet).
-- **Map:** `MagnifyingGlass`, `SlidersHorizontal`, `Crosshair`, `MapPin`, `NavigationArrow`, `Heart`, `Car`.
+- **Everywhere:** `Bell` (notifications), `DotsThreeVertical` (row menu), `CaretRight` / `CaretLeft` (`CaretLeft` is the only back icon, search included), `X` (close a sheet).
+- **Map:** `MagnifyingGlass`, `SlidersHorizontal`, `Crosshair`, `MapPin`, `NavigationArrow`, `Heart`, `Car`, `ClockCounterClockwise` (recent address), `ArrowUpLeft` (put a suggestion into the field).
 - **Spot:** `Ruler` (height limit), `Key`, `Keypad`, `Gate`, `VideoCamera`, `Door`, `Clock`, `Buildings`, `WarningOctagon` (report a listing).
 - **Reservation:** `Clock` (in progress), `CalendarBlank` (upcoming), `CalendarX` (empty), `XCircle` (cancelled), `FileText` (withdrawal), `CheckCircle` (completed, paid), `CarProfile`, `Check`, `SealCheck` (payment confirmed), `Receipt`, `ArrowClockwise` (retry, extend), `WarningCircle` (problem).
 - **Owner:** `Image` (a photo that exists, in a mockup), `Camera` (an empty photo slot), `Prohibit` (paused), `Folder` (cases), `CurrencyEur`, `IdentificationCard`, `Buildings`, `Percent`.
@@ -227,7 +241,7 @@ Sizes: 16 in badges, status labels and captions; 20 in buttons, inputs, trailing
 
 ## Components
 
-Global rules. A control edge is 1.5px `border-strong`; a card or grouped list is 1px `border`; Minimum target 44px. Pressed: a filled button scales to 95%; everything else tappable — cards, list rows, chips, nav items — takes a `surface-muted` fill; there is no pressed orange. Transitions 120ms, honoring `prefers-reduced-motion`. Every interactive element gets the focus treatment from Elevation and focus.
+Global rules. A control edge is 1px `border-control` with `shadow-card`, 2px `border-selected` when focused or selected (see Elevation and focus); a card or grouped list is 1px `border`; Minimum target 44px. Pressed: a filled button scales to 95%; everything else tappable — cards, list rows, chips, nav items — takes a `surface-muted` fill; there is no pressed orange. Transitions 120ms, honoring `prefers-reduced-motion`. Every interactive element gets the focus treatment from Elevation and focus.
 
 **Button.** A pill: `h-14` (56px), `px-6`, `radius-full`, label in `button`, never a border, never a shadow. There is one filled button and everything else is text.
 - *Primary (orange):* `accent` fill, `on-accent` label. The single commit action on a screen, in both modes: Rezervovať, Zaplatiť, Potvrdiť, Pridať miesto, Navigovať, Použiť. One per screen, label one to three words, never wrapped. In a sticky bar the amount sits at the left in `num-lg` and the button takes the rest of the width; an amount never goes inside a label. On the booking card the button keeps its height but takes only its label plus `px-5`.
@@ -235,11 +249,13 @@ Global rules. A control edge is 1.5px `border-strong`; a card or grouped list is
 - *Destructive:* in place, a text button with its label and leading icon in `danger`; the final confirm in a destructive sheet is a solid `danger` fill with `on-danger`. Orange never carries a delete.
 - *Disabled:* `surface-muted`, `ink-subtle`, no pressed. *Loading:* the label is replaced by an animated `CircleNotch` 20 at unchanged width, the label stays for screen readers, `aria-busy`.
 
-**Input.** `h-12` (48px), `radius-md`, 1.5px `border-strong`, `surface` fill, `px-4`; value `body` `ink`, placeholder `ink-muted`. A *locked* field (set once and no longer editable, such as the address of a published spot) is not a disabled control and does not follow Disabled: `surface-sunken` fill, no edge, the value in `ink-muted` and a `Lock` 20 in `ink-muted` at the right. Label above in `label` `ink`, never a placeholder standing in for a label; helper below in `caption` `ink-muted`. Focus: 2px `accent` border. Error: `danger` border and a `caption` `danger` message with `WarningCircle` 16. The map search field is the same control as a pill with a leading `MagnifyingGlass` 20.
+**Input.** `h-12` (48px), `radius-md`, 1px `border-control`, `shadow-card`, `surface` fill, `px-4`; value `body` `ink`, placeholder `ink-muted`. A *locked* field (set once and no longer editable, such as the address of a published spot) is not a disabled control and does not follow Disabled: `surface-sunken` fill, no edge, the value in `ink-muted` and a `Lock` 20 in `ink-muted` at the right. Label above in `label` `ink`, never a placeholder standing in for a label; helper below in `caption` `ink-muted`. Focus: 2px `border-selected`, no outline. Error: 1.5px `danger` edge and a `caption` `danger` message with `WarningCircle` 16. The map search field is the same control as a pill with a leading `MagnifyingGlass` 20.
 
-**Text area.** The multi-line cousin of the input, used for the spot description ("Popis") in Pridať miesto and Upraviť miesto: `min-h-24` (96px), `radius-md`, 1.5px `border-strong`, `surface` fill, `px-4 py-3`, value in `body` `ink`, placeholder in `ink-muted`, growing with its content. Label above in `label` `ink`; below it one row with the helper in `caption` at the left and a character counter at the right in `caption` `ink-muted` with `.tnum`, written `62 / 200`. The limit is 200 characters, enforced by the field and not only by the counter; the counter does not change colour near the limit. Focus: 2px `accent` border. An error uses the input's error treatment and the counter stays. The description stays editable after a spot is published.
+**Text area.** The multi-line cousin of the input, used for the spot description ("Popis") in Pridať miesto and Upraviť miesto: `min-h-24` (96px), `radius-md`, 1px `border-control`, `shadow-card`, `surface` fill, `px-4 py-3`, value in `body` `ink`, placeholder in `ink-muted`, growing with its content. Label above in `label` `ink`; below it one row with the helper in `caption` at the left and a character counter at the right in `caption` `ink-muted` with `.tnum`, written `62 / 200`. The limit is 200 characters, enforced by the field and not only by the counter; the counter does not change colour near the limit. Focus: 2px `border-selected`, no outline. An error uses the input's error treatment and the counter stays. The description stays editable after a spot is published.
 
-**Chip.** Height `touch`, `px-4`, `radius-full`, `label`. Default `surface` with a 1.5px `border-strong` edge and `ink` label; selected `accent` fill, white label and a white `Check` 16 before it so selection is not colour alone. Rows scroll horizontally, `gap-2`, `gutter` edge padding; the window chips of the availability schedule are the exception and wrap.
+**Chip.** Height `touch`, `px-4`, `radius-full`, `label`. Default `surface` with a 1px `border-control` edge, `shadow-card` and `ink` label; selected `accent` fill, white label and a white `Check` 16 before it so selection is not colour alone. Rows scroll horizontally, `gap-2`, `gutter` edge padding.
+
+**Time capsule.** The window of a weekday in the weekly schedule: a pill, `touch` high, `px-4`, `label` with `.tnum`, `surface`, 1px `border-control`, `shadow-card`. It is a button that opens the window sheet, not a selectable chip.
 
 **Segmented control.** Full width, equal segments on one line, never wrapped or truncated. Track `surface-sunken`, no border, no shadow, `radius-full`, `p-1`. Segment 44px min, `radius-full`, `segment` style; selected `accent` fill with a white label, unselected no fill and `ink-muted`. `role="tablist"`, arrow keys move the selection, content switches immediately, the control sticks under the title in the white header.
 
@@ -277,7 +293,13 @@ Global rules. A control edge is 1.5px `border-strong`; a card or grouped list is
 
 **Message block.** The result of an action, inside a form or sheet: a full-width block, `radius-md`, `p-4`, `gap-3`, a `danger-surface` fill with `WarningCircle` 20 in `danger` (error) or a `success-surface` fill with `CheckCircle` 20 in `success` (success), and the sentence in `body-sm` `ink`. No border, no shadow, no action inside; a retry is a separate text button below.
 
-**Selected option.** A choice that is neither a chip nor a segment (a vehicle in the booking form, the payment-method type tile) is a `surface` row or tile whose edge turns from `border` or `border-strong` to a 1.5px `ink` edge (2px on the 72px type tiles), with a trailing `Check` 20 `ink` on a row. It never turns orange.
+**Selected option.** A choice that is neither a chip nor a segment (a vehicle in the booking form, the payment-method type tile) is a `surface` row or tile whose edge turns to 2px `border-selected`, with a trailing `Check` 20 `ink`. It never turns orange.
+
+**Time grid.** The start and end time pickers of Rezervovať: three equal columns of 48px cells, `radius-md`, 30-minute steps, `.tnum`. **Only available times are shown**; a taken time is absent, not greyed out. A selected cell follows Selected option.
+
+**Date picker.** The same calendar card as the availability calendar. A `ink` dot marks a day with free time; a booked day has its number in `ink-subtle` and no dot, with no strikethrough. The selected day is the `accent` circle.
+
+**Time wheel.** The owner picks the times of an availability window like on an alarm clock: two scrolling columns, hours and minutes, separated by ":", with 44px rows. Minutes are only 00 and 30. A `radius-md` band in `wheel-band` marks the chosen row; the chosen value is `title` `ink`, the others `wheel` `border-strong`.
 
 **Vehicle card and payment-method card.** The listing-card pattern with the row menu as the only tap target. Vehicle: a 180px photo area on top (`Image` when a photo exists), then the name in `heading`, the plate in `body-sm` `ink`, the colour and year in `body-sm` `ink-muted`, and the default badge. Payment method: `CreditCard` 24 `ink-muted`, the masked number in `heading`, the expiry in `body-sm` `ink-muted`, the default badge, no photo area.
 
@@ -289,9 +311,9 @@ The base map is the OpenFreeMap Positron vector style, restyled in code: the sty
 
 **Header.** White and fixed: a title row 40px high with the title "Moja mapa" in `title-lg` at the left and the notification button at the right, and under it a search row with the pill search field "Zadajte adresu" (48px, `MagnifyingGlass` 20) beside a 48px filter button (`SlidersHorizontal` 20, `radius-md`). The logo is not used in the app header. There is no profile shortcut in the header — Profil is a tab. Date and time live in the filter sheet, not the header.
 
-**Predikcia pill.** Floating over the map under the header, left at `gutter`, 12px down: 44px high, `radius-full`, `label`. Off: `surface`, 1.5px `border-strong`, `ink` label. On: `accent` fill, white label, no border. Hidden after payment along with the discs and the cards.
+**Predikcia pill.** Floating over the map under the header, left at `gutter`, 12px down: 44px high, `radius-full`, `label`. Off: `surface`, 1px `border-control`, `shadow-card`, `ink` label. On: `accent` fill, white label, no border. Hidden after payment along with the discs and the cards.
 
-**Locate button.** `Crosshair` 20 in a 44px `surface` square, 1.5px `border-strong`, `radius-md`, labelled "Moja poloha", floating at the top right of the map, 12px under the header, on the same line as the Predikcia pill. Without it a customer who has panned the map has no way back to their own position, so it is on every map state except after payment, where the map is pinned to the booked spot.
+**Locate button.** `Crosshair` 20 in a 44px `surface` square, 1px `border-control`, `shadow-card`, `radius-md`, labelled "Moja poloha", floating at the top right of the map, 12px under the header, on the same line as the Predikcia pill. Without it a customer who has panned the map has no way back to their own position, so it is on every map state except after payment, where the map is pinned to the booked spot.
 
 **Approximate spot.** Before payment a spot is a translucent orange disc, never a pin and never a price: `map-spot-fill` with a 1px `map-spot-stroke` edge. A disc stands for the approximate 100 m area of one spot: it is a real circle of 100 m radius drawn in map coordinates, so it grows and shrinks with the zoom like the streets around it and every disc is the same size at a given zoom. There is no pixel size and no minimum. Few discs, about six in view, none overlapping and none on water. Discs never cluster into counts. Tapping one opens the spot sheet.
 
@@ -333,25 +355,46 @@ Title ("Moje miesta"), chip and notification button in the header, listing cards
 
 ### Dostupnosť miesta (owner)
 
-On the customer's spot detail, availability is a stacked row, not a single value: "Dostupnosť" in `body`, then one line per group of days with the same windows (the days in a 64px column, the windows comma-separated, both `body-sm` `ink-muted` with `.tnum`), then the caption "Presné voľné časy uvidíte pri výbere termínu.", because one-off windows, blocks and reservations are resolved only in Rezervovať.
+On the customer's spot detail, availability is a stacked row: "Dostupnosť" in `body`, the line "Momentálne dostupné", then the caption "Presné voľné časy uvidíte pri výbere termínu." in `caption` `ink-muted`. Weekly hours are not listed, because one-off windows, blocks and reservations are resolved only in Rezervovať.
 
 Availability has two layers: a **weekly schedule** that repeats every week, and a **calendar** of concrete dates where the schedule is adjusted for one day. Editing either never changes a confirmed reservation.
 
 **Entry point.** In Pridať miesto and Upraviť miesto availability is a single link, not fields: a grouped card (`surface`, 1px `border`, `radius-lg`, `shadow-card`) holding one 56px row with `Clock` 24 `ink-muted`, "Dostupnosť" in `body` `ink` and a `CaretRight` 20 `ink-muted`; under the card the helper "Nastavte dni a časy, kedy je miesto voľné." in `caption` `ink-muted`. The row shows no summary. It opens the weekly schedule.
 
-**Weekly schedule** (screen "Dostupnosť"). Detail header with the owner chip, a `body-sm` `ink-muted` intro, then a grouped card with one block per weekday, Pondelok to Nedeľa, each `px-4 pt-3 pb-4` with a 1px `border` between blocks. A block has the day name in `body` at 700 and a settings switch at the right. On: the day's windows as default chips with `.tnum` ("07:00 – 09:00"), which wrap onto more lines instead of scrolling, followed by a text-button chip "Pridať" with `Plus` 20. Off: the word "Nedostupné" in `body-sm` `ink-muted`, which is the switch's state in words. A day has any number of windows; windows on one day never overlap, and a window whose end is earlier than its start continues into the next day ("17:00 – 02:00"). Tapping a chip opens its window sheet to change or remove it. Below the card, a grouped row with `CalendarBlank`, "Kalendár a výnimky" and the subtitle "Jednorazové okná a bloky", opening the calendar; then the helper "Zmena rozvrhu neovplyvní potvrdené rezervácie."; a sticky bar holds the primary "Uložiť rozvrh". One-off windows never appear in the weekly schedule, because they belong to a date, not to a weekday.
+**Weekly schedule** (screen "Dostupnosť"). Detail header with the owner chip, a `body-sm` `ink-muted` intro that says each day can have one time window, then a grouped card with one row per weekday, Pondelok to Nedeľa, `px-4 py-3`, a 1px `border` between rows. A row holds, left to right: the day name in `body` at 700 in a fixed 88px column, the time capsule ("17:00 – 22:00"), and the settings switch at the right. Off: the word "Nedostupné" in `body-sm` `ink-muted` takes the capsule's place in the same row. **A day has at most one time window**, so there is no add action next to it. A window whose end is earlier than its start continues into the next day ("17:00 – 02:00"). Tapping the capsule opens its window sheet. Below the card, a grouped row with `CalendarBlank`, "Kalendár a výnimky" and the subtitle "Jednorazové okná a blokovania", opening the calendar; then the helper "Zmena rozvrhu neovplyvní potvrdené rezervácie."; a sticky bar holds the primary "Uložiť rozvrh". One-off windows never appear in the weekly schedule, because they belong to a date, not to a weekday.
 
 **Availability calendar** (screen "Kalendár"). A card (`surface`, 1px `border`, `radius-lg`, `p-4`, `shadow-card`) with the month in `heading` between `CaretLeft` and `CaretRight` 20 in 44px targets, the weekday initials in `caption` `ink-muted`, and a seven-column grid of 48px day cells starting on Monday. A day number is `segment` `ink` with `.tnum`. The only marker is a 6px `ink` dot under a day that has at least one bookable window; a day without one has no marker, and blocks, one-off windows and reservations are not marked in the grid. The selected day is a 44px `accent` circle with the number in white at 700 and the dot in white.
 
-Under the card the selected day in `heading` ("Štvrtok 10. 12.") and a grouped list of everything on that day, one 64px list row each, with an icon 24 `ink-muted`, the time range in `body` with `.tnum`, its source in `body-sm` `ink-muted`, and at most one text action at the right in `button-sm` `ink`:
-- recurring window: `ArrowClockwise`, "Pravidelné, každý štvrtok", action "Zablokovať" (blocks it for this date only);
-- recurring window blocked for this date: the same row with the time in `ink-muted` and struck through, "Pravidelné, zablokované na tento deň", action "Aktivovať";
+Under the card the selected day in `heading` ("Štvrtok 10. 12.") and a grouped list for that day, 64px rows, each with an icon 24 `ink-muted`, the time range in `body` with `.tnum`, a line in `body-sm` `ink-muted` and at most one text action at the right in `button-sm` `ink`:
+- recurring window: `ArrowClockwise`, "Miesto nebude dostupné v tento deň.", action "Zablokovať" (blocks it for this date only);
+- recurring window blocked for this date: the time in `ink-muted` and struck through, "Pravidelné, zablokované na tento deň", action "Aktivovať";
 - one-off window: `Plus`, "Jednorazové okno", action "Odstrániť";
-- confirmed reservation: `CalendarCheck`, "Rezervácia, KE 412 BC", no action.
+- a window that contains a confirmed reservation: **no action**, "Čas je rezervovaný, nedá sa zablokovať.", and under it a reservation row: `CalendarCheck`, the reserved time ("17:30 – 19:30"), "Rezervácia, KE 412 BC". A booking anywhere inside the window locks the whole window.
 
-Below the list the text button "Pridať jednorazové okno" with `Plus` 20. The calendar has no sticky bar: each action applies when its sheet or row action commits.
+A day without a window shows "V tento deň nie je žiadne okno." and the text button "Pridať jednorazové okno" with `Plus` 20; a day that has a window has no add button. The calendar has no sticky bar: each action applies when its sheet or row action commits.
 
-**Window sheets.** Two separate sheets, because a recurring and a one-off window are created in different places. *Pravidelné okno*, from "Pridať" in the weekly schedule: the title, the weekday in `body-sm` `ink-muted` ("Každý štvrtok"), Od and Do time inputs side by side with a `Clock` 20, the helper "Pri čase Do skôr ako Od okno pokračuje do nasledujúceho dňa.", the primary "Pridať okno" and the text button "Späť". *Jednorazové okno*, from the calendar: the same layout with the full date ("Štvrtok 10. 12. 2026") and the helper "Platí len v tento deň. Rozvrh sa nezmení." Editing an existing window opens the same sheet with its times filled in.
+**Window sheets.** *Pravidelné okno*, from the time capsule in the weekly schedule: the title, the weekday in `body-sm` `ink-muted` ("Každý štvrtok"), Od and Do time fields side by side with a `Clock` 20, the primary "Uložiť okno" and the text button "Späť". *Jednorazové okno*, from the calendar: the same layout with the full date ("Štvrtok 10. 12. 2026") and the primary "Pridať okno". Neither sheet has a helper text. Editing an existing window opens the sheet with its times filled in.
+
+**Choosing a window time.** Tapping Od or Do turns the same sheet into the time wheel: the centred title "Vyberte čas" in `title`, the wheel, and the primary "Potvrdiť". It has no back arrow, no close `X` and no fields; tapping the dimmed area leaves without saving. This is the one sheet without a close `X`.
+
+### Rezervovať
+
+The form shows Dátum, Od and Do, with the helper "Zobrazené sú len voľné časy.". Each opens a sheet with the spot or start time as its subtitle and the primary "Potvrdiť": "Dátum" holds the date picker with the caption "Bodka označuje dni s voľným časom."; "Začiatok" and "Koniec" hold the time grid and, when part of the day is taken, one line saying which ("Od 11:00 do 13:00 je miesto obsadené."). The end times stop where the next booking starts. If someone else books the term before payment, Od and Do take the error edge with "Tento termín si medzitým rezervoval niekto iný. Vyberte iný čas.".
+
+### Hľadanie adresy
+
+Tapping the search field on Mapa opens its own screen with the same header and bottom navigation. The field is focused, `CaretLeft` replaces the magnifier, there is no filter button, and the map is replaced by the recent searches under "Nedávne" (`ClockCounterClockwise` rows with `ArrowUpLeft` at the right). While typing, matching addresses replace the history. No result: "Adresu sme nenašli. Skontrolujte jej zápis.". Empty history: "Zatiaľ ste nič nehľadali. Vyhľadané adresy sa zobrazia tu.".
+
+### Filtre
+
+Tapping the filter button on Mapa opens a bottom sheet over the map (the Bottom sheet pattern: `scrim` down to the top of the bottom navigation, which stays visible, `shadow-sheet`, a close `X` at the top right, title "Filtre" in `title`). The nearest-spot cards are hidden while it is open. The body scrolls; the primary "Použiť" (56px, full width, 16px above the sheet edge) stays pinned at the bottom. Body `gap-6`, 24px under the title. Each section has its name in `heading` `ink` and a `gap-2` stack:
+
+- **Termín:** "Dátum" as a full-width field ("Dnes"), then "Od" and "Do" side by side with `gap-3` ("08:00", "11:00"). Each field is an Input-height control (48px, `radius-md`, 1px `border-control`, `shadow-card`, `px-4`, value in `body` `ink`) with its `label` above.
+- **Cena za hodinu:** "Od" and "Do" side by side with `gap-2`, same fields, the value at the left and "€" in `body-sm` `ink-muted` at the right ("0,50", "2,00").
+- **Typ miesta:** a two-segment segmented control "Vonkajšie" / "Kryté", full width.
+- **Výška vozidla:** one field of half the width (`calc(50% - 6px)`) with "m" in `body-sm` `ink-muted` at the right ("1,9").
+
+"Použiť" closes the sheet and updates the discs. Date and time live here and not in the header.
 
 ### Profil
 
@@ -404,23 +447,25 @@ Appearance-relevant gaps. None of them invents behaviour.
 12. **Resolved: where the owner-registration task lives.** The inline banner carries it on Prehľad. The current mockup does not show it yet. Resolved 25. 11. 2026.
 13. **Resolved: Notifications screen.** Designed as a list of notification cards grouped by day (Notification card). Resolved 30. 11. 2026.
 14. **The cancellation deadline and the entry code.** The specification sets free cancellation at X minutes before the start, X not yet fixed. The entry code is shown 5 minutes before the start (at payment, if the reservation is paid after the cancellation deadline), so X must be at least 5. The terms still describe the older rule (cancellation up to five minutes after the start, the code available at once after payment) in articles 13.1 to 13.3 and 14.1 to 14.3; Marek updates them. The statutory right of withdrawal in 14.4 is unaffected.
-15. **Partly resolved: Availability and blocking times.** Designed as a weekly schedule with any number of windows per day, an availability calendar and two window sheets (Dostupnosť miesta). Still open: (a) the specification allows one block from a date and time to a date and time across several days; the design blocks only one window on one date, so a multi-day absence means blocking day by day — either add a range block or change the specification; (b) what "Zablokovať" does on a window that overlaps a confirmed reservation — hide the action or show the collision in a message block, as the specification requires; (c) the schedule of a new spot before the owner opens it — a default or a required step before publishing, since the entry row shows no summary; (d) the data model, agreed with the backend before code: the bookable time of a date is the schedule plus one-off windows, minus blocks and confirmed reservations, computed on the server. Updated 30. 11. 2026.
+15. **Partly resolved: Availability and blocking times.** Designed as a weekly schedule with at most one window per day, an availability calendar, two window sheets and a time wheel (Dostupnosť miesta). A window with a confirmed reservation offers no "Zablokovať". Still open: (a) the specification allows one block from a date and time to a date and time across several days; the design blocks only one window on one date, so a multi-day absence means blocking day by day; (b) the schedule of a new spot before the owner opens it; (c) the data model, agreed with the backend before code: the bookable time of a date is the schedule plus one-off windows, minus blocks and confirmed reservations, computed on the server, which also enforces one window per day and checks availability again at payment; (d) whether an overnight window may overlap the next day's window; (e) whether a one-off window can be added to a day whose recurring window is blocked; (f) the calendar row of a recurring window no longer says that it is the weekly one; (g) the wheel title does not say whether the start or the end is being chosen. Updated 5. 12. 2026.
 16. **UX details to settle in code.** The principles in UX principles need figures and a few decisions that do not exist yet: the maximum number of steps from the map to a paid reservation (1); which map controls move down within thumb reach (2); the motion and haptic feedback after a successful payment (3); the exact wording and recovery path for each payment failure, including a successful charge without a confirmation (5); the last-known-content rules offline and how old content is marked (6); the largest system text size the layout supports (7); the first-launch location prompt and the first empty screens (8). Each is decided together with the screen it belongs to and then written into the relevant component or pattern.
 17. **Parking labels from the base map.** The current map code draws a grey "P" at every public car park found in the OpenStreetMap data (zoom 16 and closer). The Map section says the only pin in the product is the booked pin and that every other icon is filtered out, and a customer could take such a "P" for a ParkPoint spot. Decide: remove them, or allow them and write the rule here. Until then the Map section stands.
 18. **Disc radius in code.** The map code draws discs of 75 m; the specification and this document say 100 m. The code follows the specification once it is changed. Also still open from the Approximate spot rule: the server must send a shifted centre, not the exact position, or the circle hides nothing.
+19. **Unavailable spot on the detail.** Only "Momentálne dostupné" is worded; the text for a spot that is not available right now is missing.
+20. **Filter sheet gaps.** The mockup shows no way to clear a filter and no "all" value for Typ miesta (one of the two segments is always selected), no state for a vehicle higher than every spot, and no description of how the date and time fields open (the same sheets as in Rezervovať is the assumption). Decide before the filters are wired to the API. Updated 5. 12. 2026.
 
 ## Before shipping a screen
 
 A checklist, not a source of rules: where it and the sections above disagree, they win.
 
 1. Every colour, size, radius and spacing comes from a token; no raw hex and no arbitrary value.
-2. Shadows only as listed in Elevation and focus, never below a button; nothing is transparent outside the listed exceptions.
+2. Shadows only as listed in Elevation and focus, never below a primary, text or destructive button; nothing is transparent outside the listed exceptions.
 3. One orange thing that commits; no orange text, no orange icon under 24px.
 4. Nothing on orange is under 14px or lighter than weight 600.
 5. Two greys in the text: `ink` and `ink-muted`.
 6. Every status has an icon and a word, never a colour alone.
 7. Every tap target is at least 44px and every icon-only button has a Slovak `aria-label`.
-8. Focus is `:focus-visible` with the `ink` outline; no `ring`, no removed outline.
+8. Focus is `:focus-visible` with the `ink` outline, except text fields, which show only the 2px `border-selected` edge; no `ring`, no orange border.
 9. The loading, error and empty states exist, not just the happy path, and the screen answers every action (UX principles).
 10. Slovak is formal, money and times follow the content rules, and the mock data adds up.
 11. A row menu opens actions; the card itself opens the detail.
