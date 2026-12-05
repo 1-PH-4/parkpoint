@@ -8,6 +8,8 @@
   --color-surface-sunken: #ebebeb;
   --color-border: #e5e5e5;
   --color-border-strong: #767676;
+  --color-border-control: #d4d4d4;
+  --color-border-selected: #8f8f8f;
   --color-ink: #171717;
   --color-ink-muted: #404040;
   --color-ink-subtle: #8a8a8a;
@@ -28,6 +30,7 @@
   --color-pred-easy: rgba(22, 163, 74, 0.38);
   --color-pred-mid: rgba(201, 138, 0, 0.38);
   --color-pred-hard: rgba(220, 38, 38, 0.40);
+  --color-wheel-band: rgba(255, 77, 0, 0.14);
   --color-scrim: rgba(23, 23, 23, 0.40);
 
   --text-*: initial;
@@ -73,6 +76,9 @@
   --text-caption: 12px;
   --text-caption--line-height: 16px;
   --text-caption--font-weight: 600;
+  --text-wheel: 20px;
+  --text-wheel--line-height: 24px;
+  --text-wheel--font-weight: 500;
   --text-num-hero: 36px;
   --text-num-hero--line-height: 42px;
   --text-num-hero--font-weight: 600;
