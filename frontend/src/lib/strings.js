@@ -14,14 +14,16 @@ export const strings = {
     },
 
     map: {
-        title: "ParkPoint",
+        title: "Moja mapa",
+        headerPlaceholder: "Kde chcete zaparkovať?",
         searchLabel: "Vyhľadať adresu",
         searchPlaceholder: "Zadajte adresu",
         searchResult: "Vyhľadaná adresa",
         clearSearch: "Vymazať vyhľadávanie",
         searching: "Hľadám adresy...",
         minimumCharacters: "Napíšte aspoň 3 znaky.",
-        noResults: "Nenašli sa žiadne adresy.",
+        noResults: "Adresu sme nenašli.",
+        noResultsHint: "Skontrolujte jej zápis.",
         searchError: "Adresy sa nepodarilo načítať. Skúste znova.",
         searchUnavailable: "Vyhľadávanie adries zatiaľ nie je dostupné.",
 
@@ -30,7 +32,6 @@ export const strings = {
         basemapLoading: "Načítavam mapu...",
         basemapError: "Mapu sa nepodarilo načítať. Skúste znova.",
 
-        loading: "Načítavam miesta...",
         error: "Miesta sa nepodarilo načítať.",
         empty: "Momentálne nie sú k dispozícii žiadne miesta.",
         offline: "Chýba pripojenie k internetu.",
@@ -38,13 +39,41 @@ export const strings = {
 
         filters: "Filtre",
         applyFilters: "Použiť",
-        clearFilters: "Vymazať",
         prediction: "Predikcia",
         reserve: "Rezervovať",
+        locate: "Moja poloha",
+        locationDenied: "Prístup k polohe je zamietnutý. Povoľte ho v nastaveniach prehliadača.",
+        locationUnavailable: "Polohu sa nepodarilo zistiť. Skúste znova.",
+    },
+
+    search: {
+        back: "Späť na mapu",
+        recent: "Nedávne",
+        clearRecent: "Vymazať",
+        historyEmpty: "Zatiaľ ste nič nehľadali.",
+        historyEmptyHint: "Vyhľadané adresy sa zobrazia tu.",
+        fill: "Doplniť do vyhľadávania:",
+    },
+
+    filters: {
+        term: "Termín",
+        date: "Dátum",
+        today: "Dnes",
+        from: "Od",
+        to: "Do",
+        price: "Cena za hodinu",
+        currency: "€",
+        type: "Typ miesta",
+        outdoor: "Vonkajšie",
+        covered: "Kryté",
+        height: "Výška vozidla",
+        meters: "m",
     },
 
     common: {
         retry: "Skúsiť znova",
         perHour: "/ hod",
+        close: "Zavrieť",
+        notifications: "Notifikácie",
     },
 };

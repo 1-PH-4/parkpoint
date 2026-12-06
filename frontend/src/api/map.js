@@ -79,5 +79,10 @@ export async function searchAddresses(query, signal) {
         throw new Error("Invalid address search response");
     }
 
-    return data.items.filter(hasValidPosition);
+    // The only place Mapy.com { lat, lon } becomes MapLibre [longitude, latitude].
+    return data.items.filter(hasValidPosition).map((item) => ({
+        name: item.name,
+        location: item.location,
+        position: [item.position.lon, item.position.lat],
+    }));
 }
