@@ -6,7 +6,7 @@ FastAPI + PostgreSQL API for ParkPoint. Shared project rules (screens, language,
 
 - Python 3.12+, FastAPI, Uvicorn. Pydantic v2 for input and output schemas.
 - SQLAlchemy 2.0 in **async** style (`asyncpg`, `Mapped[...]` models). Sessions come only from the `get_db` dependency.
-- PostgreSQL with **PostGIS**, through GeoAlchemy2 (`Geography("POINT", srid=4326)`). Distances are in meters, queried with `ST_DWithin`. PostGIS order is `(longitude, latitude)`, Leaflet in the frontend uses `[latitude, longitude]`: never mix them up. Never send raw PostGIS values to the client; convert them to the agreed latitude and longitude fields.
+- PostgreSQL with **PostGIS**, through GeoAlchemy2 (`Geography("POINT", srid=4326)`). Distances are in meters, queried with `ST_DWithin`. PostGIS and MapLibre both use `(longitude, latitude)` order. Spot coordinates in API responses use `position: [longitude, latitude]`, matching the frontend mock data. Never mix up coordinate order or send raw PostGIS values to the client.
 - Alembic for migrations (async template).
 - scikit-learn + joblib for the only AI feature: the suggested ideal price for a spot.
 - pytest + httpx for tests, ruff for lint.
