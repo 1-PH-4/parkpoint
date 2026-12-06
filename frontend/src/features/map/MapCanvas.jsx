@@ -1,67 +1,82 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Marker, Popup } from "maplibre-gl";
-import { MapPinIcon } from "@phosphor-icons/react";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import { strings } from "../../lib/strings";
 import MapMessage from "./MapMessage";
+import MapPositionMarkers from "./MapPositionMarkers";
 import useMapInstance from "./useMapInstance";
+import useMapCamera from "./useMapCamera";
+import useCurrentPosition from "./useCurrentPosition";
 import { attachSpotLayers } from "./spotLayers";
+import { isPosition } from "./mapPosition";
+
+const EMPTY_SPOTS = [];
 
 export default function MapCanvas({
-                                      spots,
-                                      online,
-                                      selectedPosition,
-                                      selectedAddress,
+                                      spots = EMPTY_SPOTS,
+                                      online = navigator.onLine,
+                                      selectedPosition = null,
+                                      selectedAddress = "",
+                                      userPosition = null,
+                                      focusPosition = null,
+                                      focusKey = 0,
+                                      mode = "browse",
+                                      bookedSpot = null,
+                                      onSpotClick,
                                   }) {
     const containerRef = useRef(null);
     const mapRef = useRef(null);
+
+    const [searchElement] = useState(() => {
+        const element = document.createElement("button");
+
+        element.type = "button";
+        element.setAttribute("aria-label", strings.map.searchResult);
+        element.className =
+            "flex h-touch w-touch items-center justify-center rounded-full border-2 border-ink bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+
+        return element;
+    });
 
     const { instance, status, retry } = useMapInstance(
         containerRef,
         mapRef,
     );
 
-    const [searchElement] = useState(() => {
-        const element = document.createElement("button");
+    const hasUserPosition = isPosition(userPosition);
 
-        element.type = "button";
-        element.setAttribute(
-            "aria-label",
-            strings.map.searchResult,
-        );
+    const detectedPosition = useCurrentPosition(
+        !hasUserPosition && mode !== "booked",
+    );
 
-        element.className =
-            "flex h-touch w-touch items-center justify-center border-0 bg-transparent text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+    const currentPosition = hasUserPosition
+        ? userPosition
+        : detectedPosition;
 
-        return element;
+    const targetPosition = mode === "booked"
+        ? bookedSpot?.position
+        : isPosition(focusPosition)
+            ? focusPosition
+            : selectedPosition;
+
+    useMapCamera({
+        instance,
+        mapRef,
+        mode,
+        targetPosition,
+        focusKey,
+        userPosition: currentPosition,
     });
-
-    useEffect(() => {
-        if (!instance || instance !== mapRef.current) {
-            return;
-        }
-
-        const detach = attachSpotLayers(
-            instance,
-            spots,
-            containerRef.current,
-        );
-
-        return () => {
-            if (instance === mapRef.current) {
-                detach();
-            }
-        };
-    }, [instance, spots]);
 
     useEffect(() => {
         if (
             !instance ||
             instance !== mapRef.current ||
-            !selectedPosition
+            mode !== "browse" ||
+            !isPosition(selectedPosition)
         ) {
             return;
         }
@@ -72,27 +87,45 @@ export default function MapCanvas({
 
         const marker = new Marker({
             element: searchElement,
-            anchor: "bottom",
+            anchor: "center",
         })
             .setLngLat(selectedPosition)
             .setPopup(popup)
             .addTo(instance);
-
-        instance.flyTo({
-            center: selectedPosition,
-            zoom: 17,
-            duration: 1200,
-        });
 
         return () => {
             marker.remove();
         };
     }, [
         instance,
+        mode,
         selectedPosition,
         selectedAddress,
         searchElement,
     ]);
+
+    useEffect(() => {
+        if (
+            !instance ||
+            instance !== mapRef.current ||
+            mode !== "browse"
+        ) {
+            return;
+        }
+
+        const detach = attachSpotLayers(
+            instance,
+            spots,
+            containerRef.current,
+            onSpotClick,
+        );
+
+        return () => {
+            if (instance === mapRef.current) {
+                detach();
+            }
+        };
+    }, [instance, spots, mode, onSpotClick]);
 
     return (
         <>
@@ -103,27 +136,26 @@ export default function MapCanvas({
             />
 
             {createPortal(
-                <MapPinIcon
-                    size={32}
-                    weight="bold"
+                <span
+                    className="size-3 rounded-full bg-ink"
                     aria-hidden="true"
                 />,
                 searchElement,
             )}
 
-            {online && status !== "ready" && (
+            {instance && instance === mapRef.current && (
+                <MapPositionMarkers
+                    map={instance}
+                    mode={mode}
+                    userPosition={currentPosition}
+                    bookedSpot={bookedSpot}
+                />
+            )}
+
+            {online && status === "error" && (
                 <div className="absolute inset-x-4 top-4 z-10 mx-auto max-w-xl">
-                    <MapMessage
-                        status={status}
-                        onRetry={
-                            status === "error"
-                                ? retry
-                                : undefined
-                        }
-                    >
-                        {status === "error"
-                            ? strings.map.basemapError
-                            : strings.map.basemapLoading}
+                    <MapMessage status="error" onRetry={retry}>
+                        {strings.map.basemapError}
                     </MapMessage>
                 </div>
             )}
