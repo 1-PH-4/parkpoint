@@ -17,12 +17,13 @@ export default function MapHeader({onOpenSearch,onOpenFilters,searchRef}){
     return(
         <header className="shrink-0 bg-surface px-gutter pt-3 pb-4">
             <MapTitleRow/>
-            <div className="mt-3 flex gap-2">
+            {/* Search and filter are one pill (design.md, Header): the filter button sits inside it, without an edge of its own. */}
+            <div className="mt-3 flex h-12 items-center rounded-full border border-border-control bg-surface shadow-card">
                 <button
                     ref={searchRef}
                     type="button"
                     onClick={onOpenSearch}
-                    className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full border border-border-control bg-surface px-4 text-body text-ink-muted shadow-card active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    className="flex h-full min-w-0 flex-1 items-center gap-3 rounded-full pl-4 text-left text-body text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
                     <MagnifyingGlass size={20} weight="bold" aria-hidden="true" className="shrink-0 text-ink"/>
                     <span className="truncate">{strings.map.headerPlaceholder}</span>
@@ -32,7 +33,7 @@ export default function MapHeader({onOpenSearch,onOpenFilters,searchRef}){
                     onClick={onOpenFilters}
                     aria-label={strings.map.filters}
                     aria-haspopup="dialog"
-                    className="flex size-12 shrink-0 items-center justify-center rounded-md border border-border-control bg-surface shadow-card active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    className="mr-1 flex h-10 w-touch shrink-0 items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
                     <SlidersHorizontal size={20} weight="bold" aria-hidden="true"/>
                 </button>

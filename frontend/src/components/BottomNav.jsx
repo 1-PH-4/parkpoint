@@ -9,11 +9,15 @@ export default function BottomNav({items}){
                     <li key={to} className="flex flex-1">
                         <NavLink
                             to={to}
-                            className={({isActive})=>"flex min-h-touch flex-1 flex-col items-center justify-center gap-1 border-t-2 text-caption focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(isActive?"border-accent text-ink":"border-transparent text-ink-muted")}
+                            className="relative flex min-h-touch flex-1 flex-col items-center justify-center gap-1 text-nav text-ink-nav focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                         >
                             {({isActive})=>(
                                 <>
-                                    <Icon size={24} weight="bold" aria-hidden="true" className={isActive?"text-accent":""}/>
+                                    {/* Absolute, so it takes no space and switching tab moves nothing. */}
+                                    {isActive&&<span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-accent"/>}
+                                    <span className="flex h-8 w-16 items-center justify-center">
+                                        <Icon size={24} weight={isActive?"fill":"bold"} aria-hidden="true" className={isActive?"text-accent":"text-ink-nav"}/>
+                                    </span>
                                     {label}
                                 </>
                             )}

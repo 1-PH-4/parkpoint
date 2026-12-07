@@ -9,7 +9,6 @@ import MapMessage from "./MapMessage";
 import MapPositionMarkers from "./MapPositionMarkers";
 import useMapInstance from "./useMapInstance";
 import useMapCamera from "./useMapCamera";
-import useCurrentPosition from "./useCurrentPosition";
 import { attachSpotLayers } from "./spotLayers";
 import { isPosition } from "./mapPosition";
 
@@ -46,15 +45,8 @@ export default function MapCanvas({
         mapRef,
     );
 
-    const hasUserPosition = isPosition(userPosition);
-
-    const detectedPosition = useCurrentPosition(
-        !hasUserPosition && mode !== "booked",
-    );
-
-    const currentPosition = hasUserPosition
-        ? userPosition
-        : detectedPosition;
+    // The parent resolves the position once (SpotMap), so there is no second geolocation request here.
+    const currentPosition = isPosition(userPosition) ? userPosition : null;
 
     const targetPosition = mode === "booked"
         ? bookedSpot?.position

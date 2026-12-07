@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
+import { distanceMeters } from "../../lib/distance";
 import { strings } from "../../lib/strings";
 import ErrorBlock from "./ErrorBlock";
 import FilterSheet from "./FilterSheet";
@@ -7,7 +8,10 @@ import MapCanvas from "./MapCanvas";
 import MapControls from "./MapControls";
 import MapHeader from "./MapHeader";
 import MapMessage from "./MapMessage";
+import RecommendedSpots from "./RecommendedSpots";
 import SearchScreen from "./SearchScreen";
+import SpotSheet from "./SpotSheet";
+import useCurrentPosition from "./useCurrentPosition";
 import useFilters from "./useFilters";
 import useGeolocation from "./useGeolocation";
 import { useOnline, useSpots } from "./useMapData";
@@ -25,8 +29,23 @@ export default function SpotMap(){
     const filters=useFilters()
     const {recent,addRecent,clearRecent}=useRecentSearches()
 
+    // One effective user position for the whole screen: a click on the locate button wins over auto-detection.
+    const detected=useCurrentPosition(!location.position)
+    const userPosition=location.position??detected.position
+    const positionStatus=userPosition?"ready":(location.status==="denied"||location.status==="unavailable")?location.status:detected.status
+
+    // The 9 nearest spots, ordered by straight-line distance.
+    const nearest=useMemo(()=>{
+        if(!userPosition) return []
+        return spots.spots
+            .map((spot)=>({spot,distance:distanceMeters(userPosition,spot.position)}))
+            .sort((a,b)=>a.distance-b.distance)
+            .slice(0,9)
+    },[spots.spots,userPosition])
+
     const [searchOpen,setSearchOpen]=useState(false)
     const [filtersOpen,setFiltersOpen]=useState(false)
+    const [selectedSpotId,setSelectedSpotId]=useState(null)
     // `key` changes on every request, so MapCanvas can re-fly to the same coordinates.
     const [focus,setFocus]=useState({position:null,key:0})
     const searchRef=useRef(null)
@@ -46,7 +65,10 @@ export default function SpotMap(){
         closeSearch()
     }
 
+    const selectedSpot=spots.spots.find((spot)=>spot.id===selectedSpotId)
+
     const openFilters=()=>{
+        setSelectedSpotId(null)
         filters.open()
         setFiltersOpen(true)
     }
@@ -66,11 +88,16 @@ export default function SpotMap(){
                     <MapCanvas
                         spots={spots.spots}
                         online={online}
-                        userPosition={location.position}
+                        userPosition={userPosition}
                         focusPosition={focus.position}
                         focusKey={focus.key}
+                        onSpotClick={setSelectedSpotId}
                     />
-                    <MapControls onLocate={locate} locating={location.status==="locating"}/>
+                    <MapControls onLocate={locate} locating={location.status==="locating"}>
+                        {!filtersOpen&&selectedSpotId===null&&spots.status==="ready"&&(
+                            <RecommendedSpots status={positionStatus} items={nearest} onSelect={setSelectedSpotId}/>
+                        )}
+                    </MapControls>
                     <div className="absolute inset-x-gutter top-17 z-10 flex flex-col gap-2">
                         {spots.status==="empty"&&<MapMessage status="empty">{strings.map.empty}</MapMessage>}
                         {locationMessages[location.status]&&(
@@ -89,6 +116,13 @@ export default function SpotMap(){
                 <SearchScreen online={online} recent={recent} onClearRecent={clearRecent} onSelect={selectPlace} onClose={closeSearch}/>
             )}
             {filtersOpen&&<FilterSheet filters={filters} onClose={()=>setFiltersOpen(false)}/>}
+            {selectedSpot&&(
+                <SpotSheet
+                    spot={selectedSpot}
+                    distance={userPosition?distanceMeters(userPosition,selectedSpot.position):null}
+                    onClose={()=>setSelectedSpotId(null)}
+                />
+            )}
         </section>
     )
 }

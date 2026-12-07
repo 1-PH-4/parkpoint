@@ -13,6 +13,7 @@
   --color-ink: #171717;
   --color-ink-muted: #404040;
   --color-ink-subtle: #8a8a8a;
+  --color-ink-nav: #000000;
   --color-on-ink: #ffffff;
   --color-accent: #ff4d00;
   --color-on-accent: #ffffff;
@@ -75,6 +76,9 @@
   --text-caption: 12px;
   --text-caption--line-height: 16px;
   --text-caption--font-weight: 600;
+  --text-nav: 12px;
+  --text-nav--line-height: 16px;
+  --text-nav--font-weight: 800;
   --text-wheel: 20px;
   --text-wheel--line-height: 24px;
   --text-wheel--font-weight: 500;
@@ -120,6 +124,16 @@
   --spacing-touch: 44px;
   --spacing-gutter: 16px;
   --spacing-safe-bottom: env(safe-area-inset-bottom);
+
+  --animate-skeleton: skeleton 1.2s ease-in-out infinite;
+  @keyframes skeleton {
+    50% { opacity: 0.5; }
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
 }
 
 @layer base {
