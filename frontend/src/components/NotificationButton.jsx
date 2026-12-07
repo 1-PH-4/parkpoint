@@ -10,10 +10,11 @@ export default function NotificationButton({unread=false,onClick}){
             aria-label={strings.common.notifications}
             className="-my-0.5 -mr-0.5 flex h-touch w-touch shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
-            <span className="relative flex size-10 items-center justify-center rounded-full bg-surface-sunken">
-                <Bell size={21} weight="bold" aria-hidden="true"/>
+            {/* design.md: filled Bell 24 in ink, no background; the unread dot has a surface ring. */}
+            <span className="relative flex size-10 items-center justify-center">
+                <Bell size={24} weight="fill" aria-hidden="true"/>
                 {unread&&(
-                    <span className="absolute top-1.5 right-2 flex size-3 items-center justify-center rounded-full bg-surface-sunken">
+                    <span className="absolute top-1.5 right-2 flex size-3 items-center justify-center rounded-full bg-surface">
                         <span className="size-2.25 rounded-full bg-accent"/>
                     </span>
                 )}

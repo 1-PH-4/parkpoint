@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 
 import { isPosition } from "./mapPosition";
 
+// Auto-detects the position once. status: locating | ready | denied | unavailable
 export default function useCurrentPosition(enabled = true) {
     const [position, setPosition] = useState(null);
+    const [failure, setFailure] = useState(null);
 
     useEffect(() => {
         if (
@@ -28,11 +30,17 @@ export default function useCurrentPosition(enabled = true) {
 
                 if (isPosition(nextPosition)) {
                     setPosition(nextPosition);
+                    setFailure(null);
                 }
             },
-            () => {
-                // Keep the default center if location is unavailable.
-                // The existing location button allows another attempt.
+            (error) => {
+                if (!active) return;
+
+                setFailure(
+                    error.code === error.PERMISSION_DENIED
+                        ? "denied"
+                        : "unavailable",
+                );
             },
             {
                 enableHighAccuracy: true,
@@ -46,5 +54,12 @@ export default function useCurrentPosition(enabled = true) {
         };
     }, [enabled, position]);
 
-    return position;
+    const supported = window.isSecureContext && Boolean(navigator.geolocation);
+    const status = position
+        ? "ready"
+        : !supported
+            ? "unavailable"
+            : failure ?? "locating";
+
+    return { position, status };
 }

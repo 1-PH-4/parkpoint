@@ -35,7 +35,7 @@ export default function FilterSheet({filters,onClose}){
     const text=strings.filters
 
     return(
-        <BottomSheet title={strings.map.filters} onClose={onClose}>
+        <BottomSheet handle title={strings.map.filters} onClose={onClose}>
             <div className="flex flex-col gap-6">
                 <Section title={text.term}>
                     <PickerField label={text.date} value={text.today}/>
