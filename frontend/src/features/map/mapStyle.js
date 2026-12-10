@@ -470,6 +470,17 @@ export function configureBasemap(map, container) {
             map.setLayoutProperty(layer.id, "visibility", "none");
             continue;
         }
+        if (
+            layer.type === "line" &&
+            source === "transportation" &&
+            ["highway_minor", "highway_path"].includes(layer.id)
+        ) {
+            map.setLayerZoomRange(
+                layer.id,
+                0,
+                layer.maxzoom ?? 24,
+            );
+        }
 
         if (["building", "housenumber"].includes(source)) {
             const min = Math.max(
