@@ -1,15 +1,21 @@
 // Local demo data. Positions use [longitude, latitude].
+import margecanyPhoto1 from './margecany-1.jpeg';
+import margecanyPhoto2 from './margecany-2.jpeg';
+import buneticePhoto from './bunetice-1.jpg';
+import kosicePhoto1 from './kosice-1.jpeg';
+import kosicePhoto2 from './kosice-2.jpeg';
+import kosicePhoto3 from './kosice-3.jpeg';
 export const mockSpots = [
     {
         id: 1,
         name: "Garáž pri Hlavnej",
-        position: [21.251702, 48.719288],
+        position: [21.251247102, 48.719040547],
         price: 2.5,
         district: "Staré Mesto",
         spot_type: "covered",
         entry_method: "code",
         max_vehicle_height_cm: 200,
-        photos: [],
+        photos: [kosicePhoto1, kosicePhoto2, kosicePhoto3],
     },
     {
         id: 2,
@@ -113,13 +119,13 @@ export const mockSpots = [
     {
         id: 11,
         name: "Parkovisko u Marečka",
-        position: [21.01, 48.89],
+        position: [21.007444415, 48.894694183],
         price: 0.7,
         district: "Margecany",
         spot_type: "outdoor",
         entry_method: "key_or_chip",
         max_vehicle_height_cm: null,
-        photos: [],
+        photos: [margecanyPhoto1, margecanyPhoto2],
     },
     {
         id: 12,
@@ -135,13 +141,13 @@ export const mockSpots = [
     {
         id: 13,
         name: "Prístrešok v Buneticiach",
-        position: [21.3934, 48.8609],
+        position: [21.394133982, 48.860195282],
         price: 0.6,
         district: "Bunetice",
         spot_type: "covered",
         entry_method: "key_or_chip",
         max_vehicle_height_cm: 250,
-        photos: [],
+        photos: [buneticePhoto],
     },
     {
         id: 14,
