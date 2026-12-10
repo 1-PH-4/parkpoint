@@ -1,4 +1,10 @@
 // Local demo data. Positions use [longitude, latitude].
+import margecanyPhoto1 from './margecany-1.jpeg';
+import margecanyPhoto2 from './margecany-2.jpeg';
+import buneticePhoto from './bunetice-1.jpg';
+import kosicePhoto1 from './kosice-1.jpeg';
+import kosicePhoto2 from './kosice-2.jpeg';
+import kosicePhoto3 from './kosice-3.jpeg';
 export const mockSpots = [
     {
         id: 1,
@@ -9,7 +15,7 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "code",
         max_vehicle_height_cm: 200,
-        photos: ["/images/spots/kosice-1.jpeg", "/images/spots/kosice-2.jpeg", "/images/spots/kosice-3.jpeg"],
+        photos: [kosicePhoto1, kosicePhoto2, kosicePhoto3],
     },
     {
         id: 2,
@@ -119,7 +125,7 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "key_or_chip",
         max_vehicle_height_cm: null,
-        photos: ["/images/spots/margecany-1.jpeg", "/images/spots/margecany-2.jpeg"],
+        photos: [margecanyPhoto1, margecanyPhoto2],
     },
     {
         id: 12,
@@ -141,7 +147,7 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "key_or_chip",
         max_vehicle_height_cm: 250,
-        photos: ["/images/spots/bunetice-1.jpg"],
+        photos: [buneticePhoto],
     },
     {
         id: 14,
