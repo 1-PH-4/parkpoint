@@ -1,12 +1,5 @@
 /*
-
-
-
- DARKMODE
-
-
-
-
+DARKMODE — uložená tmavá verzia
 
 import "./mapTheme.css";
 
@@ -470,6 +463,7 @@ export function configureBasemap(map, container) {
             map.setLayoutProperty(layer.id, "visibility", "none");
             continue;
         }
+
         if (
             layer.type === "line" &&
             source === "transportation" &&
@@ -520,8 +514,9 @@ export function configureBasemap(map, container) {
     addParkingLabels(map, colors);
 }
 
- */
+*/
 
+// LIGHT MODE — aktívna svetlá verzia
 
 import "./mapTheme.css";
 
