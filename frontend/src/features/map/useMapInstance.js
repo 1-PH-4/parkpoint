@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import {
     Map,
     AttributionControl,
@@ -11,9 +12,31 @@ import {
     configureBasemap,
     MAP_CENTER,
     MAP_STYLE_URL,
+    TERRAIN_SOURCE,
 } from "./mapStyle";
 
 setWorkerUrl(workerUrl);
+
+class CollapsedAttributionControl extends AttributionControl {
+    constructor() {
+        super();
+
+        this.options = {
+            ...this.options,
+            compact: true,
+        };
+    }
+
+    onAdd(map) {
+        const container = super.onAdd(map);
+
+        container.classList.add("maplibregl-compact");
+        container.classList.remove("maplibregl-compact-show");
+        container.removeAttribute("open");
+
+        return container;
+    }
+}
 
 export default function useMapInstance(containerRef, mapRef) {
     const [instance, setInstance] = useState(null);
@@ -40,7 +63,7 @@ export default function useMapInstance(containerRef, mapRef) {
             mapRef.current = map;
 
             map.addControl(
-                new AttributionControl({ compact: false }),
+                new CollapsedAttributionControl(),
                 "bottom-left",
             );
 
@@ -49,6 +72,7 @@ export default function useMapInstance(containerRef, mapRef) {
 
                 try {
                     configureBasemap(map, containerRef.current);
+
                     configured = true;
                     setInstance(map);
                 } catch {
@@ -62,11 +86,23 @@ export default function useMapInstance(containerRef, mapRef) {
                 }
             });
 
-            map.on("error", () => {
-                if (!disposed) setStatus("error");
+            map.on("error", (event) => {
+                if (disposed) return;
+
+                // Elevation is optional; the base map remains usable.
+                if (event.sourceId === TERRAIN_SOURCE) {
+                    return;
+                }
+
+                setStatus("error");
             });
 
-            observer = new ResizeObserver(() => map.resize());
+            observer = new ResizeObserver(() => {
+                if (!disposed) {
+                    map.resize();
+                }
+            });
+
             observer.observe(containerRef.current);
         } catch {
             setStatus("error");
@@ -74,8 +110,10 @@ export default function useMapInstance(containerRef, mapRef) {
 
         return () => {
             disposed = true;
+
             observer?.disconnect();
             map?.remove();
+
             mapRef.current = null;
         };
     }, [attempt, containerRef, mapRef]);
@@ -85,5 +123,9 @@ export default function useMapInstance(containerRef, mapRef) {
         setAttempt((value) => value + 1);
     };
 
-    return { instance, status, retry };
+    return {
+        instance,
+        status,
+        retry,
+    };
 }
