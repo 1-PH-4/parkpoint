@@ -521,9 +521,8 @@ export const MAP_STYLE_URL =
 
 export const TERRAIN_SOURCE = "parkpoint-elevation";
 
-// Jemné cesty sa zobrazia vždy, keď ich obsahujú mapové dáta.
+// Show minor roads at every zoom level when included in the map data.
 const SMALL_ROADS_MIN_ZOOM = 0;
-
 const BUILDING_MIN_ZOOM = 15;
 const PARKING_MIN_ZOOM = 16;
 
