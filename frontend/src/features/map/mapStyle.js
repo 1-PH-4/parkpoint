@@ -511,7 +511,6 @@ export function configureBasemap(map, container) {
 
  */
 
-
 import "./mapTheme.css";
 
 export const MAP_CENTER = [21.2611, 48.7164];
@@ -521,8 +520,7 @@ export const MAP_STYLE_URL =
 
 export const TERRAIN_SOURCE = "parkpoint-elevation";
 
-// Show minor roads at every zoom level when included in the map data.
-const SMALL_ROADS_MIN_ZOOM = 0;
+const SMALL_ROADS_MIN_ZOOM = 14;
 const BUILDING_MIN_ZOOM = 15;
 const PARKING_MIN_ZOOM = 16;
 
