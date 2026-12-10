@@ -1,5 +1,12 @@
 /*
-DARKMODE — uložená tmavá verzia
+
+
+
+ DARKMODE
+
+
+
+
 
 import "./mapTheme.css";
 
@@ -463,7 +470,6 @@ export function configureBasemap(map, container) {
             map.setLayoutProperty(layer.id, "visibility", "none");
             continue;
         }
-
         if (
             layer.type === "line" &&
             source === "transportation" &&
@@ -514,9 +520,8 @@ export function configureBasemap(map, container) {
     addParkingLabels(map, colors);
 }
 
-*/
+ */
 
-// LIGHT MODE — aktívna svetlá verzia
 
 import "./mapTheme.css";
 
@@ -527,7 +532,9 @@ export const MAP_STYLE_URL =
 
 export const TERRAIN_SOURCE = "parkpoint-elevation";
 
-const SMALL_ROADS_MIN_ZOOM = 14;
+// Jemné cesty sa zobrazia vždy, keď ich obsahujú mapové dáta.
+const SMALL_ROADS_MIN_ZOOM = 0;
+
 const BUILDING_MIN_ZOOM = 15;
 const PARKING_MIN_ZOOM = 16;
 
