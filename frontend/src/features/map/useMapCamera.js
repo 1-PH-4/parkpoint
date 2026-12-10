@@ -2,6 +2,9 @@ import { useEffect, useRef } from "react";
 
 import { isPosition } from "./mapPosition";
 
+const FOCUS_ZOOM = 15;
+const MOVE_DURATION = 450;
+
 export default function useMapCamera({
                                          instance,
                                          mapRef,
@@ -65,17 +68,19 @@ export default function useMapCamera({
 
         const requestedZoom = mode === "booked"
             ? instance.getZoom() + (enteringBooked ? 1 : 0)
-            : 17;
+            : FOCUS_ZOOM;
 
-        instance.flyTo({
+        const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        instance.easeTo({
             center: [targetLng, targetLat],
             zoom: Math.max(
                 instance.getMinZoom(),
                 Math.min(instance.getMaxZoom(), requestedZoom),
             ),
-            duration: window.matchMedia(
-                "(prefers-reduced-motion: reduce)",
-            ).matches ? 0 : 1200,
+            duration: reducedMotion ? 0 : MOVE_DURATION,
         });
 
         previousFocusRef.current = {
@@ -116,7 +121,7 @@ export default function useMapCamera({
             center: [userLng, userLat],
             zoom: Math.max(
                 instance.getMinZoom(),
-                Math.min(instance.getMaxZoom(), 16),
+                Math.min(instance.getMaxZoom(), FOCUS_ZOOM),
             ),
         });
     }, [
