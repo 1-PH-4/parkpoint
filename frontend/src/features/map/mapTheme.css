@@ -1,3 +1,8 @@
+/*
+
+DARKMODE
+
+
 .maplibregl-map {
     --color-map-ground: var(--color-map-urban);
     --color-map-forest: #075b59;
@@ -97,6 +102,118 @@
     background-color: color-mix(
             in srgb,
             var(--color-map-urban) 92%,
+            transparent
+    );
+}
+
+.maplibregl-map .maplibregl-ctrl-bottom-left:has(.maplibregl-compact-show) {
+    z-index: 20;
+}
+ */
+
+.maplibregl-map {
+    color-scheme: light;
+
+    --color-map-ground: var(--color-map-meadow);
+    --color-map-urban: #f5f2e9;
+    --color-map-forest: #c2dda7;
+    --color-map-park: #c7e5a5;
+    --color-map-meadow: #edf0df;
+    --color-map-farmland: var(--color-map-meadow);
+
+    --color-map-rock: #e8e5dc;
+    --color-map-sand: #f3ebd5;
+    --color-map-paved: var(--color-map-urban);
+    --color-map-ice: #ffffff;
+
+    --color-map-water: #9fd8e8;
+    --color-map-water-label: #37677c;
+
+    --color-map-road: #ffffff;
+    --color-map-road-edge: #929da5;
+    --color-map-major-road: #cdd2d5;
+    --color-map-major-road-edge: #a8afb5;
+    --color-map-path: #9aa799;
+
+    --color-map-building: #e8e7df;
+    --color-map-building-edge: #d4d1c7;
+
+    --color-map-text: #343b3e;
+    --color-map-muted-text: #566167;
+    --color-map-label-halo: #ffffff;
+
+    --color-map-hill-shadow: #98ab89;
+    --color-map-hill-light: #ffffff;
+    --color-map-hill-accent: #ccd9b9;
+
+    --map-attribution-size: calc(var(--spacing) * 5);
+
+    background: var(--color-map-ground);
+}
+
+.maplibregl-map .maplibregl-ctrl-attrib {
+    font-family: var(--font-sans);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    font-weight: var(--text-caption--font-weight);
+    color: var(--color-map-text);
+    background-color: transparent;
+}
+
+.maplibregl-map .maplibregl-ctrl-attrib a {
+    color: inherit;
+}
+
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact {
+    box-sizing: border-box;
+    min-width: var(--map-attribution-size);
+    min-height: var(--map-attribution-size);
+    margin: var(--spacing);
+    padding: 0;
+    border-radius: var(--map-attribution-size);
+    background-color: color-mix(
+            in srgb,
+            var(--color-map-ice) 45%,
+            transparent
+    );
+}
+
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) {
+    width: var(--map-attribution-size);
+    height: var(--map-attribution-size);
+}
+
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button {
+    width: var(--map-attribution-size);
+    height: var(--map-attribution-size);
+    border-radius: var(--map-attribution-size);
+    background-color: transparent;
+    background-size: var(--map-attribution-size) var(--map-attribution-size);
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: none;
+    opacity: 0.7;
+    box-shadow: none;
+}
+
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button:hover,
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button:focus-visible {
+    opacity: 1;
+}
+
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+}
+
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact.maplibregl-compact-show {
+    max-width: calc(100vw - var(--spacing-gutter) * 2);
+    padding: var(--spacing) calc(var(--spacing) * 2);
+    padding-left: calc(var(--map-attribution-size) + var(--spacing) * 2);
+    border-radius: calc(var(--spacing) * 2);
+    background-color: color-mix(
+            in srgb,
+            var(--color-map-ice) 96%,
             transparent
     );
 }
