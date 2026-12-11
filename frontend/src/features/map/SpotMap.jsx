@@ -48,6 +48,8 @@ export default function SpotMap(){
     const [selectedSpotId,setSelectedSpotId]=useState(null)
     // `key` changes on every request, so MapCanvas can re-fly to the same coordinates.
     const [focus,setFocus]=useState({position:null,key:0})
+    // The address the user picked in the search; null shows the default prompt in the pill.
+    const [place,setPlace]=useState(null)
     const searchRef=useRef(null)
 
     const flyTo=(position)=>setFocus((current)=>({position,key:current.key+1}))
@@ -59,9 +61,10 @@ export default function SpotMap(){
         requestAnimationFrame(()=>searchRef.current?.focus())
     }
 
-    const selectPlace=(place)=>{
-        addRecent(place)
-        flyTo(place.position)
+    const selectPlace=(picked)=>{
+        addRecent(picked)
+        setPlace(picked)
+        flyTo(picked.position)
         closeSearch()
     }
 
@@ -87,7 +90,7 @@ export default function SpotMap(){
                 />
                 {/* No header: the map fills the screen and the search row floats over it, below the status bar (safe area). */}
                 <div className="pointer-events-none absolute inset-x-3 top-map-top z-10 flex flex-col items-start gap-3">
-                    <MapHeader searchRef={searchRef} onOpenSearch={()=>setSearchOpen(true)} onOpenFilters={openFilters}/>
+                    <MapHeader placeName={place?.name} onClearPlace={()=>setPlace(null)} searchRef={searchRef} onOpenSearch={()=>setSearchOpen(true)} onOpenFilters={openFilters}/>
                     <PredictionPill/>
                     <div className="pointer-events-auto flex w-full flex-col gap-2">
                         {!online&&<MapMessage status="offline">{strings.map.offline}</MapMessage>}

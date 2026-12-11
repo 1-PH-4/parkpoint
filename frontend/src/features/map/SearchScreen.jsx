@@ -22,10 +22,11 @@ export default function SearchScreen({online,recent,onClearRecent,onSelect,onClo
     }
 
     return(
-        <section aria-label={strings.map.searchLabel} onKeyDown={handleKeyDown} className="absolute inset-0 z-20 flex flex-col bg-surface pt-safe-top motion-safe:animate-fade-up">
-            <div className="shrink-0 px-gutter pt-2 pb-4">
+        <section aria-label={strings.map.searchLabel} onKeyDown={handleKeyDown} className="absolute inset-0 z-20 flex flex-col bg-surface motion-safe:animate-fade-up">
+            {/* Same position and size as the floating pill on the map (12px sides, 16px below the safe area, 50px high), so the pill seems to open in place. */}
+            <div className="shrink-0 px-3 pt-map-top pb-4">
                 {/* Flat pill (design.md, Hľadanie adresy): no edge and no shadow; the orange caret shows the focus. */}
-                <div className="flex h-12 items-center rounded-full bg-surface-search px-1">
+                <div className="flex h-12.5 items-center rounded-full bg-surface-search px-1">
                     <button type="button" onClick={onClose} aria-label={strings.search.back} className={iconButton}>
                         <ChevronLeftRegular fontSize={20} aria-hidden="true"/>
                     </button>

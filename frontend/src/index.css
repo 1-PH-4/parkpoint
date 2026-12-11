@@ -128,8 +128,8 @@
   --spacing-gutter: 16px;
   --spacing-safe-top: env(safe-area-inset-top);
   --spacing-safe-bottom: env(safe-area-inset-bottom);
-  /* Top of the floating search pill on Mapa: 16px below the safe area (0 in a desktop browser). */
-  --spacing-map-top: calc(env(safe-area-inset-top) + 16px);
+  /* Top of the floating search pill on Mapa: 16px below the top of the map container (the safe-area strip lies above the map). */
+  --spacing-map-top: 16px;
 
   --animate-skeleton: skeleton 1.2s ease-in-out infinite;
   /* Motion (design.md, Motion): short entrances for things that pop up. Sheets use transitions in BottomSheet. */

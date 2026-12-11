@@ -14,8 +14,9 @@ const customerTabs=[
 ]
 
 export default function AppLayout(){
+    // pt-safe-top is a solid white strip (the layout is bg-surface) above every screen, so the map never lies under the status bar.
     return(
-        <div className="mx-auto flex h-dvh w-full max-w-120 flex-col bg-surface">
+        <div className="mx-auto flex h-dvh w-full max-w-120 flex-col bg-surface pt-safe-top">
             <main className="relative min-h-0 flex-1">
                 <Outlet/>
             </main>
