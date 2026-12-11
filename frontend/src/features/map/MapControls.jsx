@@ -1,14 +1,15 @@
 import { strings } from "../../lib/strings";
 
-const base="pointer-events-auto flex items-center justify-center border shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+const base="pointer-events-auto flex items-center justify-center border shadow-map focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 const off="border-border bg-surface text-ink active:bg-surface-muted";
 const on="border-transparent bg-accent text-on-accent";
 
 // The Predikcia pill is inert until the prediction layer exists; `active` already has both looks.
+// The invisible ::before grows the tap area from 38px to 44px without moving anything.
 // SpotMap places it in the floating column under the search pill, so it follows the safe area.
 export function PredictionPill({active=false}){
     return(
-        <button type="button" aria-pressed={active} className={base+" h-8 rounded-full px-3 text-caption "+(active?on:off)}>
+        <button type="button" aria-pressed={active} className={base+" relative h-9.5 rounded-full px-3 text-caption before:absolute before:inset-x-0 before:-inset-y-0.75 before:content-[''] "+(active?on:off)}>
             {strings.map.prediction}
         </button>
     )
@@ -25,7 +26,7 @@ export default function MapControls({onLocate,locating,children}){
                 disabled={locating}
                 aria-busy={locating}
                 aria-label={strings.map.locate}
-                className={base+" mr-4.5 size-touch self-end rounded-md "+off}
+                className={base+" mr-3 size-touch self-end rounded-md "+off}
             >
                 {/* Drawn glyph (the one icon not from the icon libraries, design.md): echoes the user dot. */}
                 <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-full bg-surface-sunken">

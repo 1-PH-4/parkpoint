@@ -6,9 +6,9 @@ import { formatAmount } from "../../lib/formatPrice";
 import { strings } from "../../lib/strings";
 
 // 110px high (design.md, Nearest-spot card): the photo is flush with the left edge and clipped by the card.
-// The width follows the row (screen width minus 2 x 18px padding = 354px at 390px), so 10px of the next card shows on any screen.
+// The width follows the row (screen width minus 12px left and 18px right padding = 360px at 390px), so 10px of the next card shows on any screen.
 const card =
-    "flex h-27.5 w-full items-center gap-3 overflow-hidden rounded-lg border border-border bg-surface pr-3 text-left shadow-card";
+    "flex h-27.5 w-full items-center gap-3 overflow-hidden rounded-lg border border-border bg-surface pr-3 text-left shadow-map";
 
 export function SpotPhoto({ spot, className, iconSize }) {
     const url = spot.photos?.[0];
@@ -42,8 +42,8 @@ const SWIPE_RATIO = 0.2;
 const FLICK_SPEED = 0.4;
 // Below this many pixels a touch is still a tap on the card.
 const TAP_SLOP = 6;
-// The row is 18px padded at both sides and the cards are 8px apart, so one step = row width - 36 + 8.
-const stepOffset = "calc(100% - 28px)";
+// The row is padded 12px left and 18px right and the cards are 8px apart, so one step = row width - 30 + 8.
+const stepOffset = "calc(100% - 22px)";
 
 export default function RecommendedSpots({
                                              status,
@@ -111,7 +111,7 @@ export default function RecommendedSpots({
 
         const dx = event.clientX - start.x;
         const speed = dx / Math.max(1, event.timeStamp - start.time);
-        const step = viewRef.current.clientWidth - 28;
+        const step = viewRef.current.clientWidth - 22;
         const forward = dx < -SWIPE_RATIO * step || speed < -FLICK_SPEED;
         const backward = dx > SWIPE_RATIO * step || speed > FLICK_SPEED;
 
@@ -147,7 +147,7 @@ export default function RecommendedSpots({
                 aria-busy={loading}
                 // The one inline style: Tailwind cannot express a value that changes while the finger moves.
                 style={{ transform: "translateX(calc(" + -current + " * " + stepOffset + " + " + dragX + "px))" }}
-                className={"flex gap-2 px-4.5 " + (dragging ? "" : "motion-safe:transition-transform motion-safe:duration-200")}
+                className={"flex gap-2 pl-3 pr-4.5 " + (dragging ? "" : "motion-safe:transition-transform motion-safe:duration-200")}
             >
                 {status === "ready" && items.map(({ spot, distance }, position) => (
                     <li
