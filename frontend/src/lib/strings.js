@@ -14,7 +14,6 @@ export const strings = {
     },
 
     map: {
-        title: "Moja mapa",
         headerPlaceholder: "Kde chcete zaparkovať?",
         searchLabel: "Vyhľadať adresu",
         searchPlaceholder: "Zadajte adresu",
@@ -42,7 +41,6 @@ export const strings = {
         prediction: "Predikcia",
         reserve: "Rezervovať",
         locate: "Moja poloha",
-        approximateArea: "Približná poloha, okruh 100 m",
         showDetail: "Zobraziť detail",
         recommended: "Odporúčané miesta",
         recommendedUnavailable: "Odporúčané miesta nie sú dostupné.",
@@ -60,7 +58,7 @@ export const strings = {
     },
 
     filters: {
-        term: "Termín",
+        title: "Filter parkovacích miest",
         date: "Dátum",
         today: "Dnes",
         from: "Od",
@@ -70,13 +68,11 @@ export const strings = {
         type: "Typ miesta",
         outdoor: "Vonkajšie",
         covered: "Kryté",
-        height: "Výška vozidla",
-        meters: "m",
     },
 
     common: {
         retry: "Skúsiť znova",
-        perHour: "/ hod",
+        perHour: "€ / hod",
         close: "Zavrieť",
         notifications: "Notifikácie",
     },

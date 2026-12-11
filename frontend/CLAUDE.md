@@ -19,7 +19,7 @@ React web app for ParkPoint. Shared project rules (what to build, language, git 
 - `fetch` for API calls (no axios, no TanStack Query yet)
 - Backend API: every route lives under `/api` (for example `GET /api/health`). The base URL comes from `VITE_API_URL`. In development, forward `/api` to the FastAPI server with `server.proxy` in `vite.config.js` instead of fighting CORS. Field names in API data are `snake_case` (FastAPI default); mock data uses the same names, so switching from mock to real is one change inside `src/api/`. Agree the JSON shape with the API owner before building on it.
 - Environment: variables live in `frontend/.env`. Only variables starting with `VITE_` reach the browser. `.env.example` lists every variable without values. After changing `.env`, restart `npm run dev`.
-- Approved dependencies: `react`, `react-dom`, `react-router-dom`, `tailwindcss`, `@tailwindcss/vite`, `maplibre-gl`, `@phosphor-icons/react` (icons) and a self-hosted Inter font package (latin-ext subset, weights 500 to 800; the exact package is chosen in the PR that adds it). Dev tools: `vite`, `@vitejs/plugin-react`, `oxlint`. Do NOT add any other dependency without asking first.
+- Approved dependencies: `react`, `react-dom`, `react-router-dom`, `tailwindcss`, `@tailwindcss/vite`, `maplibre-gl`, `@fluentui/react-icons` (icons) and a self-hosted Inter font package (latin-ext subset, weights 500 to 800; the exact package is chosen in the PR that adds it). Dev tools: `vite`, `@vitejs/plugin-react`, `oxlint`. Do NOT add any other dependency without asking first.
 
 ## Design rules (short version of design.md)
 
@@ -27,7 +27,7 @@ React web app for ParkPoint. Shared project rules (what to build, language, git 
 - One orange (`accent`). One orange button per screen; never orange text or a solid orange card.
 - Almost flat: no gradients, blur or glass. Separate surfaces with a 1px `border` and whitespace. The only shadows are the four tokens `shadow-card`, `shadow-sheet`, `shadow-switch-thumb` and `shadow-switch-on`, used only where `design.md` (Elevation and focus) lists them, always on top of the border and never below a button or on the map layer.
 - Always name the color on a border (`border border-border`). Focus is `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`, never `ring` and never bare `focus:`.
-- Icons: Phosphor, Bold weight, imported by name. No emoji as icons, no other icon set.
+- Icons: Fluent System Icons (`@fluentui/react-icons`), Regular variant by default, Filled where design.md says so, imported by name (`MapRegular`, `MapFilled`) and sized with `fontSize`. The one exception is the parking glyph of Moje miesta, which comes from MingCute (add that package only when the owner screens are built). No emoji as icons, no other icon set.
 - Every amount of money uses a `num-*` text style and `formatPrice`.
 
 ## Project structure

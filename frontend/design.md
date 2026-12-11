@@ -1,6 +1,6 @@
 # ParkPoint design.md
 
-Revised 4. 12. 2026.
+Revised 11. 12. 2026.
 
 ## About this document
 
@@ -21,12 +21,14 @@ One theme (light). Values live here and in the `@theme` block, which is a verbat
 | Token | Hex | Role | Contrast |
 |---|---|---|---|
 | `surface` | #ffffff | Cards, sheets, inputs, nav, header, map controls | ground |
-| `surface-muted` | #f5f5f5 | Page background, disabled fills, unavailable states, skeletons | ground |
-| `surface-sunken` | #ebebeb | Segmented track, slide-switch off track, photo placeholder, empty-state circle | decorative |
+| `surface-muted` | #f5f5f5 | Page background, disabled fills, unavailable states, skeletons, photo placeholder | ground |
+| `surface-sunken` | #ebebeb | Segmented track, slide-switch off track, empty-state circle, leading circle of a search row | decorative |
+| `surface-search` | #f1f3f4 | The flat search field on Hľadanie adresy, nothing else | ground |
 | `border` | #e5e5e5 | 1px dividers, card outlines, chart separators and baseline | 1.26 on surface (never a control edge) |
 | `border-strong` | #767676 | Dashed photo slot, placeholder glyphs, the off track of the settings switch, unselected values of the time wheel | 4.54 on surface, 4.17 on surface-muted |
 | `border-control` | #d4d4d4 | Resting edge (1px) of inputs, chips, capsules, option tiles and floating map controls, always with `shadow-card` | 1.48 on surface (deliberate exception, see Elevation and focus) |
 | `border-selected` | #8f8f8f | The 2px edge of a focused field or a selected option | 3.23 on surface, 2.97 on surface-muted |
+| `avatar-placeholder` | #c4c4c4 | Disc of the avatar placeholder in the bottom navigation, until a photo exists | decorative |
 | `ink` | #171717 | Primary text, icons, amounts; fills the "Majiteľ" chip and the offline banner | 17.93 on surface, 16.44 on surface-muted |
 | `ink-muted` | #404040 | Every secondary text: addresses, captions, status labels, chart labels, placeholders, inactive icons outside the bottom navigation | 10.37 on surface, 9.51 on surface-muted |
 | `ink-subtle` | #8a8a8a | Disabled text and non-essential hints only | 3.45 on surface (never essential text) |
@@ -54,7 +56,7 @@ One theme (light). Values live here and in the `@theme` block, which is a verbat
 
 There is exactly one orange and no darker or lighter variant: no pressed orange, no second tint. The only derived values are the same orange with alpha, and they are allowed in exactly three places: the map tokens (the approximate spot disc: translucent fill and edge), the flat 16 % area under the line of the income chart on Prehľad, and the see-through selection band of the time wheel (`wheel-band`). A translucent orange anywhere else, including a tinted card, outline or badge, is not allowed.
 
-**Orange fills** the primary (commit) button, the selected chip and segment, the checked checkbox, the Predikcia pill when on, the mode slide switch when on, the booked pin and the map discs, the elapsed part of a progress bar and the unread dot (9px on the bell, 8px in the notification list); it colors the active nav icon with its indicator bar, a saved `Heart`, the line, area and end dot of the overview chart, the text caret with its drop handle, and the time wheel band. That list is complete: anything not on it is not orange.
+**Orange fills** the primary (commit) button, the selected chip and segment, the checked checkbox, the Predikcia pill when on, the mode slide switch when on, the booked pin and the map discs, the elapsed part of a progress bar and the unread dot (9px on the bell, 8px in the notification list); it colors the active nav icon with its indicator bar (for Profil, the ring around the avatar), a saved `Heart`, the line, area and end dot of the overview chart, the text caret with its drop handle, and the time wheel band. That list is complete: anything not on it is not orange.
 
 **Orange is never** a border of any control (focused and selected included), a header, a solid card or panel, body text, or a second filled button on one screen. It is never a text color on white or grey at any size, and never an icon colour under 24px. The saved `Heart` is the one deliberate exception (a 24px glyph that always sits beside the spot it marks).
 
@@ -66,7 +68,7 @@ There is exactly one orange and no darker or lighter variant: no pressed orange,
 
 **Two greys, not three.** `ink` for primary text, `ink-muted` for every secondary text in the product. `border-strong` is for placeholder glyphs and dashed slots, never a text color: a card that labels its figures in a third grey looks like it came from another app.
 
-**Green and red are functional, not brand.** They always come with a Phosphor icon and a word. White on a solid fill is allowed (red 4.83:1; green 3.30:1, which passes only as large bold text), so a solid green or red fill carries only a `button`-size label or an icon. On a tint the word is `ink` and the color lives in the tint and the icon; small text is never green or red. Red text is allowed on `surface` only. They never fill a primary action except the final confirm of a destructive sheet. There is no warning color: an attention banner is `ink` with a text action, and a time overrun is a `danger` case.
+**Green and red are functional, not brand.** They always come with a Fluent icon and a word. White on a solid fill is allowed (red 4.83:1; green 3.30:1, which passes only as large bold text), so a solid green or red fill carries only a `button`-size label or an icon. On a tint the word is `ink` and the color lives in the tint and the icon; small text is never green or red. Red text is allowed on `surface` only. They never fill a primary action except the final confirm of a destructive sheet. There is no warning color: an attention banner is `ink` with a text action, and a time overrun is a `danger` case.
 
 **Black** is text, icons and amounts, plus two fills: the "Majiteľ" chip and the offline banner. Never a button fill.
 
@@ -111,7 +113,7 @@ Radius: `radius-xs` 8 (badges), `radius-sm` 12 (thumbnails and photos inside a p
 
 **Nested corners are concentric.** When an element sits in the corner of a rounded parent, the gap between the two curves must be even, so its radius is not a free choice. Let `d` be the distance between the parent's outer edge and the element: border plus padding. The element's radius is `max(R − d, R/2)`, where `R` is the parent's radius, and as `d` grows past `R/2` it eases back toward the element's own radius, reaching it fully at `d = 2R`. A 1px border counts in `d`. In practice, in a `radius-lg` (20) card with `p-3` or `p-4`, a thumbnail or photo that touches a corner of the content area uses `radius-sm` (12), not `radius-md`. This applies only to corner-adjacent elements; badges, icons, text and pills in the middle of a card keep their own radius, and a photo that is flush with the card's edge is clipped by the card and rounds with it.
 
-Photos are rounded rectangles at fixed ratios, never circles; the only circle is the profile photo (avatar). Listing card: full card width at about 2:1 (358 x 180 on a 390 px screen), flush with the card's top edge so the card's corners round over it. Map spot card: 16:9 at `radius-md`, or at `radius-sm` when it sits in a padded card (see Nested corners). Detail swiper: about 4:3 (358 x 260 on a 390 px screen) at `radius-md`, inset by `gutter`, with a small `surface` dots indicator at the bottom centre. Where a **photo exists**, it is drawn as a `surface-sunken` block of the same size with a centered `Image` in `border-strong`: 24 on a compact map card, 32 on a listing card, a sheet or a detail photo. The block stands in for the real photo in a mockup, and on a customer screen it is also what a spot without a photo shows, because the customer has no way to add one. A slot where **no photo has been added yet** is the same block with a 1.5px dashed `border-strong` edge and a centered `Camera` 24 in `border-strong`, which reads as "add a photo"; it belongs to the owner's own forms and never to a screen the customer sees. `Car` is never a photo placeholder.
+Photos are rounded rectangles at fixed ratios, never circles; the only circle is the profile photo (avatar). Listing card: full card width at about 2:1 (358 x 180 on a 390 px screen), flush with the card's top edge so the card's corners round over it. Map spot card: 16:9 at `radius-md`, or at `radius-sm` when it sits in a padded card (see Nested corners). Detail swiper: about 4:3 (358 x 260 on a 390 px screen) at `radius-md`, inset by `gutter`, with a small `surface` dots indicator at the bottom centre. Where a **photo exists**, it is drawn as a `surface-muted` block of the same size with a centered `Image` in `border-strong`: 24 on a compact map card, 32 on a listing card, a sheet or a detail photo. The block stands in for the real photo in a mockup, and on a customer screen it is also what a spot without a photo shows, because the customer has no way to add one. A slot where **no photo has been added yet** is the same block with a 1.5px dashed `border-strong` edge and a centered `Camera` 24 in `border-strong`, which reads as "add a photo"; it belongs to the owner's own forms and never to a screen the customer sees. `Car` is never a photo placeholder.
 
 ## Elevation and focus
 
@@ -124,13 +126,28 @@ Elevation is one soft shadow family, applied sparingly. Surfaces are still separ
 
 Other non-flat things: the map discs, the user-position halo, the booked pin's ground mark, the prediction layer and the sheet scrim. No gradients, no blur, no glass, no neumorphism.
 
-**Control edges.** At rest a control has a 1px `border-control` edge, a `surface` fill and `shadow-card`. At 1.48:1 the edge alone does not clear the 3:1 bar for control boundaries; the team accepts this for the lighter look, and the label, value or icon inside and the shadow carry the control. Do not make resting edges lighter than this.
+**Control edges.** At rest a control has a 1px `border-control` edge (the floating map controls, that is the search field, the Predikcia pill and the locate button, use the lighter `border` instead), a `surface` fill and `shadow-card`. At 1.48:1 the edge alone does not clear the 3:1 bar for control boundaries; the team accepts this for the lighter look, and the label, value or icon inside and the shadow carry the control. Do not make resting edges lighter than this.
 
 **Selected and focused** look the same: a 2px `border-selected` edge, never orange and never black. In a text field it is drawn as the 1px edge in `border-selected` plus a 1px solid shadow of the same colour (`0 0 0 1px`) in front of `shadow-card`, so the content does not move. The error state stays a 1.5px `danger` edge.
 
 The product is used on phones only. Text fields (input, text area, search field) show focus **only** with the 2px `border-selected` edge: browsers match `:focus-visible` on a tapped text field, so the ink outline is removed there and nowhere else. Every other control keeps a 2px solid `ink` outline at a 2px offset on `:focus-visible` (`focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`), never bare `focus:` and never `ring`. Primary, text and destructive buttons have no resting border or ring of any kind.
 
 **Caret and handle.** The text caret is `accent`. When the cursor is placed inside existing text, the drag handle under it is an `accent` drop. In the Capacitor build the handle colour comes from the Android theme (`colorControlActivated` / `colorAccent`), not from CSS.
+
+## Motion
+
+Motion tells the user where something came from and never makes them wait. Everything that pops up animates in; only a sheet also animates out. Entrances decelerate (`ease-out`), exits accelerate (`ease-in`) and are shorter than the entrance. Animate only `opacity` and `transform`. Under `prefers-reduced-motion: reduce` nothing moves: things appear and disappear at once (every class is `motion-safe:`, and the sheet skips its travel).
+
+| What | Motion |
+|---|---|
+| Bottom sheet (spot sheet, filter sheet) | Slides up from the bottom edge in 220ms; the `scrim` fades in with it. Closing (X, scrim tap, drag, Escape, "Použiť") slides it down in 160ms before it is removed; after a drag it continues from where the finger let go |
+| Address search screen | Fades in while rising 8px, 150ms (`fade-up`) |
+| Message block, inline error block | Fades in while dropping 4px, 150ms (`pop-in`) |
+| Recommended-spot row | Fades in while rising 12px, 200ms (`row-in`), each time the row appears, for example after a sheet closes |
+| Recommended-spot cards | Move one card per swipe with a 200ms ease-out transition |
+| Skeleton | The 1.2s pulse (Screen patterns and states) |
+
+The sheet uses transitions on its own state (it must be interruptible by a drag); the other entrances are one-shot keyframes defined in the `@theme` block. Nothing animates on a tap of a primary action beyond the pressed scale, and nothing celebrates a result.
 
 ## Tailwind theme
 
@@ -144,10 +161,12 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
   --color-surface: #ffffff;
   --color-surface-muted: #f5f5f5;
   --color-surface-sunken: #ebebeb;
+  --color-surface-search: #f1f3f4;
   --color-border: #e5e5e5;
   --color-border-strong: #767676;
   --color-border-control: #d4d4d4;
   --color-border-selected: #8f8f8f;
+  --color-avatar-placeholder: #c4c4c4;
   --color-ink: #171717;
   --color-ink-muted: #404040;
   --color-ink-subtle: #8a8a8a;
@@ -215,9 +234,23 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
 
   --spacing-touch: 44px;
   --spacing-gutter: 16px;
+  --spacing-safe-top: env(safe-area-inset-top);
   --spacing-safe-bottom: env(safe-area-inset-bottom);
 
   --animate-skeleton: skeleton 1.2s ease-in-out infinite;
+  /* Motion (design.md, Motion): short entrances for things that pop up. Sheets use transitions in BottomSheet. */
+  --animate-fade-up: fade-up 150ms ease-out;
+  --animate-pop-in: pop-in 150ms ease-out;
+  --animate-row-in: row-in 200ms ease-out;
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(-4px); }
+  }
+  @keyframes row-in {
+    from { opacity: 0; transform: translateY(12px); }
+  }
   @keyframes skeleton {
     50% { opacity: 0.5; }
   }
@@ -239,11 +272,11 @@ Inter comes from `body`, so no element names a family. Two traps: a bare `border
 
 ## Iconography
 
-Phosphor only (`@phosphor-icons/react`), imported by name. **Bold** weight for every icon in the product except the filled ones — the heavy stroke matches the heavy type. **Fill** is used for exactly five things: a saved `Heart` (in `accent`), the `MapPin` inside the booked pin and in the pin-adjust map of Pridať and Upraviť miesto, the `SealCheck` on the payment-confirmed sheet, the `Bell` of the notification button (in `ink`) and the icon of the active bottom-navigation item (in `accent`). The one non-Phosphor glyph is the drawn one on the locate button.
+Fluent System Icons only (the official `@fluentui/react-icons` package), imported by name, with one exception: the parking glyph of Moje miesta comes from MingCute because Fluent's own parking icon was rejected. No custom-drawn icons except the locate glyph and the avatar placeholder. **Regular** is the default variant for every icon in the product. The **Filled** variant is used for the active bottom-navigation item (in `accent`), a saved `Heart` (in `accent`), the `MapPin` inside the booked pin and in the pin-adjust map of Pridať and Upraviť miesto, the `SealCheck` on the payment-confirmed sheet and the `Bell` of the notification button (in `ink`). Where Fluent has no separate filled variant of an icon, the same glyph serves both states and only the colour and the indicator bar change. The icon names used in the lists below (`MapTrifold`, `CaretRight`, …) are semantic names from the Phosphor era; the table after the lists gives the Fluent export to build each with, and anything new is added there in the same PR. Icons take their size with `fontSize` and their colour from `currentColor`. Fluent has no bold weight, so the two icons in the map search pill (`MagnifyingGlass`, `SlidersHorizontal`) carry a 1px outline in their own colour (`stroke-current stroke-1`) to read as heavy as the old bold icons. The two drawn glyphs are the one on the locate button and the avatar placeholder.
 
-Sizes: 16 in badges, status labels and captions; 20 in buttons, inputs, trailing carets and floating map buttons; 24 for nav, the header bell, list-leading, row menus and the app bar; 32 for photo placeholders and empty or error states. Colors: `ink` by default, `ink-muted` when inactive or secondary, `border-strong` for a placeholder glyph, `accent` only for the active nav item and a saved `Heart`, `on-accent` on the orange button, `success` or `danger` only inside a badge or message, plus the one large `SealCheck` (96, `success` over a `success-surface` fill) on the payment-confirmed sheet. Every icon-only button has a Slovak `aria-label` and a 44px hit area; a decorative icon is `aria-hidden`. Export names shift between Phosphor versions: use the name the installed version exports and add new ones to this list in the same PR.
+Sizes: 16 in badges, status labels and captions; 20 in buttons, inputs, search rows, trailing carets and floating map buttons; 30 for the bottom navigation (24 for the bell, list-leading, row menus and the app bar; 32 for photo placeholders and empty or error states). Colors: `ink` by default, `ink-muted` when inactive or secondary, `border-strong` for a placeholder glyph, `accent` only for the active nav item and a saved `Heart`, `on-accent` on the orange button, `success` or `danger` only inside a badge or message, plus the one large `SealCheck` (96, `success` over a `success-surface` fill) on the payment-confirmed sheet. Every icon-only button has a Slovak `aria-label` and a 44px hit area; a decorative icon is `aria-hidden`.
 
-- **Navigation:** `MapTrifold` (Mapa), `CalendarCheck` (Rezervácie; also a reservation in the availability calendar), `User` (Profil), `LetterCircleP` (Moje miesta), `ChartBar` (Prehľad).
+- **Navigation:** `MapTrifold` (Mapa), `CalendarCheck` (Rezervácie; also a reservation in the availability calendar), `User` (Profil, in the navigation replaced by the avatar), `LetterCircleP` (Moje miesta, MingCute), `ChartBar` (Prehľad).
 - **Everywhere:** `Bell` (notifications), `DotsThreeVertical` (row menu), `CaretRight` / `CaretLeft` (`CaretLeft` is the only back icon, search included), `X` (close a sheet), `Image` (a photo, in place of the real one).
 - **Map:** `MagnifyingGlass`, `SlidersHorizontal`, `MapPin`, `NavigationArrow`, `Heart`, `Car`, `ClockCounterClockwise` (recent address), `ArrowUpLeft` (put a suggestion into the field).
 - **Spot:** `Ruler` (height limit), `Key`, `Keypad`, `Gate`, `VideoCamera`, `Door`, `Clock`, `Buildings`, `WarningOctagon` (report a listing).
@@ -253,9 +286,43 @@ Sizes: 16 in badges, status labels and captions; 20 in buttons, inputs, trailing
 - **Profile rows:** `CarProfile`, `CreditCard`, `Bell`, `Gear`, `Folder`, `Question`, `FileText`, `ShieldCheck`, `Info`, `SignOut`, `Receipt`, `Buildings`, `Percent`.
 - **States:** `CheckCircle`, `WarningCircle`, `XCircle`, `Prohibit`, `WifiSlash`, `CircleNotch` (animated), `Info`.
 
+**Fluent export names** (each has a `Regular` and a `Filled` export, e.g. `MapRegular`, `MapFilled`; checked against `@fluentui/react-icons` 2.0.348):
+
+| Semantic name | Fluent | Semantic name | Fluent |
+|---|---|---|---|
+| `MapTrifold` | `Map` | `Ruler` | `Ruler` |
+| `CalendarCheck` | `CalendarCheckmark` | `Key` | `Key` |
+| `User` | `Person` | `Keypad` | `Dialpad` |
+| `ChartBar` | `DataBarVertical` | `Gate` | `Door` (Fluent has no gate or barrier) |
+| `Bell` | `Alert` | `VideoCamera` | `Video` |
+| `DotsThreeVertical` | `MoreVertical` | `Door` | `Door` |
+| `CaretLeft` / `CaretRight` | `ChevronLeft` / `ChevronRight` | `Clock` | `Clock` |
+| `X` | `Dismiss` | `Buildings` | `BuildingMultiple` |
+| `Image` | `Image` | `WarningOctagon` | `Warning` |
+| `MagnifyingGlass` | `Search` | `CalendarBlank` | `Calendar` |
+| `SlidersHorizontal` | `Options` | `CalendarX` | `CalendarCancel` |
+| `MapPin` | `Location` | `XCircle` | `DismissCircle` |
+| `NavigationArrow` | `LocationArrow` | `FileText` | `DocumentText` |
+| `Heart` | `Heart` | `CheckCircle` | `CheckmarkCircle` |
+| `Car`, `CarProfile` | `VehicleCar` | `Check` | `Checkmark` |
+| `ClockCounterClockwise` | `History` | `SealCheck` | `CheckmarkStarburst` |
+| `ArrowUpLeft` | `ArrowUpLeft` | `Receipt` | `Receipt` |
+| `ArrowClockwise` | `ArrowClockwise` | `WarningCircle` | `ErrorCircle` |
+| `Camera` | `Camera` | `Prohibit` | `Prohibited` |
+| `Folder` | `Folder` | `CurrencyEur` | `CurrencyDollarEuro` |
+| `IdentificationCard` | `ContactCard` | `Percent` | `TagPercent` |
+| `PencilSimple` | `Edit` | `Trash` | `Delete` |
+| `Plus` / `Minus` | `Add` / `Subtract` | `Lock` | `LockClosed` |
+| `Images` | `ImageMultiple` | `Phone` | `Call` |
+| `ChatText` | `Chat` | `CreditCard` | `Payment` |
+| `Gear` | `Settings` | `Question` | `QuestionCircle` |
+| `ShieldCheck` | `ShieldCheckmark` | `Info` | `Info` |
+| `SignOut` | `SignOut` | `WifiSlash` | `WifiOff` |
+| `CircleNotch` | `SpinnerIos` | | |
+
 ## Components
 
-Global rules. A control edge is 1px `border-control` with `shadow-card`, 2px `border-selected` when focused or selected (see Elevation and focus); a card or grouped list is 1px `border`; Minimum target 44px. Pressed: a filled button scales to 95%; everything else tappable — cards, list rows, chips, nav items — takes a `surface-muted` fill; there is no pressed orange. Transitions 120ms, honoring `prefers-reduced-motion`. Every interactive element gets the focus treatment from Elevation and focus.
+Global rules. A control edge is 1px `border-control` with `shadow-card`, 2px `border-selected` when focused or selected (see Elevation and focus); a card or grouped list is 1px `border`; Minimum target 44px. Pressed: a filled button scales to 95%; everything else tappable — cards, list rows, chips, nav items — takes a `surface-muted` fill; there is no pressed orange. Transitions 120ms for pressed and hover states; things that pop up follow Motion. Everything honors `prefers-reduced-motion`. Every interactive element gets the focus treatment from Elevation and focus.
 
 **Button.** A pill: `h-14` (56px), `px-6`, `radius-full`, label in `button`, never a border, never a shadow. There is one filled button and everything else is text.
 - *Primary (orange):* `accent` fill, `on-accent` label. The single commit action on a screen, in both modes: Rezervovať, Zaplatiť, Potvrdiť, Pridať miesto, Navigovať, Použiť. One per screen, label one to three words, never wrapped. In a sticky bar the amount sits at the left in `num-lg` and the button takes the rest of the width; an amount never goes inside a label. On the booking card the button keeps its height but takes only its label plus `px-5`.
@@ -263,7 +330,7 @@ Global rules. A control edge is 1px `border-control` with `shadow-card`, 2px `bo
 - *Destructive:* in place, a text button with its label and leading icon in `danger`; the final confirm in a destructive sheet is a solid `danger` fill with `on-danger`. Orange never carries a delete.
 - *Disabled:* `surface-muted`, `ink-subtle`, no pressed. *Loading:* the label is replaced by an animated `CircleNotch` 20 at unchanged width, the label stays for screen readers, `aria-busy`.
 
-**Input.** `h-12` (48px), `radius-md`, 1px `border-control`, `shadow-card`, `surface` fill, `px-4`; value `body` `ink`, placeholder `ink-muted`. A *locked* field (set once and no longer editable, such as the address of a published spot) is not a disabled control and does not follow Disabled: `surface-sunken` fill, no edge, the value in `ink-muted` and a `Lock` 20 in `ink-muted` at the right. Label above in `label` `ink`, never a placeholder standing in for a label; helper below in `caption` `ink-muted`. Focus: 2px `border-selected`, no outline. Error: 1.5px `danger` edge and a `caption` `danger` message with `WarningCircle` 16. The map search field is the same control as a pill with a leading `MagnifyingGlass` 20.
+**Input.** `h-12` (48px), `radius-md`, 1px `border-control`, `shadow-card`, `surface` fill, `px-4`; value `body` `ink`, placeholder `ink-muted`. A *locked* field (set once and no longer editable, such as the address of a published spot) is not a disabled control and does not follow Disabled: `surface-sunken` fill, no edge, the value in `ink-muted` and a `Lock` 20 in `ink-muted` at the right. Label above in `label` `ink`, never a placeholder standing in for a label; helper below in `caption` `ink-muted`. Focus: 2px `border-selected`, no outline. Error: 1.5px `danger` edge and a `caption` `danger` message with `WarningCircle` 16. The map search field is the same control as a pill with a leading `MagnifyingGlass` 20 in `ink-muted`.
 
 **Text area.** The multi-line cousin of the input, used for the spot description ("Popis") in Pridať miesto and Upraviť miesto: `min-h-24` (96px), `radius-md`, 1px `border-control`, `shadow-card`, `surface` fill, `px-4 py-3`, value in `body` `ink`, placeholder in `ink-muted`, growing with its content. Label above in `label` `ink`; below it one row with the helper in `caption` at the left and a character counter at the right in `caption` `ink-muted` with `.tnum`, written `62 / 200`. The limit is 200 characters, enforced by the field and not only by the counter; the counter does not change colour near the limit. Focus: 2px `border-selected`, no outline. An error uses the input's error treatment and the counter stays. The description stays editable after a spot is published.
 
@@ -285,7 +352,7 @@ Global rules. A control edge is 1px `border-control` with `shadow-card`, 2px `bo
 
 **Listing card.** `surface`, 1px `border`, `radius-lg`, clipped, with no padding of its own: the photo spans the full width at the top, and a `p-4` block below holds a title row (name in `heading` truncated to one line, the status badge, the row menu), the address in `body-sm` `ink-muted`, and the price in `num-md` with `€ / hod`.
 
-**Nearest-spot card.** Compact and horizontal: `surface`, 1px `border`, `radius-lg`, `p-3`, `gap-3`. A 96 x 72px thumbnail (4:3) at `radius-sm`, as tall as the three text lines beside it, then the street address in `heading`, the distance alone in `body-sm` `ink-muted` (`180 m`, never a walking time — the customer arrives by car), and the price in `num-md` with `€ / hod`. There is no trailing caret: the card is not a row that leads to a list, it opens the spot sheet, so the card itself is the one tap target. On Mapa the cards sit in one horizontal row with `gap-2`; the card in focus is 342px wide (see Recommended spot).
+**Nearest-spot card.** Compact and horizontal: 354 x 110px, `surface`, 1px `border`, `radius-lg`, `shadow-card`, no padding on the left and top: a 112px wide thumbnail on `surface-muted` fills the full height of the card flush with its left edge (clipped by the card's corners, `Image` 24 in `border-strong` standing in for the photo), then `gap-3` and the text with `pr-3`: the street address in `heading`, the distance and free-until time in `body-sm` in `border-strong` (`320 m · voľné do 20:00`, never a walking time — the customer arrives by car) at weight 500 until Inter 400 is loaded (see Open questions), and the price in `num-md` with `€ / hod` in `body-sm` `ink-muted`. There is no trailing caret: the card opens the spot sheet, so the card itself is the one tap target. On Mapa the cards sit in one horizontal row with `gap-2`.
 
 **Row menu.** `DotsThreeVertical` 24 `ink` in a 44px target with negative margins so the row does not grow, at the top right of every listing card, owner list row, vehicle card and payment-method card. It opens that item's actions and **never** the detail where there is one: the card itself is the tap target for the detail, so one gesture always means one thing. On vehicle and payment-method cards the menu is the only tap target. The popup it opens is a `surface` `radius-lg` panel with `shadow-card`, beside the ⋮, closing on a tap outside. Reservation cards do not have a row menu (see Reservation card).
 
@@ -293,7 +360,7 @@ Global rules. A control edge is 1px `border-control` with `shadow-card`, 2px `bo
 
 **Status badge, and the quiet label.** A badge is 24px high, `px-2`, `radius-xs`, `caption`, with a tint fill, the word in `ink` and a 16 icon in the status colour, `gap-1`, not tappable. A tinted badge is for a status about something the user owns or must act on: a listing, Stripe verification. A **default badge** marks the default vehicle ("Predvolené") and the default payment method ("Predvolená"): the same 24px badge with a `surface-sunken` fill, the word in `ink` and a `CheckCircle` 16 in `ink-muted`; it is neutral, not a status colour. In the user's own reservation list the status is instead a **quiet label** — the same icon at 16 and the word in `label-sm`, both `ink-muted`, no fill — so a list of reservations does not become a wall of colour.
 
-**Bottom navigation.** `h-16` (64px) plus the safe-area inset, `surface` fill, 1px `border` on top, exactly three items of equal width with the main tab in the centre. Each item is a 24 icon centred in a 64 x 32px box, `gap-1` over a `nav` label (12px, weight 800), both always shown, 44px min. Icons and labels are `ink-nav` (black). The active item has its icon in the Fill weight and `accent`, and a 2px `accent` bar across the top of the item; its label stays `ink-nav`. There is no pill or other shape behind the icon. Customer, left to right: Rezervácie, Mapa, Profil. Owner: Moje miesta, Prehľad, Profil.
+**Bottom navigation.** `h-[76px]` plus the safe-area inset, `surface` fill, 1px `border` on top, exactly three items of equal width with the main tab in the centre. The 76px includes the 1px top border, the safe-area inset is added below it. Each item is a 30 icon centred in a 64 x 32px box, `gap-1` over a `nav` label (12px, weight 800), both always shown, 44px min. Icons and labels are `ink-nav` (black). The active item has its icon in the filled variant and `accent`, and a 2px `accent` bar across the top of the item; its label stays `ink-nav`. There is no pill or other shape behind the icon. **Profil** is the exception: its icon is the user's own avatar, a 28px circle (an `avatar-placeholder` disc with a light `surface-muted` silhouette until a photo is set), which gets a 2px `accent` ring at a 2px offset when Profil is active (the one orange ring in the product, and not a control edge), in addition to the `accent` bar; the label stays `ink-nav`. Customer, left to right: Rezervácie, Mapa, Profil. Owner: Moje miesta, Prehľad, Profil.
 
 **Owner-mode chip.** An `ink` pill reading "Majiteľ", 24px high, `px-2.5`, `radius-full`, `caption` in `on-ink`, in the white header of every owner screen: at the right of the title row before the notification button on the main screens (Prehľad, Moje miesta, Profil), and at the right of the back-arrow header on owner detail and form screens. The header stays white in both modes; this chip and the switch are the only mode markers.
 
@@ -323,11 +390,11 @@ Global rules. A control edge is 1px `border-control` with `shadow-card`, 2px `bo
 
 The base map is the OpenFreeMap Positron vector style, restyled in code: the style's layers are recoloured from the tokens in `@theme` (read from the CSS variables at runtime, never raw hex in the map code), so the base is purely black and white and the orange discs are the only colour. OpenFreeMap needs no key. The attribution the style provides (OpenFreeMap, © OpenMapTiles, data from OpenStreetMap) is always visible and never altered — it is a licence requirement of OpenMapTiles and the ODbL — bottom left and never covered by anything; its text is styled as a `caption` `ink-muted` label on a `surface` chip at `radius-xs`. Points of interest, transit stops and every other icon the tile style draws are filtered out: the only pin in the product is the booked pin. The map is static — it fills the space between the header and the bottom navigation and does not scroll.
 
-**Header.** White and fixed: a title row 40px high with the title "Moja mapa" in `title-lg` at the left and the notification button at the right, and under it a search row with one pill search field "Kde chcete zaparkovať?" (48px, `MagnifyingGlass` 20 at the left) that holds the filter button at its right end (`SlidersHorizontal` 20 in a 44 x 40px target, no edge of its own, `aria-label` "Filtre"). Search and filter are one control, not two. The logo is not used in the app header. There is no profile shortcut in the header — Profil is a tab. Date and time live in the filter sheet, not the header.
+**Header.** There is no white header on Mapa: no title and no notification button. The map covers the whole screen under the status bar, and the search row floats over it: 8px under the status bar (and under the top safe-area inset in an installed app), `gutter` at the sides, one pill search field "Kde chcete zaparkovať?" (48px, `MagnifyingGlass` 20 in `ink-muted` at the left; "Zadajte adresu" in the states where a search is already being typed or a sheet is open) that holds the filter button at its right end (`SlidersHorizontal` 20 in a 44 x 40px target, no edge of its own, `aria-label` "Filtre"). Its edge is 1px `border` with `shadow-card`. Search and filter are one control, not two. The logo is not used and there is no profile shortcut — Profil is a tab. Date and time live in the filter sheet.
 
-**Predikcia pill.** Floating over the map under the header, left at `gutter`, 12px down: 44px high, `radius-full`, `label`. Off: `surface`, 1px `border-control`, `shadow-card`, `ink` label. On: `accent` fill, white label, no border. Hidden after payment along with the discs and the cards.
+**Predikcia pill.** Floating over the map under the search field, left at `gutter`, 12px down: 32px high, `px-3`, `radius-full`, `caption`-size label (12 / 600). Off: `surface`, 1px `border`, `shadow-card`, `ink` label. On: `accent` fill, white label, no border. Hidden after payment along with the discs and the cards.
 
-**Locate button.** A 44px `surface` square, 1px `border-control`, `shadow-card`, `radius-md`, labelled "Moja poloha", floating at the bottom right of the map, 12px above the recommended spot card (above the legend while Predikcia is on). Its glyph is drawn, not a Phosphor icon, and is the one exception to "Phosphor only": a 28px `surface-sunken` disc with a 10px `ink` dot ringed in 2px `surface`, echoing the user dot. Without it a customer who has panned the map has no way back to their own position, so it is on every map state except after payment, where the map is pinned to the booked spot. While the position is being found the button keeps its glyph and its size: it is disabled with `aria-busy` and nothing else changes, no spinner and no swapped glyph. This is a deliberate exception to the button loading rule (a label replaced by `CircleNotch`), because an icon-only button has no label to replace and a changing glyph reads as a different button.
+**Locate button.** A 44px `surface` square, 1px `border`, `shadow-card`, `radius-md`, labelled "Moja poloha", floating at the bottom right of the map, 18px from the right edge, 12px above the recommended spot row (above the legend while Predikcia is on). Its glyph is drawn, not an icon from the library, and is the one exception to "Fluent only": a 28px `surface-sunken` disc with a 10px `ink` dot ringed in 2px `surface`, echoing the user dot. Without it a customer who has panned the map has no way back to their own position, so it is on every map state except after payment, where the map is pinned to the booked spot. While the position is being found the button keeps its glyph and its size: it is disabled with `aria-busy` and nothing else changes, no spinner and no swapped glyph. This is a deliberate exception to the button loading rule (a label replaced by `CircleNotch`), because an icon-only button has no label to replace and a changing glyph reads as a different button.
 
 **Map loading.** While the base map loads, nothing floats over it as a status message: no capsule, no "Načítavam mapu" text. The map area shows `surface-muted` until the tiles arrive, the header, the Predikcia pill and the locate button stay in place and untouched, and the discs fade in after the tiles. A failure uses the inline error block with "Skúsiť znova" in the content area, never a capsule over the controls.
 
@@ -335,7 +402,7 @@ The base map is the OpenFreeMap Positron vector style, restyled in code: the sty
 
 **User position.** A 16px `ink` dot with a 3px `surface` ring and a 30px `map-user-halo`. Not blue, not orange.
 
-**Recommended spot.** The row holds the 9 spots nearest the user dot, in a horizontal row above the bottom navigation. The nearest spot is centred when the row appears and the farther ones alternate outwards, so four cards lie on each side; 16px of the neighbouring cards show at the left and right edge so the row reads as scrollable, and a swipe moves to the neighbour. When the position is denied or unavailable the row carries one message card of the same size instead of the spots, with the sentence "Odporúčané miesta nie sú dostupné." in `body-sm` `ink-muted` and no action. The row is hidden while a sheet is open, while Predikcia is on, and after payment.
+**Recommended spot.** The row holds the 9 spots nearest the user dot, in a horizontal row above the bottom navigation. The cards are ordered by distance from left to right: the nearest spot is the first card and sits at the left edge, `gutter` + 2px (18px) from the screen edge, and each next spot is farther away. 10px of the next card shows at the right edge (the card is the row width minus 36px, 354px at 390px, the gap 8px) so the row reads as scrollable. The row is moved by our own swipe, not by native scrolling: one swipe moves exactly one card, however far or fast the finger goes (a drag past about 20% of a card or a quick flick; the row resists at the first and last card), and a tap on a card opens the spot sheet. When the position is denied or unavailable the row carries one message card of the same size instead of the spots, with the sentence "Odporúčané miesta nie sú dostupné." in `body-sm` `ink-muted` and no action. The row is hidden while a sheet is open, while Predikcia is on, and after payment.
 
 **Booked spot.** Once payment succeeds every disc, both cards and the Predikcia pill disappear, the map zooms about 2x on the exact location, and a single **booked pin** appears: a teardrop `MapPin` Fill 60px in `accent`, no outline, with a flat `map-pin-ground` circle about half its width under the tip. The same pin, with its tip on the centre of the map, marks the location in the pin-adjust map of Pridať and Upraviť miesto, without the ground mark. No label, no price. The booking card at the bottom carries the exact address in `body-strong`, the term and the entry code in `body-sm` `ink-muted`, and the primary "Navigovať" beside them.
 
@@ -343,7 +410,7 @@ The base map is the OpenFreeMap Positron vector style, restyled in code: the sty
 
 ## Screen patterns and states
 
-**Shell.** 390px design width, content capped at 480px and centred on anything wider with `surface-muted` outside. Every screen has a white header with its title in `title-lg`. A main screen (Mapa, Moje rezervácie, Prehľad, Moje miesta, Profil) has a title row with the notification button, the owner chip in owner mode, and where there is one the segmented control or the search row beneath. A detail or form screen has a 56px header with `CaretLeft` in a 44px target, the title, and where needed the owner chip or a row menu at the right. A design frame is at least 844px high including a 44px status bar; taller content keeps its height and a pinned bar stays at the bottom edge. A flow that ends in a commitment ends in a sticky bottom bar: `surface`, 1px `border` on top, `p-4`, one primary button. The map is full-bleed; every other screen scrolls on `surface-muted` with `p-4` around the content and `gap-6` between groups.
+**Shell.** 390px design width, content capped at 480px and centred on anything wider with `surface-muted` outside. Every screen except Mapa has a white header with its title in `title-lg`. A main screen (Mapa, Moje rezervácie, Prehľad, Moje miesta, Profil) has a title row with the notification button, the owner chip in owner mode, and where there is one the segmented control or the search row beneath. A detail or form screen has a 56px header with `CaretLeft` in a 44px target, the title, and where needed the owner chip or a row menu at the right. A design frame is at least 844px high including a 44px status bar; taller content keeps its height and a pinned bar stays at the bottom edge. In an installed app (standalone) every fixed element at the bottom adds the bottom safe-area inset (`safe-bottom`) and every floating element at the top sits below the top inset (`safe-top`), so nothing is covered by a system bar. A flow that ends in a commitment ends in a sticky bottom bar: `surface`, 1px `border` on top, `p-4`, one primary button. The map is full-bleed; every other screen scrolls on `surface-muted` with `p-4` around the content and `gap-6` between groups.
 
 **Six patterns, not 38 screens.** Everything is a form, a list, a detail, a bottom sheet, a confirmation, or one of the states below. A screen that does not have a layout note in this document follows its pattern.
 
@@ -355,7 +422,7 @@ The base map is the OpenFreeMap Positron vector style, restyled in code: the sty
 
 ### Mapa
 
-The home screen. Header (title "Moja mapa", bell, search row), then the map filling the rest, then the bottom navigation. The Predikcia pill floats at the left under the header, the locate button at the bottom right above the card, about six discs mark spots for the chosen time, the user dot is on the map and the recommended-spot row (the 9 nearest spots, the nearest centred) sits above the navigation, with the edges of the neighbouring cards visible. Filters open as a sheet and update the discs. Empty: the map with a `surface` `radius-lg` note and a text button "Zmeniť čas".
+The home screen. No header: the map fills the screen between the status bar and the bottom navigation (the floating controls stay below the top safe-area inset), with the search row floating at the top. The Predikcia pill floats at the left under the header, the locate button at the bottom right above the card, about six discs mark spots for the chosen time, the user dot is on the map and the recommended-spot row (the 9 nearest spots, the nearest first, at the left edge) sits above the navigation, with the edges of the neighbouring cards visible. Filters open as a sheet and update the discs. Empty: the map with a `surface` `radius-lg` note and a text button "Zmeniť čas".
 
 ### Moje rezervácie
 
@@ -399,16 +466,17 @@ The form shows Dátum, Od and Do, with the helper "Zobrazené sú len voľné č
 
 ### Hľadanie adresy
 
-Tapping the search field on Mapa opens its own screen with the same header and bottom navigation. The field is focused, `CaretLeft` replaces the magnifier, there is no filter button, and the map is replaced by the recent searches under "Nedávne" (`ClockCounterClockwise` rows with `ArrowUpLeft` at the right). While typing, matching addresses replace the history. No result: "Adresu sme nenašli. Skontrolujte jej zápis.". Empty history: "Zatiaľ ste nič nehľadali. Vyhľadané adresy sa zobrazia tu.".
+Tapping the search field on Mapa opens its own screen with the same search row and bottom navigation. The field is a flat `surface-search` pill with no edge and no shadow (the orange caret shows the focus), `CaretLeft` replaces the magnifier, there is no filter button, and the map is replaced by the recent searches under "Nedávne" (`label` in `ink-muted`, padding 12px 16px 4px). A row is 64px with a 40px `surface-sunken` circle holding the clock icon 20 in `ink-muted` at the left, `gap` 14px, the title in `body-strong` over the subtitle in `body-sm` `ink-muted`, a divider under every row but the last, and an arrow 20 in `ink-muted` at the right. While typing, matching addresses replace the history. No result: "Adresu sme nenašli. Skontrolujte jej zápis.". Empty history: "Zatiaľ ste nič nehľadali. Vyhľadané adresy sa zobrazia tu.".
 
 ### Filtre
 
-Tapping the filter button on Mapa opens a bottom sheet over the map (the Bottom sheet pattern: `scrim` down to the top of the bottom navigation, which stays visible, `shadow-sheet`, no close `X` but the drag handle, title "Filtre" in `title`; it closes by dragging down or by a tap on the `scrim`). The recommended-spot row is hidden while it is open. The title row with the handle is fixed at the top of the sheet on `surface` while the body scrolls under it. The primary "Použiť" (56px, full width) is the last element of the body, 16px under the last field, and moves with the content; it is not pinned. There is no button that clears the filters. The sheet is at most as high as the space above the bottom navigation minus a 32px strip, so a strip of `scrim` and map always stays visible above it, and no content may sit under the button. Body `gap-6`, 24px under the title. Each section has its name in `heading` `ink` and a `gap-2` stack:
+Tapping the filter button on Mapa opens a bottom sheet over the map (the Bottom sheet pattern: `scrim` down to the top of the bottom navigation, which stays visible, `shadow-sheet`, no close `X` but the drag handle, title "Filter parkovacích miest" in `title`; it closes by dragging down or by a tap on the `scrim`). The recommended-spot row is hidden while it is open. The title row with the handle is fixed at the top of the sheet on `surface` while the body scrolls under it. The primary "Použiť" (56px, full width) is the last element of the body, 16px under the last field, and moves with the content; it is not pinned. There is no button that clears the filters. The sheet is at most as high as the space above the bottom navigation minus a 32px strip, so a strip of `scrim` and map always stays visible above it, and no content may sit under the button. Body `gap-6`, 24px under the title. Sections are separated by `gap-6`; a field carries its own `label` above it and the sections have no `heading` of their own. In this order:
 
 - **Termín:** "Dátum" as a full-width field ("Dnes"), then "Od" and "Do" side by side with `gap-3` ("08:00", "11:00"). Each field is an Input-height control (48px, `radius-md`, 1px `border-control`, `shadow-card`, `px-4`, value in `body` `ink`) with its `label` above.
-- **Cena za hodinu:** "Od" and "Do" side by side with `gap-2`, same fields, the value at the left and "€" in `body-sm` `ink-muted` at the right ("0,50", "2,00").
-- **Typ miesta:** a two-segment segmented control "Vonkajšie" / "Kryté", full width.
-- **Výška vozidla:** one field of half the width (`calc(50% - 6px)`) with "m" in `body-sm` `ink-muted` at the right ("1,9").
+- **Typ miesta:** a two-segment segmented control "Vonkajšie" / "Kryté", full width, with no label of its own.
+- **Cena za hodinu:** one field with the label "Cena za hodinu", the value (the highest price the customer accepts) at the left and "€" in `body-sm` `ink-muted` at the right ("2,00").
+
+There is no vehicle height field.
 
 "Použiť" closes the sheet and updates the discs. Date and time live here and not in the header.
 
@@ -470,8 +538,9 @@ Appearance-relevant gaps. None of them invents behaviour.
 19. **Unavailable spot on the detail.** Only "Momentálne dostupné" is worded; the text for a spot that is not available right now is missing.
 20. **Filter sheet gaps.** The sheet has no clear button (decided 5. 12. 2026). The mockup shows no "all" value for Typ miesta (one of the two segments is always selected), no state for a vehicle higher than every spot, and no description of how the date and time fields open (the same sheets as in Rezervovať is the assumption). Decide before the filters are wired to the API. Updated 5. 12. 2026.
 21. **Pure black in the bottom navigation.** The bottom navigation uses `ink-nav` #000000 at weight 800, while all other text is `ink` #171717 at weight 700 or less. Decide whether to unify on `ink` or keep the navigation as the one exception. Updated 6. 12. 2026.
-22. **Recommended spot row.** Decided 7. 12. 2026: the nearest spot is centred and the farther ones alternate outwards, and a dragged sheet closes past about 40% of its height or on a flick, otherwise it snaps back. Still open: whether a swipe highlights the matching disc, and what the row shows when only one spot is nearby. The row also replaces the "two fixed cards" rule. Updated 7. 12. 2026.
-23. **Locate glyph and Fill icons.** The locate glyph is drawn and not Phosphor, and Fill is now used for five things instead of three. Confirm both or revert. Updated 6. 12. 2026.
+22. **Recommended spot row.** Decided 7. 12. 2026 and changed 11. 12. 2026: the cards run from the nearest at the left edge to the farthest at the right (they first alternated outwards from a centred nearest spot), a swipe moves exactly one card, and a dragged sheet closes past about 40% of its height or on a flick, otherwise it snaps back. Still open: whether a swipe highlights the matching disc, and what the row shows when only one spot is nearby. The row also replaces the "two fixed cards" rule. Updated 7. 12. 2026.
+23. **Locate glyph and Fill icons.** The locate glyph is drawn and not from the icon library, and the filled variant is used for five things instead of three. Confirm both or revert. Updated 6. 12. 2026.
+24. **Weight 400 on the nearest-spot card.** The mockup draws the distance line on the nearest-spot card in `border-strong` (#767676) at weight 400, while this document says `border-strong` is never a text colour and Inter 400 is not loaded (no Inter font is loaded in the code yet at all). The code uses `border-strong` at 500. Either load Inter 400 and keep it as the one exception, or move the line to `ink-muted` at 500. Updated 11. 12. 2026.
 
 ## Before shipping a screen
 

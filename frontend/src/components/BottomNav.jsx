@@ -1,26 +1,31 @@
 import { NavLink } from "react-router-dom";
 
-// Bottom navigation from design.md. It only draws the items it is given: {to, label, icon}.
+// Bottom navigation from design.md. It only draws the items it is given: {to, label, icon, activeIcon}.
+// `activeIcon` is the filled variant; without one the same glyph serves both states.
 export default function BottomNav({items}){
     return(
         <nav className="shrink-0 border-t border-border bg-surface pb-safe-bottom">
-            <ul className="flex h-16">
-                {items.map(({to,label,icon:Icon})=>(
+            {/* 75px + the 1px border above = the 76px of the mockup. */}
+            <ul className="flex h-18.75">
+                {items.map(({to,label,icon,activeIcon=icon})=>(
                     <li key={to} className="flex flex-1">
                         <NavLink
                             to={to}
                             className="relative flex min-h-touch flex-1 flex-col items-center justify-center gap-1 text-nav text-ink-nav focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                         >
-                            {({isActive})=>(
-                                <>
-                                    {/* Absolute, so it takes no space and switching tab moves nothing. */}
-                                    {isActive&&<span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-accent"/>}
-                                    <span className="flex h-8 w-16 items-center justify-center">
-                                        <Icon size={24} weight={isActive?"fill":"bold"} aria-hidden="true" className={isActive?"text-accent":"text-ink-nav"}/>
-                                    </span>
-                                    {label}
-                                </>
-                            )}
+                            {({isActive})=>{
+                                const Icon=isActive?activeIcon:icon
+                                return(
+                                    <>
+                                        {/* Absolute, so it takes no space and switching tab moves nothing. */}
+                                        {isActive&&<span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-accent"/>}
+                                        <span className="flex h-8 w-16 items-center justify-center">
+                                            <Icon fontSize={30} aria-hidden="true" className={isActive?"text-accent":"text-ink-nav"}/>
+                                        </span>
+                                        {label}
+                                    </>
+                                )
+                            }}
                         </NavLink>
                     </li>
                 ))}
