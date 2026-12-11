@@ -1,12 +1,14 @@
-import { useLayoutEffect, useRef } from "react";
-import { ImageIcon } from "@phosphor-icons/react";
+import { useRef, useState } from "react";
+import { ImageRegular } from "@fluentui/react-icons";
 
 import { formatDistance } from "../../lib/distance";
-import { formatPrice } from "../../lib/formatPrice";
+import { formatAmount } from "../../lib/formatPrice";
 import { strings } from "../../lib/strings";
 
+// 110px high (design.md, Nearest-spot card): the photo is flush with the left edge and clipped by the card.
+// The width follows the row (screen width minus 2 x 18px padding = 354px at 390px), so 10px of the next card shows on any screen.
 const card =
-    "flex w-full items-center gap-3 rounded-lg border border-border bg-surface p-3 text-left shadow-card";
+    "flex h-27.5 w-full items-center gap-3 overflow-hidden rounded-lg border border-border bg-surface pr-3 text-left shadow-card";
 
 export function SpotPhoto({ spot, className, iconSize }) {
     const url = spot.photos?.[0];
@@ -14,7 +16,7 @@ export function SpotPhoto({ spot, className, iconSize }) {
     return (
         <div
             className={
-                "flex shrink-0 items-center justify-center overflow-hidden bg-surface-sunken " +
+                "flex shrink-0 items-center justify-center overflow-hidden bg-surface-muted " +
                 className
             }
         >
@@ -25,9 +27,8 @@ export function SpotPhoto({ spot, className, iconSize }) {
                     className="size-full object-cover"
                 />
             ) : (
-                <ImageIcon
-                    size={iconSize}
-                    weight="bold"
+                <ImageRegular
+                    fontSize={iconSize}
                     aria-hidden="true"
                     className="text-border-strong"
                 />
@@ -36,30 +37,36 @@ export function SpotPhoto({ spot, className, iconSize }) {
     );
 }
 
-function centreOut(items) {
-    const left = items
-        .filter((_, index) => index % 2 === 1)
-        .reverse();
-
-    const right = items.filter(
-        (_, index) => index > 0 && index % 2 === 0,
-    );
-
-    return items.length
-        ? [...left, items[0], ...right]
-        : [];
-}
+// Swipe feel (design.md, Recommended spot): a drag past 20% of a card, or a quick flick, moves one card.
+const SWIPE_RATIO = 0.2;
+const FLICK_SPEED = 0.4;
+// Below this many pixels a touch is still a tap on the card.
+const TAP_SLOP = 6;
+// The row is 18px padded at both sides and the cards are 8px apart, so one step = row width - 36 + 8.
+const stepOffset = "calc(100% - 28px)";
 
 export default function RecommendedSpots({
                                              status,
                                              items = [],
                                              onSelect,
                                          }) {
-    const listRef = useRef(null);
-    const nearestRef = useRef(null);
+    const viewRef = useRef(null);
+    const touch = useRef(null);
+    const suppressClick = useRef(false);
 
+    const [index, setIndex] = useState(0);
+    const [dragX, setDragX] = useState(0);
+    const [dragging, setDragging] = useState(false);
+
+    // The nearest spot is the first card, at the left edge: start over whenever the nearest spot changes.
     const nearestId = items[0]?.spot.id;
-    const ordered = centreOut(items);
+    const [seenNearestId, setSeenNearestId] = useState(nearestId);
+    if (seenNearestId !== nearestId) {
+        setSeenNearestId(nearestId);
+        setIndex(0);
+    }
+    const last = Math.max(items.length - 1, 0);
+    const current = Math.min(index, last);
 
     const loading =
         status === "loading" ||
@@ -71,90 +78,146 @@ export default function RecommendedSpots({
             ? strings.map.locationUnavailable
             : null;
 
-    useLayoutEffect(() => {
-        const list = listRef.current;
-        const nearest = nearestRef.current;
+    // We move the row ourselves instead of using native scrolling: one swipe changes the card by at most one,
+    // however far or fast the finger goes (scroll-snap cannot promise that).
+    const handlePointerDown = (event) => {
+        suppressClick.current = false;
+        if (items.length < 2 || !event.isPrimary) return;
+        touch.current = { id: event.pointerId, x: event.clientX, time: event.timeStamp, moved: false };
+    };
 
-        if (!list || !nearest) return;
+    const handlePointerMove = (event) => {
+        const start = touch.current;
+        if (!start || start.id !== event.pointerId) return;
 
-        list.scrollLeft =
-            nearest.offsetLeft -
-            (list.clientWidth - nearest.offsetWidth) / 2;
-    }, [status, nearestId]);
+        const dx = event.clientX - start.x;
+        if (!start.moved) {
+            if (Math.abs(dx) < TAP_SLOP) return;
+            start.moved = true;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            setDragging(true);
+        }
+
+        // Past the first or last card the row resists, so it is clear there is nothing more.
+        const atEdge = (current === 0 && dx > 0) || (current === last && dx < 0);
+        setDragX(atEdge ? dx * 0.3 : dx);
+    };
+
+    const endDrag = (event) => {
+        const start = touch.current;
+        if (!start || start.id !== event.pointerId) return;
+        touch.current = null;
+        if (!start.moved) return;
+
+        const dx = event.clientX - start.x;
+        const speed = dx / Math.max(1, event.timeStamp - start.time);
+        const step = viewRef.current.clientWidth - 28;
+        const forward = dx < -SWIPE_RATIO * step || speed < -FLICK_SPEED;
+        const backward = dx > SWIPE_RATIO * step || speed > FLICK_SPEED;
+
+        // Always at most one card: the result is the current card plus or minus one.
+        if (forward) setIndex(Math.min(current + 1, last));
+        else if (backward) setIndex(Math.max(current - 1, 0));
+
+        setDragX(0);
+        setDragging(false);
+        // The click that follows a drag must not open the spot.
+        suppressClick.current = true;
+    };
+
+    const handleClickCapture = (event) => {
+        if (!suppressClick.current) return;
+        suppressClick.current = false;
+        event.preventDefault();
+        event.stopPropagation();
+    };
 
     return (
-        <ul
-            ref={listRef}
-            aria-label={strings.map.recommended}
-            aria-busy={loading}
-            className="pointer-events-auto flex snap-x snap-mandatory gap-2 overflow-x-auto px-6 scrollbar-none"
+        <div
+            ref={viewRef}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+            onClickCapture={handleClickCapture}
+            className="pointer-events-auto touch-pan-y overflow-x-clip motion-safe:animate-row-in"
         >
-            {status === "ready" && ordered.map(({ spot, distance }) => (
-                <li
-                    key={spot.id}
-                    ref={spot.id === nearestId ? nearestRef : null}
-                    className="w-full shrink-0 snap-center"
-                >
-                    <button
-                        type="button"
-                        onClick={() => onSelect(spot.id)}
-                        className={
-                            card +
-                            " active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                        }
+            <ul
+                aria-label={strings.map.recommended}
+                aria-busy={loading}
+                // The one inline style: Tailwind cannot express a value that changes while the finger moves.
+                style={{ transform: "translateX(calc(" + -current + " * " + stepOffset + " + " + dragX + "px))" }}
+                className={"flex gap-2 px-4.5 " + (dragging ? "" : "motion-safe:transition-transform motion-safe:duration-200")}
+            >
+                {status === "ready" && items.map(({ spot, distance }, position) => (
+                    <li
+                        key={spot.id}
+                        className="w-full shrink-0"
                     >
-                        <SpotPhoto
-                            spot={spot}
-                            className="h-18 w-24 rounded-sm"
-                            iconSize={24}
+                        <button
+                            type="button"
+                            onClick={() => onSelect(spot.id)}
+                            // Tabbing to a card brings it into view.
+                            onFocus={() => setIndex(position)}
+                            className={
+                                card +
+                                " active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                            }
+                        >
+                            <SpotPhoto
+                                spot={spot}
+                                className="w-28 self-stretch"
+                                iconSize={24}
+                            />
+
+                            <span className="flex min-w-0 flex-1 flex-col gap-1">
+                                <span className="truncate text-heading">
+                                    {spot.name}
+                                </span>
+
+                                {/* The mockup adds "· voľné do 20:00"; the spots have no free-until field yet, so only the distance is shown. */}
+                                {/* Weight 500, not 400: Inter 400 is not loaded (design.md, Open question 24). */}
+                                <span className="text-body-sm text-border-strong">
+                                    {formatDistance(distance)}
+                                </span>
+
+                                <span className="flex items-baseline gap-1.5">
+                                    <span className="text-num-md">
+                                        {formatAmount(spot.price)}
+                                    </span>
+
+                                    <span className="text-body-sm text-ink-muted">
+                                        {strings.common.perHour}
+                                    </span>
+                                </span>
+                            </span>
+                        </button>
+                    </li>
+                ))}
+
+                {loading && (
+                    <li className="w-full shrink-0">
+                        <div
+                            aria-hidden="true"
+                            className="h-27.5 w-full rounded-lg bg-border motion-safe:animate-skeleton"
                         />
+                    </li>
+                )}
 
-                        <span className="flex min-w-0 flex-1 flex-col">
-                            <span className="truncate text-heading">
-                                {spot.name}
-                            </span>
-
-                            <span className="text-body-sm text-ink-muted">
-                                {formatDistance(distance)}
-                            </span>
-
-                            <span>
-                                <span className="text-num-md">
-                                    {formatPrice(spot.price)}
-                                </span>
-
-                                <span className="text-body-sm text-ink-muted">
-                                    {" "}
-                                    {strings.common.perHour}
-                                </span>
-                            </span>
-                        </span>
-                    </button>
-                </li>
-            ))}
-
-            {loading && (
-                <li className="w-full shrink-0 snap-center">
-                    <div
-                        aria-hidden="true"
-                        className="h-24 w-full rounded-lg bg-border motion-safe:animate-skeleton"
-                    />
-                </li>
-            )}
-
-            {locationMessage && (
-                <li className="w-full shrink-0 snap-center">
-                    <p
-                        role="status"
-                        className={
-                            card +
-                            " min-h-24 text-body-sm text-ink-muted"
-                        }
-                    >
-                        {locationMessage}
-                    </p>
-                </li>
-            )}
-        </ul>
+                {locationMessage && (
+                    <li className="w-full shrink-0">
+                        <p
+                            role="status"
+                            className={
+                                card +
+                                " px-4 text-body-sm text-ink-muted"
+                            }
+                        >
+                            {locationMessage}
+                        </p>
+                    </li>
+                )}
+            </ul>
+        </div>
     );
 }

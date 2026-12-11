@@ -21,48 +21,33 @@ function PickerField({label,value}){
     )
 }
 
-function Section({title,children}){
-    return(
-        <section className="flex flex-col gap-2">
-            <h3 className="text-heading">{title}</h3>
-            {children}
-        </section>
-    )
-}
-
 export default function FilterSheet({filters,onClose}){
     const {draft,update,apply}=filters
     const text=strings.filters
 
     return(
-        <BottomSheet handle title={strings.map.filters} onClose={onClose}>
+        <BottomSheet handle title={text.title} onClose={onClose}>
+            {(close)=>(
+            <>
+            {/* No section headings: every field has its own label (design.md, Filtre).
+                The vehicle height field is hidden here; its value stays in useFilters until the team decides. */}
             <div className="flex flex-col gap-6">
-                <Section title={text.term}>
+                <div className="flex flex-col gap-2">
                     <PickerField label={text.date} value={text.today}/>
                     <div className="grid grid-cols-2 gap-3">
                         <PickerField label={text.from} value={draft.from}/>
                         <PickerField label={text.to} value={draft.to}/>
                     </div>
-                </Section>
-                <Section title={text.price}>
-                    <div className="grid grid-cols-2 gap-2">
-                        <Input label={text.from} suffix={text.currency} inputMode="decimal" value={draft.priceFrom} onChange={(value)=>update("priceFrom",value)}/>
-                        <Input label={text.to} suffix={text.currency} inputMode="decimal" value={draft.priceTo} onChange={(value)=>update("priceTo",value)}/>
-                    </div>
-                </Section>
-                <Section title={text.type}>
-                    <SegmentedControl label={text.type} options={typeOptions} value={draft.type} onChange={(value)=>update("type",value)}/>
-                </Section>
-                <Section title={text.height}>
-                    {/* The section heading is the visible label, so the field has only an aria label. */}
-                    <div className="grid grid-cols-2 gap-3">
-                        <Input ariaLabel={text.height} suffix={text.meters} inputMode="decimal" value={draft.height} onChange={(value)=>update("height",value)}/>
-                    </div>
-                </Section>
+                </div>
+                <SegmentedControl label={text.type} options={typeOptions} value={draft.type} onChange={(value)=>update("type",value)}/>
+                <Input label={text.price} suffix={text.currency} inputMode="decimal" value={draft.priceMax} onChange={(value)=>update("priceMax",value)}/>
             </div>
+            {/* The last element of the body: it scrolls with the fields and is not pinned. */}
             <div className="mt-4 flex flex-col">
-                <Button onClick={()=>{apply();onClose()}}>{strings.map.applyFilters}</Button>
+                <Button onClick={()=>{apply();close()}}>{strings.map.applyFilters}</Button>
             </div>
+            </>
+            )}
         </BottomSheet>
     )
 }

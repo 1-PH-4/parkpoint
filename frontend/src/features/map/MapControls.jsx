@@ -1,35 +1,38 @@
 import { strings } from "../../lib/strings";
 
-const base="pointer-events-auto flex h-touch items-center justify-center shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
-const off="border border-border-control bg-surface text-ink active:bg-surface-muted";
-const on="bg-accent text-on-accent";
+const base="pointer-events-auto flex items-center justify-center border shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+const off="border-border bg-surface text-ink active:bg-surface-muted";
+const on="border-transparent bg-accent text-on-accent";
 
 // The Predikcia pill is inert until the prediction layer exists; `active` already has both looks.
-// `children` is the recommended-spots row, which sits 12px under the locate button.
-export default function MapControls({onLocate,locating,active=false,children}){
+// SpotMap places it in the floating column under the search pill, so it follows the safe area.
+export function PredictionPill({active=false}){
     return(
-        <>
-            <div className="pointer-events-none absolute inset-x-gutter top-3 z-10 flex items-start">
-                <button type="button" aria-pressed={active} className={base+" rounded-full px-4 text-label "+(active?on:off)}>
-                    {strings.map.prediction}
-                </button>
-            </div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-7 z-10 flex flex-col gap-3">
-                <button
-                    type="button"
-                    onClick={onLocate}
-                    disabled={locating}
-                    aria-busy={locating}
-                    aria-label={strings.map.locate}
-                    className={base+" mr-gutter w-touch self-end rounded-md "+off}
-                >
-                    {/* Drawn glyph (the one non-Phosphor icon, design.md): echoes the user dot. */}
-                    <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-full bg-surface-sunken">
-                        <span aria-hidden="true" className="size-2.5 rounded-full bg-ink outline-2 outline-surface"/>
-                    </span>
-                </button>
-                {children}
-            </div>
-        </>
+        <button type="button" aria-pressed={active} className={base+" h-8 rounded-full px-3 text-caption "+(active?on:off)}>
+            {strings.map.prediction}
+        </button>
+    )
+}
+
+// Locate button and, under it, the recommended-spots row (`children`).
+// bottom-12 (48px) keeps the row above the always-visible attribution strip (up to two lines = 40px) with an 8px gap.
+export default function MapControls({onLocate,locating,children}){
+    return(
+        <div className="pointer-events-none absolute inset-x-0 bottom-12 z-10 flex flex-col gap-3">
+            <button
+                type="button"
+                onClick={onLocate}
+                disabled={locating}
+                aria-busy={locating}
+                aria-label={strings.map.locate}
+                className={base+" mr-4.5 size-touch self-end rounded-md "+off}
+            >
+                {/* Drawn glyph (the one icon not from the icon libraries, design.md): echoes the user dot. */}
+                <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-full bg-surface-sunken">
+                    <span aria-hidden="true" className="size-2.5 rounded-full bg-ink outline-2 outline-surface"/>
+                </span>
+            </button>
+            {children}
+        </div>
     )
 }

@@ -6,10 +6,12 @@
   --color-surface: #ffffff;
   --color-surface-muted: #f5f5f5;
   --color-surface-sunken: #ebebeb;
+  --color-surface-search: #f1f3f4;
   --color-border: #e5e5e5;
   --color-border-strong: #767676;
   --color-border-control: #d4d4d4;
   --color-border-selected: #8f8f8f;
+  --color-avatar-placeholder: #c4c4c4;
   --color-ink: #171717;
   --color-ink-muted: #404040;
   --color-ink-subtle: #8a8a8a;
@@ -123,9 +125,23 @@
 
   --spacing-touch: 44px;
   --spacing-gutter: 16px;
+  --spacing-safe-top: env(safe-area-inset-top);
   --spacing-safe-bottom: env(safe-area-inset-bottom);
 
   --animate-skeleton: skeleton 1.2s ease-in-out infinite;
+  /* Motion (design.md, Motion): short entrances for things that pop up. Sheets use transitions in BottomSheet. */
+  --animate-fade-up: fade-up 150ms ease-out;
+  --animate-pop-in: pop-in 150ms ease-out;
+  --animate-row-in: row-in 200ms ease-out;
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(-4px); }
+  }
+  @keyframes row-in {
+    from { opacity: 0; transform: translateY(12px); }
+  }
   @keyframes skeleton {
     50% { opacity: 0.5; }
   }

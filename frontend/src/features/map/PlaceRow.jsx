@@ -1,4 +1,4 @@
-import { ArrowUpLeft } from "@phosphor-icons/react";
+import { ArrowUpLeftRegular } from "@fluentui/react-icons";
 
 import { strings } from "../../lib/strings";
 
@@ -12,10 +12,10 @@ export default function PlaceRow({place,icon:Icon,onSelect,onFill}){
                 className="flex min-h-16 min-w-0 flex-1 items-center gap-3.5 text-left active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ink"
             >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-ink-muted">
-                    <Icon size={20} weight="bold" aria-hidden="true"/>
+                    <Icon fontSize={20} aria-hidden="true"/>
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col justify-center self-stretch border-b border-border group-last:border-b-0">
-                    <span className="truncate text-body">{place.name}</span>
+                    <span className="truncate text-body-strong">{place.name}</span>
                     {place.location&&<span className="truncate text-body-sm text-ink-muted">{place.location}</span>}
                 </span>
             </button>
@@ -25,7 +25,7 @@ export default function PlaceRow({place,icon:Icon,onSelect,onFill}){
                 aria-label={strings.search.fill+" "+place.name}
                 className="flex h-touch w-touch shrink-0 items-center justify-center rounded-full text-ink-muted active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
-                <ArrowUpLeft size={20} weight="bold" aria-hidden="true"/>
+                <ArrowUpLeftRegular fontSize={20} aria-hidden="true"/>
             </button>
         </li>
     )

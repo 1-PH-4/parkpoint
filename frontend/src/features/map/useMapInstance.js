@@ -17,27 +17,6 @@ import {
 
 setWorkerUrl(workerUrl);
 
-class CollapsedAttributionControl extends AttributionControl {
-    constructor() {
-        super();
-
-        this.options = {
-            ...this.options,
-            compact: true,
-        };
-    }
-
-    onAdd(map) {
-        const container = super.onAdd(map);
-
-        container.classList.add("maplibregl-compact");
-        container.classList.remove("maplibregl-compact-show");
-        container.removeAttribute("open");
-
-        return container;
-    }
-}
-
 export default function useMapInstance(containerRef, mapRef) {
     const [instance, setInstance] = useState(null);
     const [status, setStatus] = useState("loading");
@@ -63,7 +42,7 @@ export default function useMapInstance(containerRef, mapRef) {
             mapRef.current = map;
 
             map.addControl(
-                new CollapsedAttributionControl(),
+                new AttributionControl({ compact: false }),
                 "bottom-left",
             );
 

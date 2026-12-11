@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { X } from "@phosphor-icons/react";
+import { DismissRegular } from "@fluentui/react-icons";
 
 import { strings } from "../lib/strings";
 
@@ -9,30 +9,66 @@ const FOCUSABLE="button:not(:disabled), input:not(:disabled), a[href], [tabindex
 const CLOSE_RATIO=0.4
 const FLICK_SPEED=0.5
 
+// Must match the closing duration class below (duration-160).
+const CLOSE_MS=160
+
 // Generic modal sheet. It fills the closest "relative" parent, so anything outside that parent stays visible.
 // `handle` swaps the close X for a drag handle (drag down or tap the scrim to close). Without a `title`, pass `ariaLabel`.
+// The sheet slides in and out (design.md, Motion). `onClose` is called after the closing animation has finished.
+// `children` can be a function that receives `close`, for a button inside the sheet that must close it with the animation.
 export default function BottomSheet({title,ariaLabel,handle=false,onClose,children}){
     const dialogRef=useRef(null)
     const dragStart=useRef(null)
+    const onCloseRef=useRef(onClose)
     const titleId=useId()
     const [dragY,setDragY]=useState(0)
     const [dragging,setDragging]=useState(false)
+    // "enter": mounted below the screen, "open": in place, "closing": sliding out. With reduced motion there is no travel.
+    const [reduceMotion]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    const [phase,setPhase]=useState(()=>reduceMotion?"open":"enter")
+
+    useEffect(()=>{
+        onCloseRef.current=onClose
+    })
 
     // On open: remember what had focus, move focus into the sheet, lock page scroll. On close: undo.
     useEffect(()=>{
         const opener=document.activeElement
         const overflow=document.body.style.overflow
         document.body.style.overflow="hidden"
-        dialogRef.current.focus()
+        // preventScroll: the sheet starts below the screen, and focusing it would scroll the clipped parent to reveal it.
+        dialogRef.current.focus({preventScroll:true})
         return()=>{
             document.body.style.overflow=overflow
-            opener?.focus?.()
+            opener?.focus?.({preventScroll:true})
         }
     },[])
 
+    // Wait two frames so the browser paints the sheet below the screen first, then slide it up.
+    useEffect(()=>{
+        if(phase!=="enter") return
+        let inner
+        const outer=requestAnimationFrame(()=>{
+            inner=requestAnimationFrame(()=>setPhase("open"))
+        })
+        return()=>{
+            cancelAnimationFrame(outer)
+            cancelAnimationFrame(inner)
+        }
+    },[phase])
+
+    // Tell the parent only when the sheet has left the screen.
+    useEffect(()=>{
+        if(phase!=="closing") return
+        const timer=setTimeout(()=>onCloseRef.current(),reduceMotion?0:CLOSE_MS)
+        return()=>clearTimeout(timer)
+    },[phase,reduceMotion])
+
+    const close=()=>setPhase("closing")
+
     // Escape closes; Tab and Shift+Tab loop inside the sheet (focus trap).
     const handleKeyDown=(event)=>{
-        if(event.key==="Escape") onClose()
+        if(event.key==="Escape") close()
         if(event.key!=="Tab") return
 
         const items=[...dialogRef.current.querySelectorAll(FOCUSABLE)]
@@ -67,13 +103,25 @@ export default function BottomSheet({title,ariaLabel,handle=false,onClose,childr
         const speed=distance/Math.max(1,event.timeStamp-dragStart.current.time)
         dragStart.current=null
         setDragging(false)
-        if(distance>CLOSE_RATIO*dialogRef.current.offsetHeight||(distance>0&&speed>FLICK_SPEED)) onClose()
+        // Closing continues from where the finger let go, because the transform changes from dragY to 100%.
+        if(distance>CLOSE_RATIO*dialogRef.current.offsetHeight||(distance>0&&speed>FLICK_SPEED)) close()
         else setDragY(0)
     }
 
+    const closing=phase==="closing"
+    // Slower and decelerating when it arrives, quicker and accelerating when it leaves.
+    const motion=closing
+        ?"motion-safe:transition-transform motion-safe:duration-160 motion-safe:ease-in"
+        :"motion-safe:transition-transform motion-safe:duration-220 motion-safe:ease-out"
+    const scrimMotion=closing
+        ?"motion-safe:transition-opacity motion-safe:duration-160 motion-safe:ease-in"
+        :"motion-safe:transition-opacity motion-safe:duration-220 motion-safe:ease-out"
+    // The one inline style: Tailwind cannot express a value that changes while the finger moves.
+    const transform=phase==="open"?(handle?"translateY("+dragY+"px)":"none"):"translateY(100%)"
+
     return(
         <div className="absolute inset-0 z-30 flex flex-col justify-end pt-8">
-            <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-scrim"/>
+            <div aria-hidden="true" onClick={close} className={"absolute inset-0 bg-scrim "+scrimMotion+(phase==="open"?" opacity-100":" opacity-0")}/>
             <div
                 ref={dialogRef}
                 role="dialog"
@@ -82,9 +130,8 @@ export default function BottomSheet({title,ariaLabel,handle=false,onClose,childr
                 aria-label={title?undefined:ariaLabel}
                 tabIndex={-1}
                 onKeyDown={handleKeyDown}
-                // The one inline style: Tailwind cannot express a value that changes while the finger moves.
-                style={handle?{transform:"translateY("+dragY+"px)"}:undefined}
-                className={"relative mx-auto flex max-h-full w-full max-w-120 flex-col rounded-t-lg bg-surface shadow-sheet outline-none "+(dragging?"":"motion-safe:transition-transform motion-safe:duration-150")}
+                style={{transform}}
+                className={"relative mx-auto flex max-h-full w-full max-w-120 flex-col rounded-t-lg bg-surface shadow-sheet outline-none "+(dragging?"":motion)}
             >
                 {handle?(
                     // The drag gesture lives on this header only, never on the scrolling body.
@@ -103,16 +150,16 @@ export default function BottomSheet({title,ariaLabel,handle=false,onClose,childr
                         <h2 id={titleId} className="text-title">{title}</h2>
                         <button
                             type="button"
-                            onClick={onClose}
+                            onClick={close}
                             aria-label={strings.common.close}
                             className="flex h-touch w-touch items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                         >
-                            <X size={24} weight="bold" aria-hidden="true"/>
+                            <DismissRegular fontSize={24} aria-hidden="true"/>
                         </button>
                     </div>
                 )}
                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-gutter pt-2 pb-4">
-                    {children}
+                    {typeof children==="function"?children(close):children}
                 </div>
             </div>
         </div>

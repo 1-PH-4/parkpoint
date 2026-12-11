@@ -1,12 +1,11 @@
 import { useRef, useState } from "react";
-import { CaretLeft, X } from "@phosphor-icons/react";
+import { ChevronLeftRegular, DismissRegular } from "@fluentui/react-icons";
 
 import { strings } from "../../lib/strings";
-import { MapTitleRow } from "./MapHeader";
 import SearchResults from "./SearchResults";
 import { useAddressSearch } from "./useMapData";
 
-const iconButton="flex h-touch w-touch shrink-0 items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ink";
+const iconButton="flex size-touch shrink-0 items-center justify-center rounded-full text-ink-muted active:bg-surface focus-visible:outline-2 focus-visible:outline-ink";
 
 export default function SearchScreen({online,recent,onClearRecent,onSelect,onClose}){
     const [query,setQuery]=useState("")
@@ -23,12 +22,12 @@ export default function SearchScreen({online,recent,onClearRecent,onSelect,onClo
     }
 
     return(
-        <section aria-label={strings.map.searchLabel} onKeyDown={handleKeyDown} className="absolute inset-0 z-20 flex flex-col bg-surface">
-            <div className="shrink-0 px-gutter pt-3 pb-4">
-                <MapTitleRow/>
-                <div className="mt-3 flex h-12 items-center rounded-full border border-border-control bg-surface p-px shadow-card focus-within:border-2 focus-within:border-border-selected focus-within:p-0">
+        <section aria-label={strings.map.searchLabel} onKeyDown={handleKeyDown} className="absolute inset-0 z-20 flex flex-col bg-surface pt-safe-top motion-safe:animate-fade-up">
+            <div className="shrink-0 px-gutter pt-2 pb-4">
+                {/* Flat pill (design.md, Hľadanie adresy): no edge and no shadow; the orange caret shows the focus. */}
+                <div className="flex h-12 items-center rounded-full bg-surface-search px-1">
                     <button type="button" onClick={onClose} aria-label={strings.search.back} className={iconButton}>
-                        <CaretLeft size={20} weight="bold" aria-hidden="true"/>
+                        <ChevronLeftRegular fontSize={20} aria-hidden="true"/>
                     </button>
                     <input
                         ref={inputRef}
@@ -43,11 +42,11 @@ export default function SearchScreen({online,recent,onClearRecent,onSelect,onClo
                         value={query}
                         onChange={(event)=>setQuery(event.target.value)}
                         onKeyDown={(event)=>event.key==="Enter"&&search.results.length>0&&onSelect(search.results[0])}
-                        className="h-full min-w-0 flex-1 bg-transparent px-1 text-body text-ink outline-none placeholder:text-ink-muted"
+                        className="h-full min-w-0 flex-1 bg-transparent px-0 text-body text-ink outline-none placeholder:text-ink-muted"
                     />
                     {query&&(
                         <button type="button" onClick={()=>fill("")} aria-label={strings.map.clearSearch} className={iconButton}>
-                            <X size={20} weight="bold" aria-hidden="true"/>
+                            <DismissRegular fontSize={20} aria-hidden="true"/>
                         </button>
                     )}
                 </div>

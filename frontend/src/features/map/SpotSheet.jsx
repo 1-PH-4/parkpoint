@@ -1,9 +1,9 @@
-import { MapPin } from "@phosphor-icons/react";
+import { LocationRegular } from "@fluentui/react-icons";
 
 import BottomSheet from "../../components/BottomSheet";
 import Button from "../../components/Button";
 import { formatDistance } from "../../lib/distance";
-import { formatPrice } from "../../lib/formatPrice";
+import { formatAmount } from "../../lib/formatPrice";
 import { strings } from "../../lib/strings";
 import { SpotPhoto } from "./RecommendedSpots";
 
@@ -17,15 +17,14 @@ export default function SpotSheet({spot,distance,onClose}){
                 <h2 className="truncate text-heading">{spot.name}</h2>
                 <div className="-mt-2 flex flex-col gap-1 text-body-sm text-ink-muted">
                     <div className="flex items-center gap-2">
-                        <MapPin size={16} weight="bold" aria-hidden="true" className="shrink-0"/>
+                        <LocationRegular fontSize={16} aria-hidden="true" className="shrink-0"/>
                         <span className="truncate">{spot.district}</span>
                     </div>
-                    <p>{strings.map.approximateArea}</p>
                 </div>
                 <div className="flex items-baseline justify-between">
                     <span>
-                        <span className="text-num-md text-ink">{formatPrice(spot.price)}</span>
-                        <span className="text-body-sm text-ink-muted"> {strings.common.perHour}</span>
+                        <span className="text-num-md text-ink">{formatAmount(spot.price)}</span>
+                        <span className="text-body-sm text-ink-muted">{" "}{strings.common.perHour}</span>
                     </span>
                     {distance!==null&&<span className="text-body-sm text-ink-muted">{formatDistance(distance)}</span>}
                 </div>
