@@ -86,7 +86,7 @@ export default function SpotMap(){
                     onSpotClick={setSelectedSpotId}
                 />
                 {/* No header: the map fills the screen and the search row floats over it, below the status bar (safe area). */}
-                <div className="pointer-events-none absolute inset-x-gutter top-2 z-10 flex flex-col items-start gap-3 pt-safe-top">
+                <div className="pointer-events-none absolute inset-x-3 top-map-top z-10 flex flex-col items-start gap-3">
                     <MapHeader searchRef={searchRef} onOpenSearch={()=>setSearchOpen(true)} onOpenFilters={openFilters}/>
                     <PredictionPill/>
                     <div className="pointer-events-auto flex w-full flex-col gap-2">
