@@ -2,12 +2,12 @@ import { useMemo, useRef, useState } from "react";
 
 import { distanceMeters } from "../../lib/distance";
 import { strings } from "../../lib/strings";
-import ErrorBlock from "./ErrorBlock";
 import FilterSheet from "./FilterSheet";
 import MapCanvas from "./MapCanvas";
-import MapControls from "./MapControls";
+import MapControls, { PredictionPill } from "./MapControls";
 import MapHeader from "./MapHeader";
 import MapMessage from "./MapMessage";
+import RecommendedError from "./RecommendedError";
 import RecommendedSpots from "./RecommendedSpots";
 import SearchScreen from "./SearchScreen";
 import SpotSheet from "./SpotSheet";
@@ -51,7 +51,12 @@ export default function SpotMap(){
     const searchRef=useRef(null)
 
     const flyTo=(position)=>setFocus((current)=>({position,key:current.key+1}))
-    const locate=()=>location.locate(flyTo)
+    // The address picked in search is shown in the map pill; the locate button clears it (back to the placeholder).
+    const [placeName,setPlaceName]=useState(null)
+    const locate=()=>{
+        setPlaceName(null)
+        location.locate(flyTo)
+    }
 
     const closeSearch=()=>{
         setSearchOpen(false)
@@ -61,6 +66,7 @@ export default function SpotMap(){
 
     const selectPlace=(place)=>{
         addRecent(place)
+        setPlaceName(place.name)
         flyTo(place.position)
         closeSearch()
     }
@@ -76,40 +82,33 @@ export default function SpotMap(){
     return(
         <section aria-label={strings.nav.map} className="relative flex h-full flex-col overflow-hidden bg-surface">
             {/* The map stays mounted under the search screen; inert keeps keyboard focus out of it. */}
-            <div inert={searchOpen} className="flex min-h-0 flex-1 flex-col">
-                <MapHeader searchRef={searchRef} onOpenSearch={()=>setSearchOpen(true)} onOpenFilters={openFilters}/>
-                {!online&&(
-                    <div className="px-gutter pb-3">
-                        <MapMessage status="offline">{strings.map.offline}</MapMessage>
-                    </div>
-                )}
-
-                <div className="relative min-h-0 flex-1 bg-surface-muted">
-                    <MapCanvas
-                        spots={spots.spots}
-                        online={online}
-                        userPosition={userPosition}
-                        focusPosition={focus.position}
-                        focusKey={focus.key}
-                        onSpotClick={setSelectedSpotId}
-                    />
-                    <MapControls onLocate={locate} locating={location.status==="locating"}>
-                        {!filtersOpen&&selectedSpotId===null&&spots.status==="ready"&&(
-                            <RecommendedSpots status={positionStatus} items={nearest} onSelect={setSelectedSpotId}/>
-                        )}
-                    </MapControls>
-                    <div className="absolute inset-x-gutter top-17 z-10 flex flex-col gap-2">
+            <div inert={searchOpen} className="relative min-h-0 flex-1 bg-surface-muted">
+                <MapCanvas
+                    spots={spots.spots}
+                    online={online}
+                    userPosition={userPosition}
+                    focusPosition={focus.position}
+                    focusKey={focus.key}
+                    onSpotClick={setSelectedSpotId}
+                />
+                {/* No header: the map fills the screen and the search row floats over it, below the status bar (safe area). */}
+                <div className="pointer-events-none absolute inset-x-3 top-map-top z-10 flex flex-col items-start gap-3">
+                    <MapHeader placeName={placeName} searchRef={searchRef} onOpenSearch={()=>setSearchOpen(true)} onOpenFilters={openFilters}/>
+                    <PredictionPill/>
+                    <div className="pointer-events-auto flex w-full flex-col gap-2">
+                        {!online&&<MapMessage status="offline">{strings.map.offline}</MapMessage>}
                         {spots.status==="empty"&&<MapMessage status="empty">{strings.map.empty}</MapMessage>}
                         {locationMessages[location.status]&&(
                             <MapMessage status="error" onRetry={locate}>{locationMessages[location.status]}</MapMessage>
                         )}
                     </div>
-                    {spots.status==="error"&&(
-                        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-gutter">
-                            <ErrorBlock text={strings.map.error} onRetry={spots.retry}/>
-                        </div>
-                    )}
                 </div>
+                <MapControls onLocate={locate} locating={location.status==="locating"}>
+                    {!filtersOpen&&selectedSpotId===null&&spots.status==="error"&&<RecommendedError onRetry={spots.retry}/>}
+                    {!filtersOpen&&selectedSpotId===null&&(spots.status==="ready"||spots.status==="loading")&&(
+                        <RecommendedSpots status={spots.status==="loading"?"loading":positionStatus} items={nearest} onSelect={setSelectedSpotId}/>
+                    )}
+                </MapControls>
             </div>
 
             {searchOpen&&(

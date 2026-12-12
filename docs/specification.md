@@ -42,7 +42,7 @@ Vyžiadať obnovu cez e-mail. Overiť odkaz alebo kód a nastaviť nové heslo. 
 Zobraziť stav prístupu k polohe, upozorneniam, kamere a fotografiám. Umožniť otvorenie príslušných nastavení telefónu. Bez povolenej polohy zachovať ručné vyhľadávanie adresy.
 
 ### 6. Hlavná mapa (hlavná záložka režimu zákazníka)
-Statické rozloženie. Hlavička s názvom a tlačidlom notifikácií, pod ňou jedno vyhľadávacie pole adresy, v ktorom je aj tlačidlo filtre. Mapa vypĺňa zvyšok obrazovky s pevnou výškou a neposúva sa. Značky parkovacích miest pre zvolený termín. V spodnej časti mapy je karta odporúčaného najbližšieho miesta; po stranách vykúkajú susedné karty a potiahnutím do strany sa dá prejsť na ďalšie miesto. Na mape sú tlačidlá „Predikcia" (zapne a vypne vrstvu farebných zón podľa dostupnosti) a „Moja poloha". Ťuknutím na vyhľadávacie pole sa otvorí obrazovka hľadania adresy s rovnakou hlavičkou a navigáciou: namiesto mapy sú nedávno hľadané adresy, počas písania sa zobrazujú návrhy a tlačidlo filtre sa nezobrazuje. Ak sa adresa nenájde alebo je história prázdna, obrazovka to napíše. Kliknutím na značku alebo kartu sa otvorí karta miesta ako prekrytie zo spodu. Filtre sa otvoria z hornej lišty ako prekrytie zo spodu: termín (dátum, začiatok a koniec), cena za hodinu (od, do), typ miesta (vonkajšie alebo kryté) a výška vozidla. Termín parkovania sa volí vo filtroch, nie v hornej lište. Tlačidlo „Použiť" uloží filtre a výsledky aktualizujú mapu.
+Statické rozloženie. Bez hlavičky: mapa vypĺňa celú obrazovku a nad ňou je jedno vyhľadávacie pole adresy, v ktorom je aj tlačidlo filtre. Mapa sa neposúva. Značky parkovacích miest pre zvolený termín. V spodnej časti mapy je karta odporúčaného najbližšieho miesta; po stranách vykúkajú susedné karty a potiahnutím do strany sa dá prejsť na ďalšie miesto. Na mape sú tlačidlá „Predikcia" (zapne a vypne vrstvu farebných zón podľa dostupnosti) a „Moja poloha". Ťuknutím na vyhľadávacie pole sa otvorí obrazovka hľadania adresy s rovnakým vyhľadávacím poľom a navigáciou: namiesto mapy sú nedávno hľadané adresy, počas písania sa zobrazujú návrhy a tlačidlo filtre sa nezobrazuje. Ak sa adresa nenájde alebo je história prázdna, obrazovka to napíše. Kliknutím na značku alebo kartu sa otvorí karta miesta ako prekrytie zo spodu. Filtre sa otvoria z vyhľadávacieho poľa ako prekrytie zo spodu: termín (dátum, začiatok a koniec), cena za hodinu a typ miesta (vonkajšie alebo kryté). Termín parkovania sa volí vo filtroch. Tlačidlo „Použiť" uloží filtre a výsledky aktualizujú mapu.
 
 ### 7. Rezervácie (záložka režimu zákazníka)
 Obsahuje dve podsekcie: aktívne (prebiehajúce a budúce rezervácie) a história (ukončené a zrušené). Obľúbené miesta (vyberajú sa spomedzi predchádzajúcich rezervácií) sa zobrazujú navrchu histórie. Pri každej rezervácii miesto, termín, cena a skutočný stav. Pri prebiehajúcej rezervácii aj zostávajúci čas, a po sprístupnení priamo na karte kód vstupu a tlačidlo „Navigovať". Ťuknutie na kartu otvorí detail rezervácie. V detaile ukončenej rezervácie je tlačidlo „Znova rezervovať", ktoré vytvorí novú rezerváciu rovnakého miesta.
@@ -84,7 +84,32 @@ Bezplatné storno je možné najneskôr 60 minút pred začiatkom rezervácie. P
 Formulár zobrazený v spodnej časti detailu rezervácie, oddelený od storna a reklamácie. Rovnaký formulár je dostupný aj v nastaveniach účtu pre zmluvu o používaní účtu. Umožňuje uviesť alebo potvrdiť meno a priezvisko, identifikovať zmluvu a zadať e-mail na potvrdenie. Tlačidlo „Potvrdiť odstúpenie od zmluvy". Po odoslaní potvrdenie e-mailom.
 
 ### 18. Notifikácie
-Zobrazovať potvrdenie rezervácie, výsledok platby, pripomienky parkovania, upozornenie na sprístupnený vstupný kód, zmenu stavu prípadu a ďalšie správy, zoskupené podľa dňa (dnes, včera, staršie). V režime majiteľa aj novú rezerváciu, storno, zverejnenie ponuky, odoslanú výplatu, otvorené prípady a nedokončené úlohy (napríklad „Dokončite registráciu majiteľa", „Dokončite overenie Stripe", „Miesto bez fotografií"). Rozlišovať prečítané a neprečítané. Kliknutím otvoriť súvisiacu rezerváciu alebo informáciu. Tlačidlo „Označiť všetko ako prečítané".
+Notifikácie sú zoskupené podľa dňa (dnes, včera, staršie). Prečítané a neprečítané sa rozlišujú. Nadpis aj text sa musia zmestiť do jedného riadku. Kliknutím sa otvorí súvisiaca rezervácia alebo informácia. K dispozícii je tlačidlo „Označiť všetko ako prečítané“.
+
+#### Notifikácie pre zákazníka
+
+| Notifikácia | Obsah | Príklad nadpisu | Príklad textu |
+|---|---|---|---|
+| Potvrdenie rezervácie a platby | Názov miesta, dátum, čas a zaplatená suma. | „Rezervované za 2,70 €“ | „Parkovisko Štúrova, 08:00 – 11:00.“ |
+| Neúspešná platba | Ďalší postup. | „Platba sa nepodarila“ | „Skúste inú platobnú metódu.“ |
+| Pripomenutie začiatku parkovania | Čas začiatku a názov miesta. | „Parkovanie začína o 08:00“ | „Parkovisko Štúrova.“ |
+| Sprístupnenie vstupného kódu | Kód samotný sa neuvádza. | „Kód vstupu je dostupný“ | „Nájdete ho v detaile rezervácie.“ |
+| Upozornenie na koniec rezervácie | Odošle sa 10 minút pred koncom parkovania. | „Rezervácia končí o 10 minút“ | „Parkovisko Štúrova, do 11:00.“ |
+| Zmena vstupného kódu | Zmena kódu pri rezervovanom mieste. | „Majiteľ zmenil kód vstupu“ | „Nájdete ho v detaile rezervácie.“ |
+| Zrušenie rezervácie | Potvrdenie zrušenia a vrátená suma, ak sa platba vracia. | „Rezervácia bola zrušená“ | „Štúrova, vrátené 2,70 €.“ |
+| Zmena podmienok používania | Upozornenie na aktualizáciu podmienok. | „Nové podmienky“ | „Prečítajte si zmeny.“ |
+
+#### Notifikácie pre majiteľa
+
+| Notifikácia | Obsah | Príklad nadpisu | Príklad textu |
+|---|---|---|---|
+| Nová zaplatená rezervácia | Názov miesta a čas rezervácie. | „Nová rezervácia“ | „Mlynská, 19:00 – 22:00.“ |
+| Zverejnenie ponuky | Miesto je viditeľné pre zákazníkov. | „Ponuka je zverejnená“ | „Garáž Hlavná.“ |
+| Zrušenie rezervácie zákazníkom | Zrušený termín a miesto. | „Rezervácia bola zrušená“ | „Mlynská, 10. 12. 09:00 – 11:00.“ |
+| Nedokončené overenie Stripe | Overenie potrebné na vyplácanie zárobkov. | „Dokončite overenie Stripe“ | „Inak vám nemôžeme vyplácať.“ |
+| Nedokončená registrácia majiteľa | Výzva na doplnenie registrácie. | „Dokončite registráciu“ | „Zaberie pár minút.“ |
+
+Upozornenia na zmenu stavu prípadu, otvorený prípad a odoslanú výplatu patria tiež medzi notifikácie, ich texty zatiaľ nie sú určené.
 
 ### 19. Upraviť profil
 Upraviť meno, priezvisko, e-mail a telefón. Skontrolovať správnosť údajov a uložiť zmeny. Pri zmene kontaktného údaja vyžiadať jeho overenie. Prechod na zmenu profilovej fotografie.

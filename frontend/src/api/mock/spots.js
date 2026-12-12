@@ -1,15 +1,23 @@
 // Local demo data. Positions use [longitude, latitude].
+import margecanyPhoto1 from './margecany-1.jpeg';
+import margecanyPhoto2 from './margecany-2.jpeg';
+import buneticePhoto from './bunetice-1.jpg';
+import kosicePhoto1 from './kosice-1.jpeg';
+import kosicePhoto2 from './kosice-2.jpeg';
+import kosicePhoto3 from './kosice-3.jpeg';
 export const mockSpots = [
     {
         id: 1,
         name: "Garáž pri Hlavnej",
-        position: [21.251702, 48.719288],
+        position: [21.251247102, 48.719040547],
         price: 2.5,
         district: "Staré Mesto",
         spot_type: "covered",
         entry_method: "code",
         max_vehicle_height_cm: 200,
-        photos: [],
+        capacity: 2,
+        provider_type: "business",
+        photos: [kosicePhoto1, kosicePhoto2, kosicePhoto3],
     },
     {
         id: 2,
@@ -20,6 +28,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "barrier",
         max_vehicle_height_cm: 210,
+        capacity: 3,
+        provider_type: "business",
         photos: [],
     },
     {
@@ -31,6 +41,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "free",
         max_vehicle_height_cm: null,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -42,6 +54,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "free",
         max_vehicle_height_cm: 195,
+        capacity: 2,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -53,6 +67,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "code",
         max_vehicle_height_cm: 185,
+        capacity: 4,
+        provider_type: "business",
         photos: [],
     },
     {
@@ -64,6 +80,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "barrier",
         max_vehicle_height_cm: null,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -75,6 +93,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "code",
         max_vehicle_height_cm: 220,
+        capacity: 2,
+        provider_type: "business",
         photos: [],
     },
     {
@@ -86,6 +106,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "barrier",
         max_vehicle_height_cm: null,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -97,6 +119,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "free",
         max_vehicle_height_cm: null,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -108,18 +132,22 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "code",
         max_vehicle_height_cm: 200,
+        capacity: 2,
+        provider_type: "business",
         photos: [],
     },
     {
         id: 11,
         name: "Parkovisko u Marečka",
-        position: [21.01, 48.89],
+        position: [21.007444415, 48.894694183],
         price: 0.7,
         district: "Margecany",
         spot_type: "outdoor",
         entry_method: "key_or_chip",
         max_vehicle_height_cm: null,
-        photos: [],
+        capacity: 2,
+        provider_type: "private",
+        photos: [margecanyPhoto1, margecanyPhoto2],
     },
     {
         id: 12,
@@ -130,18 +158,22 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "free",
         max_vehicle_height_cm: null,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
         id: 13,
         name: "Prístrešok v Buneticiach",
-        position: [21.3934, 48.8609],
+        position: [21.394133982, 48.860195282],
         price: 0.6,
         district: "Bunetice",
         spot_type: "covered",
         entry_method: "key_or_chip",
         max_vehicle_height_cm: 250,
-        photos: [],
+        capacity: 1,
+        provider_type: "private",
+        photos: [buneticePhoto],
     },
     {
         id: 14,
@@ -152,6 +184,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "barrier",
         max_vehicle_height_cm: 205,
+        capacity: 3,
+        provider_type: "business",
         photos: [],
     },
     {
@@ -163,6 +197,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "free",
         max_vehicle_height_cm: null,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -174,6 +210,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "code",
         max_vehicle_height_cm: 190,
+        capacity: 2,
+        provider_type: "business",
         photos: [],
     },
     {
@@ -185,6 +223,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "doorman",
         max_vehicle_height_cm: 220,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -196,6 +236,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "visitor_registration",
         max_vehicle_height_cm: null,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -207,6 +249,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "barrier",
         max_vehicle_height_cm: 210,
+        capacity: 2,
+        provider_type: "business",
         photos: [],
     },
     {
@@ -218,6 +262,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "code",
         max_vehicle_height_cm: 220,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
 ];

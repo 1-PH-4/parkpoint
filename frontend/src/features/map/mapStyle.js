@@ -1,5 +1,12 @@
 /*
-DARKMODE — uložená tmavá verzia
+
+
+
+ DARKMODE
+
+
+
+
 
 import "./mapTheme.css";
 
@@ -464,18 +471,6 @@ export function configureBasemap(map, container) {
             continue;
         }
 
-        if (
-            layer.type === "line" &&
-            source === "transportation" &&
-            ["highway_minor", "highway_path"].includes(layer.id)
-        ) {
-            map.setLayerZoomRange(
-                layer.id,
-                0,
-                layer.maxzoom ?? 24,
-            );
-        }
-
         if (["building", "housenumber"].includes(source)) {
             const min = Math.max(
                 BUILDING_MIN_ZOOM,
@@ -514,9 +509,8 @@ export function configureBasemap(map, container) {
     addParkingLabels(map, colors);
 }
 
-*/
+ */
 
-// LIGHT MODE — aktívna svetlá verzia
 
 import "./mapTheme.css";
 
@@ -527,9 +521,8 @@ export const MAP_STYLE_URL =
 
 export const TERRAIN_SOURCE = "parkpoint-elevation";
 
-// Jemné cesty sa zobrazia vždy, keď ich obsahujú mapové dáta.
+// Show minor roads at every zoom level when included in the map data.
 const SMALL_ROADS_MIN_ZOOM = 0;
-
 const BUILDING_MIN_ZOOM = 15;
 const PARKING_MIN_ZOOM = 16;
 

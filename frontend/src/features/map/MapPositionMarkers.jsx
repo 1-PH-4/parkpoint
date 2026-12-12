@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Marker } from "maplibre-gl";
-import { MapPinIcon } from "@phosphor-icons/react";
+import { LocationFilled } from "@fluentui/react-icons";
 
 import { isPosition } from "./mapPosition";
 
@@ -39,9 +39,8 @@ function PositionMarker({ map, position, booked = false }) {
                     className="absolute bottom-1 left-1/2 size-7.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-map-pin-ground"
                 />
 
-                <MapPinIcon
-                    size={60}
-                    weight="fill"
+                <LocationFilled
+                    fontSize={60}
                     aria-hidden="true"
                     className="relative z-10 block text-accent"
                 />

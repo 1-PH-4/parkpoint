@@ -1,4 +1,4 @@
-import { ClockCounterClockwise, MagnifyingGlass, MapPin } from "@phosphor-icons/react";
+import { HistoryRegular, LocationRegular, SearchRegular } from "@fluentui/react-icons";
 
 import Button from "../../components/Button";
 import { strings } from "../../lib/strings";
@@ -9,7 +9,7 @@ function EmptyState({icon:Icon,title,hint}){
     return(
         <div role="status" className="flex flex-col items-center gap-2 px-gutter pt-12 text-center">
             <span className="flex size-18 items-center justify-center rounded-full bg-surface-sunken text-ink-muted">
-                <Icon size={32} weight="bold" aria-hidden="true"/>
+                <Icon fontSize={32} aria-hidden="true"/>
             </span>
             <p className="max-w-65 text-heading">{title}</p>
             <p className="text-body-sm text-ink-muted">{hint}</p>
@@ -42,14 +42,14 @@ export default function SearchResults({query,online,search,recent,onClearRecent,
             <>
                 {!online&&<Message status="offline" text={strings.map.offline}/>}
                 {recent.length===0
-                    ?<EmptyState icon={ClockCounterClockwise} title={strings.search.historyEmpty} hint={strings.search.historyEmptyHint}/>
+                    ?<EmptyState icon={HistoryRegular} title={strings.search.historyEmpty} hint={strings.search.historyEmptyHint}/>
                     :(
                         <>
-                            <div className="-mb-1.5 flex items-center justify-between pr-1 pl-gutter">
+                            <div className="-mb-2 flex items-center justify-between pr-1 pl-gutter">
                                 <h2 className="text-label text-ink-muted">{strings.search.recent}</h2>
                                 <Button variant="text" onClick={onClearRecent}>{strings.search.clearRecent}</Button>
                             </div>
-                            {rows(recent,ClockCounterClockwise)}
+                            {rows(recent,HistoryRegular)}
                         </>
                     )}
             </>
@@ -58,8 +58,8 @@ export default function SearchResults({query,online,search,recent,onClearRecent,
 
     // 3 is the minimum length useAddressSearch asks the API for.
     if(length<3) return <p className="px-gutter text-body-sm text-ink-muted">{strings.map.minimumCharacters}</p>
-    if(search.status==="ready") return rows(search.results,MapPin)
-    if(search.status==="empty") return <EmptyState icon={MagnifyingGlass} title={strings.map.noResults} hint={strings.map.noResultsHint}/>
+    if(search.status==="ready") return rows(search.results,LocationRegular)
+    if(search.status==="empty") return <EmptyState icon={SearchRegular} title={strings.map.noResults} hint={strings.map.noResultsHint}/>
     if(search.status==="error") return <Message status="error" text={strings.map.searchError} onRetry={search.retry}/>
     if(search.status==="unavailable") return <Message status="unavailable" text={strings.map.searchUnavailable}/>
     return <Message status="loading" text={strings.map.searching}/>

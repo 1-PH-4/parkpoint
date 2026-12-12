@@ -4,8 +4,7 @@ import { useState } from "react";
 const initial={
     from:"08:00",
     to:"11:00",
-    priceFrom:"0,50",
-    priceTo:"2,00",
+    priceMax:"2,00",
     type:"outdoor",
     height:"1,9",
 }

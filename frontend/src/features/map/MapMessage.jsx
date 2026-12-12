@@ -1,9 +1,9 @@
 import {
-    CircleNotch,
-    MapPin,
-    WarningCircle,
-    WifiSlash,
-} from "@phosphor-icons/react";
+    ErrorCircleRegular,
+    LocationRegular,
+    SpinnerIosRegular,
+    WifiOffRegular,
+} from "@fluentui/react-icons";
 
 import { strings } from "../../lib/strings";
 
@@ -13,14 +13,14 @@ export default function MapMessage({
                                        onRetry,
                                    }) {
     const icons = {
-        loading: CircleNotch,
-        error: WarningCircle,
-        unavailable: WarningCircle,
-        empty: MapPin,
-        offline: WifiSlash,
+        loading: SpinnerIosRegular,
+        error: ErrorCircleRegular,
+        unavailable: ErrorCircleRegular,
+        empty: LocationRegular,
+        offline: WifiOffRegular,
     };
 
-    const Icon = icons[status] ?? WarningCircle;
+    const Icon = icons[status] ?? ErrorCircleRegular;
 
     const appearance = status === "offline"
         ? "border-ink bg-ink text-on-ink"
@@ -30,11 +30,10 @@ export default function MapMessage({
         <div
             role="status"
             aria-live="polite"
-            className={`flex items-center gap-3 rounded-md border p-3 text-body-sm ${appearance}`}
+            className={`flex items-center gap-3 rounded-md border p-3 text-body-sm motion-safe:animate-pop-in ${appearance}`}
         >
             <Icon
-                size={20}
-                weight="bold"
+                fontSize={20}
                 aria-hidden="true"
                 className={
                     status === "loading"
