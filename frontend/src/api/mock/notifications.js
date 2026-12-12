@@ -6,7 +6,7 @@ export const mockCustomerNotifications = [
         kind: "booking_ending",
         title: "Rezervácia končí o 10 minút",
         body: "Parkovisko Štúrova, do 11:00.",
-        created_at: "2026-11-26T10:50:00+01:00",
+        created_at: "2026-12-14T10:50:00+01:00",
         is_read: false,
     },
     {
@@ -14,7 +14,7 @@ export const mockCustomerNotifications = [
         kind: "code_released",
         title: "Kód vstupu je dostupný",
         body: "Nájdete ho v detaile rezervácie.",
-        created_at: "2026-11-26T07:55:00+01:00",
+        created_at: "2026-12-14T07:55:00+01:00",
         is_read: false,
     },
     {
@@ -22,7 +22,7 @@ export const mockCustomerNotifications = [
         kind: "booking_starting",
         title: "Parkovanie začína o 08:00",
         body: "Parkovisko Štúrova.",
-        created_at: "2026-11-26T07:30:00+01:00",
+        created_at: "2026-12-14T07:30:00+01:00",
         is_read: false,
     },
     {
@@ -30,7 +30,7 @@ export const mockCustomerNotifications = [
         kind: "booking_paid",
         title: "Rezervované za 2,70 €",
         body: "Parkovisko Štúrova, 08:00 – 11:00.",
-        created_at: "2026-11-26T07:21:00+01:00",
+        created_at: "2026-12-14T07:21:00+01:00",
         is_read: false,
     },
     {
@@ -38,7 +38,7 @@ export const mockCustomerNotifications = [
         kind: "payment_failed",
         title: "Platba sa nepodarila",
         body: "Skúste inú platobnú metódu.",
-        created_at: "2026-11-25T18:20:00+01:00",
+        created_at: "2026-12-13T18:20:00+01:00",
         is_read: true,
     },
     {
@@ -46,7 +46,7 @@ export const mockCustomerNotifications = [
         kind: "code_changed",
         title: "Majiteľ zmenil kód vstupu",
         body: "Nájdete ho v detaile rezervácie.",
-        created_at: "2026-11-25T09:40:00+01:00",
+        created_at: "2026-12-13T09:40:00+01:00",
         is_read: true,
     },
     {
@@ -54,7 +54,7 @@ export const mockCustomerNotifications = [
         kind: "booking_cancelled",
         title: "Rezervácia bola zrušená",
         body: "Kuzmányho, vrátené 1,90 €.",
-        created_at: "2026-11-23T12:00:00+01:00",
+        created_at: "2026-12-11T12:00:00+01:00",
         is_read: true,
     },
     {
@@ -62,7 +62,7 @@ export const mockCustomerNotifications = [
         kind: "terms_changed",
         title: "Nové podmienky",
         body: "Prečítajte si zmeny.",
-        created_at: "2026-11-20T10:00:00+01:00",
+        created_at: "2026-12-08T10:00:00+01:00",
         is_read: true,
     },
 ];
@@ -73,7 +73,7 @@ export const mockOwnerNotifications = [
         kind: "new_booking",
         title: "Nová rezervácia",
         body: "Mlynská, 19:00 – 22:00.",
-        created_at: "2026-11-26T09:05:00+01:00",
+        created_at: "2026-12-14T09:05:00+01:00",
         is_read: false,
     },
     {
@@ -81,7 +81,7 @@ export const mockOwnerNotifications = [
         kind: "listing_published",
         title: "Ponuka je zverejnená",
         body: "Garáž Hlavná.",
-        created_at: "2026-11-26T08:40:00+01:00",
+        created_at: "2026-12-14T08:40:00+01:00",
         is_read: true,
     },
     {
@@ -89,7 +89,7 @@ export const mockOwnerNotifications = [
         kind: "booking_cancelled",
         title: "Rezervácia bola zrušená",
         body: "Mlynská, 27. 11. 09:00 – 11:00.",
-        created_at: "2026-11-25T14:10:00+01:00",
+        created_at: "2026-12-13T14:10:00+01:00",
         is_read: true,
     },
     {
@@ -97,7 +97,7 @@ export const mockOwnerNotifications = [
         kind: "stripe_unfinished",
         title: "Dokončite overenie Stripe",
         body: "Inak vám nemôžeme vyplácať.",
-        created_at: "2026-11-23T11:00:00+01:00",
+        created_at: "2026-12-11T11:00:00+01:00",
         is_read: true,
     },
     {
@@ -105,7 +105,7 @@ export const mockOwnerNotifications = [
         kind: "registration_unfinished",
         title: "Dokončite registráciu",
         body: "Zaberie pár minút.",
-        created_at: "2026-11-20T11:00:00+01:00",
+        created_at: "2026-12-08T11:00:00+01:00",
         is_read: true,
     },
 ];

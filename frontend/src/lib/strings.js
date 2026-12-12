@@ -61,6 +61,9 @@ export const strings = {
         weekdays: ["ned", "pon", "uto", "str", "štv", "pia", "sob"],
         // The two-letter days under the income chart, same order.
         chartDays: ["ne", "po", "ut", "st", "št", "pi", "so"],
+        months: ["Január", "Február", "Marec", "Apríl", "Máj", "Jún", "Júl", "August", "September", "Október", "November", "December"],
+        // Calendar header, Monday first.
+        calendarDays: ["Po", "Ut", "St", "Št", "Pi", "So", "Ne"],
     },
 
     owner: {
@@ -125,6 +128,7 @@ export const strings = {
         offline: "Chýba pripojenie k internetu.",
         demoSpot: "Ukážkové parkovacie miesto",
 
+        filterEmpty: "Filtru nezodpovedá žiadne miesto.",
         filters: "Filtre",
         applyFilters: "Použiť",
         prediction: "Predikcia",
@@ -183,6 +187,15 @@ export const strings = {
         title: "Filter parkovacích miest",
         date: "Dátum",
         today: "Dnes",
+        tomorrow: "Zajtra",
+        pickTime: "Vyberte čas",
+        pickDate: "Vyberte dátum",
+        confirm: "Potvrdiť",
+        clear: "Vymazať filtre",
+        hours: "Hodiny",
+        minutes: "Minúty",
+        prevMonth: "Predchádzajúci mesiac",
+        nextMonth: "Nasledujúci mesiac",
         from: "Od",
         to: "Do",
         price: "Cena za hodinu",

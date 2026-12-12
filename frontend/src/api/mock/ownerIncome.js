@@ -3,13 +3,13 @@
 // 10,20 + 14,60 + 8,45 + 10,85 = 44,10.
 export const mockOwnerIncome = {
     days: [
-        { date: "2026-11-20", amount: 13.3 },
-        { date: "2026-11-21", amount: 15.5 },
-        { date: "2026-11-22", amount: 8.9 },
-        { date: "2026-11-23", amount: 10.2 },
-        { date: "2026-11-24", amount: 14.6 },
-        { date: "2026-11-25", amount: 8.45 },
-        { date: "2026-11-26", amount: 10.85 },
+        { date: "2026-12-08", amount: 13.3 },
+        { date: "2026-12-09", amount: 15.5 },
+        { date: "2026-12-10", amount: 8.9 },
+        { date: "2026-12-11", amount: 10.2 },
+        { date: "2026-12-12", amount: 14.6 },
+        { date: "2026-12-13", amount: 8.45 },
+        { date: "2026-12-14", amount: 10.85 },
     ],
     week_total: 44.1,
     month_total: 176.4,
