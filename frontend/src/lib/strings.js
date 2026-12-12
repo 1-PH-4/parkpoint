@@ -3,14 +3,103 @@ export const strings = {
         bookings: "Rezervácie",
         map: "Mapa",
         profile: "Profil",
+        spots: "Moje miesta",
+        overview: "Prehľad",
     },
 
     bookings: {
         title: "Moje rezervácie",
+        tabsLabel: "Rezervácie",
+        active: "Aktívne",
+        history: "História",
+        live: "Práve prebieha",
+        upcoming: "Nadchádzajúca",
+        cancelled: "Zrušená",
+        refunded: "Suma vrátená",
+        remaining: "Zostáva",
+        entryCode: "Kód vstupu",
+        navigate: "Navigovať",
+        showDetail: "Zobraziť detail rezervácie",
+        favorite: "Obľúbené",
+    },
+
+    notifications: {
+        title: "Notifikácie",
+        markAllRead: "Označiť všetko ako prečítané",
+        today: "Dnes",
+        yesterday: "Včera",
+        older: "Staršie",
+        unread: "Neprečítané",
+    },
+
+    editProfile: {
+        title: "Upraviť profil",
+        changePhoto: "Zmeniť fotografiu",
+        firstName: "Meno",
+        lastName: "Priezvisko",
+        email: "E-mail",
+        phone: "Telefón",
+        save: "Uložiť zmeny",
+    },
+
+    photo: {
+        title: "Profilová fotografia",
+        gallery: "Vybrať z galérie",
+        camera: "Odfotiť",
+        remove: "Odstrániť fotografiu",
+        previewTitle: "Náhľad fotografie",
+        previewHint: "Takto ju uvidia ostatní.",
+        save: "Uložiť fotografiu",
+        chooseOther: "Vybrať inú",
+    },
+
+    dates: {
+        today: "dnes",
+        tomorrow: "zajtra",
+        yesterday: "včera",
+        // Indexed by Date.getDay(): Sunday first.
+        weekdays: ["ned", "pon", "uto", "str", "štv", "pia", "sob"],
+        // The two-letter days under the income chart, same order.
+        chartDays: ["ne", "po", "ut", "st", "št", "pi", "so"],
+    },
+
+    owner: {
+        overviewTitle: "Môj prehľad",
+        incomeToday: "Príjem dnes",
+        week: "Tento týždeň",
+        month: "Tento mesiac",
+        occupiedNow: "Aktuálne obsadené",
+        upcomingToday: "Dnešné nadchádzajúce",
+        until: "do",
+        showDetail: "Zobraziť detail rezervácie",
+        spotsTitle: "Moje miesta",
+        addSpot: "Pridať miesto",
+        spotOptions: "Možnosti miesta",
+        statusActive: "Aktívne",
+    },
+
+    mode: {
+        switchLabel: "Režim majiteľa",
+        toOwner: "Potiahnite pre režim majiteľa",
+        toCustomer: "Potiahnite pre režim zákazníka",
     },
 
     profile: {
         title: "Môj profil",
+        vehicles: "Moje vozidlá",
+        payments: "Platobné metódy",
+        notifications: "Notifikácie",
+        settings: "Nastavenia a bezpečnosť",
+        cases: "Zoznam prípadov",
+        help: "Pomoc a reklamácia",
+        terms: "Podmienky používania",
+        privacy: "Ochrana osobných údajov",
+        about: "O aplikácii",
+        logout: "Odhlásiť sa",
+        payouts: "Platby a výplaty",
+        business: "Obchodné údaje",
+        declaration: "Vyhlásenie poskytovateľa",
+        tax: "Daňové nastavenia",
     },
 
     map: {
@@ -43,9 +132,42 @@ export const strings = {
         locate: "Moja poloha",
         showDetail: "Zobraziť detail",
         recommended: "Odporúčané miesta",
+        recommendedError: "Miesta sa nepodarilo načítať",
         recommendedUnavailable: "Odporúčané miesta nie sú dostupné.",
         locationDenied: "Prístup k polohe je zamietnutý. Povoľte ho v nastaveniach prehliadača.",
         locationUnavailable: "Polohu sa nepodarilo zistiť. Skúste znova.",
+    },
+
+    spotDetail: {
+        title: "Detail miesta",
+        options: "Možnosti miesta",
+        exactLocation: "Presnú polohu uvidíte po zaplatení rezervácie.",
+        fromYou: "od vás",
+        provider: {
+            private: "Súkromná osoba",
+            business: "Obchodník",
+        },
+        type: "Typ miesta",
+        types: {
+            outdoor: "Vonkajšie",
+            covered: "Kryté",
+        },
+        entry: "Spôsob vstupu",
+        entryMethods: {
+            code: "Kód",
+            barrier: "Závora",
+            free: "Voľný vstup",
+            key_or_chip: "Kľúč alebo čip",
+            doorman: "Vrátnik",
+            visitor_registration: "Registrácia návštevy",
+        },
+        height: "Výškový limit",
+        noHeightLimit: "Bez obmedzenia",
+        capacity: "Kapacita",
+        cars: {one: "auto", few: "autá", other: "áut"},
+        availability: "Dostupnosť",
+        availableNow: "Momentálne dostupné",
+        availabilityHint: "Presné voľné časy uvidíte pri výbere termínu.",
     },
 
     search: {
@@ -74,6 +196,8 @@ export const strings = {
         retry: "Skúsiť znova",
         perHour: "€ / hod",
         close: "Zavrieť",
+        back: "Späť",
+        ownerChip: "Majiteľ",
         notifications: "Notifikácie",
     },
 };

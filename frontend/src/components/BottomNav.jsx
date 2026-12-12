@@ -9,8 +9,10 @@ export default function BottomNav({items}){
             <ul className="flex h-18.75">
                 {items.map(({to,label,icon,activeIcon=icon})=>(
                     <li key={to} className="flex flex-1">
+                        {/* `end`: "/owner" (Prehľad) must not light up on "/owner/spots". */}
                         <NavLink
                             to={to}
+                            end
                             className="relative flex min-h-touch flex-1 flex-col items-center justify-center gap-1 text-nav text-ink-nav focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                         >
                             {({isActive})=>{

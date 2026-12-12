@@ -1,0 +1,61 @@
+import { strings } from "./strings";
+
+// Dates and times as design.md (Distance and time) writes them. Everything is read in Europe/Bratislava, DST included.
+// `now` is always passed in (an ISO string), so these helpers never depend on the clock or on mock data.
+const parts=new Intl.DateTimeFormat("en-GB",{
+    timeZone:"Europe/Bratislava",year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",
+})
+
+function read(iso){
+    const p=Object.fromEntries(parts.formatToParts(new Date(iso)).map((x)=>[x.type,x.value]))
+    return {year:+p.year,month:+p.month,day:+p.day,hour:p.hour,minute:p.minute}
+}
+
+const dayNumber=({year,month,day})=>Date.UTC(year,month-1,day)/86400000
+
+// Whole calendar days from `now` to `iso`: 0 = today, 1 = tomorrow, -1 = yesterday.
+export function dayDiff(iso,now){
+    return dayNumber(read(iso))-dayNumber(read(now))
+}
+
+// "08:00"
+export function formatTime(iso){
+    const t=read(iso)
+    return t.hour+":"+t.minute
+}
+
+// "08:00 – 11:00"
+export function formatTimeRange(startIso,endIso){
+    return formatTime(startIso)+" – "+formatTime(endIso)
+}
+
+// "23. 11."
+export function formatShortDate(iso){
+    const t=read(iso)
+    return t.day+". "+t.month+"."
+}
+
+// "18. 11. 2026"
+export function formatDateWithYear(iso){
+    return formatShortDate(iso)+" "+read(iso).year
+}
+
+// Day of the week in Košice, 0 = Sunday.
+export function weekday(iso){
+    const t=read(iso)
+    return new Date(Date.UTC(t.year,t.month-1,t.day)).getUTCDay()
+}
+
+// "dnes", "zajtra", otherwise "pon 30. 11."
+export function formatDay(iso,now){
+    const diff=dayDiff(iso,now)
+    if(diff===0) return strings.dates.today
+    if(diff===1) return strings.dates.tomorrow
+    return strings.dates.weekdays[weekday(iso)]+" "+formatShortDate(iso)
+}
+
+// Time left until `endIso`, "1:49 h".
+export function formatRemaining(endIso,now){
+    const minutes=Math.max(0,Math.floor((new Date(endIso)-new Date(now))/60000))
+    return Math.floor(minutes/60)+":"+String(minutes%60).padStart(2,"0")+" h"
+}

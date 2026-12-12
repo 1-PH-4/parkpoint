@@ -17,6 +17,41 @@ import {
 
 setWorkerUrl(workerUrl);
 
+async function getJson(url) {
+    const response = await fetch(url);
+
+    if (!response.ok) throw new Error(url + " " + response.status);
+
+    return response.json();
+}
+
+// The "OpenFreeMap" link is optional (their own page says so), but it lives in the TileJSON,
+// and MapLibre lets the TileJSON win over the style. So we inline the TileJSON into the style
+// without that one link. "© OpenMapTiles" and "Data from OpenStreetMap" stay (required).
+// If anything fails we fall back to the plain style URL: full attribution, map still works.
+async function loadStyle() {
+    try {
+        const style = await getJson(MAP_STYLE_URL);
+
+        for (const source of Object.values(style.sources)) {
+            if (source.type !== "vector" || !source.url) continue;
+
+            const tileJson = await getJson(source.url);
+
+            delete source.url;
+            source.tiles = tileJson.tiles;
+            source.minzoom = tileJson.minzoom;
+            source.maxzoom = tileJson.maxzoom;
+            source.attribution = (tileJson.attribution ?? "")
+                .replace(/<a [^>]*>OpenFreeMap<\/a>\s*/, "");
+        }
+
+        return style;
+    } catch {
+        return MAP_STYLE_URL;
+    }
+}
+
 export default function useMapInstance(containerRef, mapRef) {
     const [instance, setInstance] = useState(null);
     const [status, setStatus] = useState("loading");
@@ -30,62 +65,68 @@ export default function useMapInstance(containerRef, mapRef) {
 
         setStatus("loading");
 
-        try {
-            map = new Map({
-                container: containerRef.current,
-                style: MAP_STYLE_URL,
-                center: MAP_CENTER,
-                zoom: 14,
-                attributionControl: false,
-            });
+        const create = (style) => {
+            if (disposed) return;
 
-            mapRef.current = map;
+            try {
+                map = new Map({
+                    container: containerRef.current,
+                    style,
+                    center: MAP_CENTER,
+                    zoom: 14,
+                    attributionControl: false,
+                });
 
-            map.addControl(
-                new AttributionControl({ compact: false }),
-                "bottom-left",
-            );
+                mapRef.current = map;
 
-            map.on("style.load", () => {
-                if (disposed) return;
+                map.addControl(
+                    new AttributionControl({ compact: false }),
+                    "bottom-left",
+                );
 
-                try {
-                    configureBasemap(map, containerRef.current);
+                map.on("style.load", () => {
+                    if (disposed) return;
 
-                    configured = true;
-                    setInstance(map);
-                } catch {
+                    try {
+                        configureBasemap(map, containerRef.current);
+
+                        configured = true;
+                        setInstance(map);
+                    } catch {
+                        setStatus("error");
+                    }
+                });
+
+                map.on("load", () => {
+                    if (!disposed && configured) {
+                        setStatus("ready");
+                    }
+                });
+
+                map.on("error", (event) => {
+                    if (disposed) return;
+
+                    // Elevation is optional; the base map remains usable.
+                    if (event.sourceId === TERRAIN_SOURCE) {
+                        return;
+                    }
+
                     setStatus("error");
-                }
-            });
+                });
 
-            map.on("load", () => {
-                if (!disposed && configured) {
-                    setStatus("ready");
-                }
-            });
+                observer = new ResizeObserver(() => {
+                    if (!disposed) {
+                        map.resize();
+                    }
+                });
 
-            map.on("error", (event) => {
-                if (disposed) return;
-
-                // Elevation is optional; the base map remains usable.
-                if (event.sourceId === TERRAIN_SOURCE) {
-                    return;
-                }
-
+                observer.observe(containerRef.current);
+            } catch {
                 setStatus("error");
-            });
+            }
+        };
 
-            observer = new ResizeObserver(() => {
-                if (!disposed) {
-                    map.resize();
-                }
-            });
-
-            observer.observe(containerRef.current);
-        } catch {
-            setStatus("error");
-        }
+        loadStyle().then(create);
 
         return () => {
             disposed = true;
