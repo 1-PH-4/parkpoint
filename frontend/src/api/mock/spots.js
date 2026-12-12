@@ -1,14 +1,32 @@
 // Local demo data. Positions use [longitude, latitude].
-import margecanyPhoto1 from './margecany-1.jpeg';
-import margecanyPhoto2 from './margecany-2.jpeg';
-import buneticePhoto from './bunetice-1.jpg';
-import kosicePhoto1 from './kosice-1.jpeg';
-import kosicePhoto2 from './kosice-2.jpeg';
-import kosicePhoto3 from './kosice-3.jpeg';
+// Availability: the same time window on every listed day; if "to" is earlier than "from", it runs past midnight.
+import margecanyPhoto1 from './images/margecany-1.jpeg';
+import margecanyPhoto2 from './images/margecany-2.jpeg';
+import buneticePhoto from './images/bunetice-1.jpg';
+import kosicePhoto1 from './images/kosice-1.jpeg';
+import kosicePhoto2 from './images/kosice-2.jpeg';
+import kosicePhoto3 from './images/kosice-3.jpeg';
+import spotPhoto2 from './images/spot-02.jpg';
+import spotPhoto3 from './images/spot-03.jpg';
+import spotPhoto4 from './images/spot-04.jpg';
+import spotPhoto5 from './images/spot-05.jpg';
+import spotPhoto6 from './images/spot-06.jpg';
+import spotPhoto7 from './images/spot-07.jpg';
+import spotPhoto8 from './images/spot-08.jpg';
+import spotPhoto9 from './images/spot-09.jpg';
+import spotPhoto10 from './images/spot-10.jpg';
+import spotPhoto12 from './images/spot-12.jpg';
+import spotPhoto14 from './images/spot-14.jpg';
+import spotPhoto15 from './images/spot-15.jpg';
+import spotPhoto16 from './images/spot-16.jpg';
+import spotPhoto17 from './images/spot-17.jpg';
+import spotPhoto18 from './images/spot-18.jpg';
+import spotPhoto19 from './images/spot-19.jpg';
+import spotPhoto20 from './images/spot-20.jpg';
 export const mockSpots = [
     {
         id: 1,
-        name: "Garáž pri Hlavnej",
+        name: "Parkovanie pri Hlavnej",
         position: [21.251247102, 48.719040547],
         price: 2.5,
         district: "Staré Mesto",
@@ -17,12 +35,13 @@ export const mockSpots = [
         max_vehicle_height_cm: 200,
         capacity: 2,
         provider_type: "business",
+        availability: { days: ["mon", "tue", "wed"], from: "17:00", to: "18:00" },
         photos: [kosicePhoto1, kosicePhoto2, kosicePhoto3],
     },
     {
         id: 2,
         name: "Podzemná garáž Terasa",
-        position: [21.2398, 48.7122],
+        position: [21.240005, 48.712271],
         price: 1.8,
         district: "Terasa",
         spot_type: "covered",
@@ -30,12 +49,13 @@ export const mockSpots = [
         max_vehicle_height_cm: 210,
         capacity: 3,
         provider_type: "business",
-        photos: [],
+        availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "06:00", to: "22:00" },
+        photos: [spotPhoto2],
     },
     {
         id: 3,
         name: "Parkovisko na KVP",
-        position: [21.2268, 48.7059],
+        position: [21.226457, 48.705538],
         price: 0.8,
         district: "KVP",
         spot_type: "outdoor",
@@ -43,12 +63,13 @@ export const mockSpots = [
         max_vehicle_height_cm: null,
         capacity: 1,
         provider_type: "private",
-        photos: [],
+        availability: { days: ["mon", "tue", "wed", "thu", "fri"], from: "07:00", to: "16:00" },
+        photos: [spotPhoto3],
     },
     {
         id: 4,
         name: "Dvor na Juhu",
-        position: [21.264, 48.6985],
+        position: [21.263235, 48.698324],
         price: 1.2,
         district: "Juh",
         spot_type: "outdoor",
@@ -56,12 +77,13 @@ export const mockSpots = [
         max_vehicle_height_cm: 195,
         capacity: 2,
         provider_type: "private",
-        photos: [],
+        availability: { days: ["mon", "tue", "wed", "thu", "fri"], from: "08:00", to: "15:30" },
+        photos: [spotPhoto4],
     },
     {
         id: 5,
         name: "Garáž Nad jazerom",
-        position: [21.2815, 48.7075],
+        position: [21.281518, 48.707405],
         price: 1.5,
         district: "Nad jazerom",
         spot_type: "covered",
@@ -69,7 +91,8 @@ export const mockSpots = [
         max_vehicle_height_cm: 185,
         capacity: 4,
         provider_type: "business",
-        photos: [],
+        availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "18:00", to: "07:00" },
+        photos: [spotPhoto5],
     },
     {
         id: 6,
@@ -82,12 +105,13 @@ export const mockSpots = [
         max_vehicle_height_cm: null,
         capacity: 1,
         provider_type: "private",
-        photos: [],
+        availability: { days: ["sat", "sun"], from: "09:00", to: "20:00" },
+        photos: [spotPhoto6],
     },
     {
         id: 7,
         name: "Garáž na Západe",
-        position: [21.2285, 48.72],
+        position: [21.228723, 48.719919],
         price: 1.0,
         district: "Západ",
         spot_type: "covered",
@@ -95,12 +119,13 @@ export const mockSpots = [
         max_vehicle_height_cm: 220,
         capacity: 2,
         provider_type: "business",
-        photos: [],
+        availability: { days: ["mon", "tue", "wed", "thu", "fri"], from: "07:30", to: "17:00" },
+        photos: [spotPhoto7],
     },
     {
         id: 8,
         name: "Parkovisko na Furči",
-        position: [21.2675, 48.75389],
+        position: [21.268885, 48.75346],
         price: 0.9,
         district: "Furča",
         spot_type: "outdoor",
@@ -108,7 +133,8 @@ export const mockSpots = [
         max_vehicle_height_cm: null,
         capacity: 1,
         provider_type: "private",
-        photos: [],
+        availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "08:00", to: "20:00" },
+        photos: [spotPhoto8],
     },
     {
         id: 9,
@@ -121,12 +147,13 @@ export const mockSpots = [
         max_vehicle_height_cm: null,
         capacity: 1,
         provider_type: "private",
-        photos: [],
+        availability: { days: ["fri", "sat", "sun"], from: "10:00", to: "18:00" },
+        photos: [spotPhoto9],
     },
     {
         id: 10,
         name: "Garáž v Krásnej",
-        position: [21.31889, 48.6725],
+        position: [21.318791, 48.672498],
         price: 1.1,
         district: "Krásna",
         spot_type: "covered",
@@ -134,7 +161,8 @@ export const mockSpots = [
         max_vehicle_height_cm: 200,
         capacity: 2,
         provider_type: "business",
-        photos: [],
+        availability: { days: ["mon", "wed", "fri"], from: "06:30", to: "14:30" },
+        photos: [spotPhoto10],
     },
     {
         id: 11,
@@ -147,12 +175,13 @@ export const mockSpots = [
         max_vehicle_height_cm: null,
         capacity: 2,
         provider_type: "private",
+        availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "07:00", to: "19:00" },
         photos: [margecanyPhoto1, margecanyPhoto2],
     },
     {
         id: 12,
         name: "Dvor v Boliarove",
-        position: [21.43, 48.8],
+        position: [21.43024, 48.8002],
         price: 0.5,
         district: "Boliarov",
         spot_type: "outdoor",
@@ -160,7 +189,8 @@ export const mockSpots = [
         max_vehicle_height_cm: null,
         capacity: 1,
         provider_type: "private",
-        photos: [],
+        availability: { days: ["sat", "sun"], from: "08:00", to: "22:00" },
+        photos: [spotPhoto12],
     },
     {
         id: 13,
@@ -173,12 +203,13 @@ export const mockSpots = [
         max_vehicle_height_cm: 250,
         capacity: 1,
         provider_type: "private",
+        availability: { days: ["mon", "tue", "wed", "thu", "fri"], from: "06:00", to: "18:00" },
         photos: [buneticePhoto],
     },
     {
         id: 14,
         name: "Garáž na Severe",
-        position: [21.251, 48.734],
+        position: [21.250848, 48.734419],
         price: 2.0,
         district: "Sever",
         spot_type: "covered",
@@ -186,7 +217,8 @@ export const mockSpots = [
         max_vehicle_height_cm: 205,
         capacity: 3,
         provider_type: "business",
-        photos: [],
+        availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "00:00", to: "23:30" },
+        photos: [spotPhoto14],
     },
     {
         id: 15,
@@ -199,7 +231,8 @@ export const mockSpots = [
         max_vehicle_height_cm: null,
         capacity: 1,
         provider_type: "private",
-        photos: [],
+        availability: { days: ["tue", "thu"], from: "09:00", to: "17:00" },
+        photos: [spotPhoto15],
     },
     {
         id: 16,
@@ -212,12 +245,13 @@ export const mockSpots = [
         max_vehicle_height_cm: 190,
         capacity: 2,
         provider_type: "business",
-        photos: [],
+        availability: { days: ["mon", "tue", "wed", "thu", "fri"], from: "17:00", to: "23:00" },
+        photos: [spotPhoto16],
     },
     {
         id: 17,
         name: "Dvor v Šebastovciach",
-        position: [21.2905, 48.683],
+        position: [21.292064, 48.68262],
         price: 0.8,
         district: "Šebastovce",
         spot_type: "outdoor",
@@ -225,7 +259,8 @@ export const mockSpots = [
         max_vehicle_height_cm: 220,
         capacity: 1,
         provider_type: "private",
-        photos: [],
+        availability: { days: ["mon", "tue", "thu", "fri"], from: "08:30", to: "16:30" },
+        photos: [spotPhoto17],
     },
     {
         id: 18,
@@ -238,7 +273,8 @@ export const mockSpots = [
         max_vehicle_height_cm: null,
         capacity: 1,
         provider_type: "private",
-        photos: [],
+        availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "19:00", to: "06:30" },
+        photos: [spotPhoto18],
     },
     {
         id: 19,
@@ -251,12 +287,13 @@ export const mockSpots = [
         max_vehicle_height_cm: 210,
         capacity: 2,
         provider_type: "business",
-        photos: [],
+        availability: { days: ["thu", "fri", "sat"], from: "12:00", to: "21:00" },
+        photos: [spotPhoto19],
     },
     {
         id: 20,
         name: "Prístrešok v Kavečanoch",
-        position: [21.225, 48.764],
+        position: [21.224955, 48.763907],
         price: 1.0,
         district: "Kavečany",
         spot_type: "covered",
@@ -264,7 +301,8 @@ export const mockSpots = [
         max_vehicle_height_cm: 220,
         capacity: 1,
         provider_type: "private",
-        photos: [],
+        availability: { days: ["mon", "tue", "wed", "thu", "fri"], from: "07:00", to: "15:00" },
+        photos: [spotPhoto20],
     },
 ];
 

@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from "react";
 import { distanceMeters } from "../../lib/distance";
 import { strings } from "../../lib/strings";
 import FilterSheet from "./FilterSheet";
+import { filterSpots } from "./filterSpots";
 import MapCanvas from "./MapCanvas";
 import MapControls, { PredictionPill } from "./MapControls";
 import MapHeader from "./MapHeader";
@@ -34,14 +35,18 @@ export default function SpotMap(){
     const userPosition=location.position??detected.position
     const positionStatus=userPosition?"ready":(location.status==="denied"||location.status==="unavailable")?location.status:detected.status
 
+    // Nothing is filtered until the first "Použiť"; after that the applied filter controls the discs and the row.
+    const visible=useMemo(()=>filterSpots(spots.spots,filters.applied),[spots.spots,filters.applied])
+    const filterEmpty=spots.status==="ready"&&filters.applied!==null&&visible.length===0
+
     // The 9 nearest spots, ordered by straight-line distance.
     const nearest=useMemo(()=>{
         if(!userPosition) return []
-        return spots.spots
+        return visible
             .map((spot)=>({spot,distance:distanceMeters(userPosition,spot.position)}))
             .sort((a,b)=>a.distance-b.distance)
             .slice(0,9)
-    },[spots.spots,userPosition])
+    },[visible,userPosition])
 
     const [searchOpen,setSearchOpen]=useState(false)
     const [filtersOpen,setFiltersOpen]=useState(false)
@@ -84,7 +89,7 @@ export default function SpotMap(){
             {/* The map stays mounted under the search screen; inert keeps keyboard focus out of it. */}
             <div inert={searchOpen} className="relative min-h-0 flex-1 bg-surface-muted">
                 <MapCanvas
-                    spots={spots.spots}
+                    spots={visible}
                     online={online}
                     userPosition={userPosition}
                     focusPosition={focus.position}
@@ -98,6 +103,7 @@ export default function SpotMap(){
                     <div className="pointer-events-auto flex w-full flex-col gap-2">
                         {!online&&<MapMessage status="offline">{strings.map.offline}</MapMessage>}
                         {spots.status==="empty"&&<MapMessage status="empty">{strings.map.empty}</MapMessage>}
+                        {filterEmpty&&<MapMessage status="empty">{strings.map.filterEmpty}</MapMessage>}
                         {locationMessages[location.status]&&(
                             <MapMessage status="error" onRetry={locate}>{locationMessages[location.status]}</MapMessage>
                         )}
@@ -105,7 +111,7 @@ export default function SpotMap(){
                 </div>
                 <MapControls onLocate={locate} locating={location.status==="locating"}>
                     {!filtersOpen&&selectedSpotId===null&&spots.status==="error"&&<RecommendedError onRetry={spots.retry}/>}
-                    {!filtersOpen&&selectedSpotId===null&&(spots.status==="ready"||spots.status==="loading")&&(
+                    {!filtersOpen&&!filterEmpty&&selectedSpotId===null&&(spots.status==="ready"||spots.status==="loading")&&(
                         <RecommendedSpots status={spots.status==="loading"?"loading":positionStatus} items={nearest} onSelect={setSelectedSpotId}/>
                     )}
                 </MapControls>

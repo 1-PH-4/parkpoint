@@ -58,11 +58,11 @@ export default function RecommendedSpots({
     const [dragX, setDragX] = useState(0);
     const [dragging, setDragging] = useState(false);
 
-    // The nearest spot is the first card, at the left edge: start over whenever the nearest spot changes.
-    const nearestId = items[0]?.spot.id;
-    const [seenNearestId, setSeenNearestId] = useState(nearestId);
-    if (seenNearestId !== nearestId) {
-        setSeenNearestId(nearestId);
+    // The nearest spot is the first card, at the left edge: start over whenever the list changes (a new filter).
+    const listKey = items.map(({ spot }) => spot.id).join(",");
+    const [seenListKey, setSeenListKey] = useState(listKey);
+    if (seenListKey !== listKey) {
+        setSeenListKey(listKey);
         setIndex(0);
     }
     const last = Math.max(items.length - 1, 0);

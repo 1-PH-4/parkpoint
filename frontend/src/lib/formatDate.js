@@ -40,6 +40,12 @@ export function formatDateWithYear(iso){
     return formatShortDate(iso)+" "+read(iso).year
 }
 
+// "2026-11-26": the calendar day in Košice, the format the date picker and the filter use.
+export function localDate(iso){
+    const t=read(iso)
+    return t.year+"-"+String(t.month).padStart(2,"0")+"-"+String(t.day).padStart(2,"0")
+}
+
 // Day of the week in Košice, 0 = Sunday.
 export function weekday(iso){
     const t=read(iso)

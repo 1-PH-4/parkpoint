@@ -15,8 +15,10 @@ const CLOSE_MS=160
 // Generic modal sheet. It fills the closest "relative" parent, so anything outside that parent stays visible.
 // `handle` swaps the close X for a drag handle (drag down or tap the scrim to close). Without a `title`, pass `ariaLabel`.
 // The sheet slides in and out (design.md, Motion). `onClose` is called after the closing animation has finished.
+// `onDismiss` replaces closing for the scrim tap, Escape and a drag down: the parent decides what they do
+// (a picker inside the sheet goes back instead of closing it). `centerTitle` centres the title.
 // `children` can be a function that receives `close`, for a button inside the sheet that must close it with the animation.
-export default function BottomSheet({title,ariaLabel,handle=false,onClose,children}){
+export default function BottomSheet({title,ariaLabel,handle=false,centerTitle=false,onDismiss,onClose,children}){
     const dialogRef=useRef(null)
     const dragStart=useRef(null)
     const onCloseRef=useRef(onClose)
@@ -65,10 +67,11 @@ export default function BottomSheet({title,ariaLabel,handle=false,onClose,childr
     },[phase,reduceMotion])
 
     const close=()=>setPhase("closing")
+    const dismiss=()=>onDismiss?onDismiss():close()
 
     // Escape closes; Tab and Shift+Tab loop inside the sheet (focus trap).
     const handleKeyDown=(event)=>{
-        if(event.key==="Escape") close()
+        if(event.key==="Escape") dismiss()
         if(event.key!=="Tab") return
 
         const items=[...dialogRef.current.querySelectorAll(FOCUSABLE)]
@@ -104,8 +107,12 @@ export default function BottomSheet({title,ariaLabel,handle=false,onClose,childr
         dragStart.current=null
         setDragging(false)
         // Closing continues from where the finger let go, because the transform changes from dragY to 100%.
-        if(distance>CLOSE_RATIO*dialogRef.current.offsetHeight||(distance>0&&speed>FLICK_SPEED)) close()
-        else setDragY(0)
+        if(distance>CLOSE_RATIO*dialogRef.current.offsetHeight||(distance>0&&speed>FLICK_SPEED)){
+            if(onDismiss){
+                setDragY(0)
+                onDismiss()
+            }else close()
+        }else setDragY(0)
     }
 
     const closing=phase==="closing"
@@ -121,7 +128,7 @@ export default function BottomSheet({title,ariaLabel,handle=false,onClose,childr
 
     return(
         <div className="absolute inset-0 z-30 flex flex-col justify-end pt-8">
-            <div aria-hidden="true" onClick={close} className={"absolute inset-0 bg-scrim "+scrimMotion+(phase==="open"?" opacity-100":" opacity-0")}/>
+            <div aria-hidden="true" onClick={dismiss}className={"absolute inset-0 bg-scrim "+scrimMotion+(phase==="open"?" opacity-100":" opacity-0")}/>
             <div
                 ref={dialogRef}
                 role="dialog"
@@ -143,7 +150,7 @@ export default function BottomSheet({title,ariaLabel,handle=false,onClose,childr
                         className="flex min-h-touch flex-none touch-none flex-col px-gutter pt-3"
                     >
                         <div aria-hidden="true" className="mx-auto h-1.25 w-10 rounded-full bg-border-control"/>
-                        {title&&<h2 id={titleId} className="mt-3 text-title">{title}</h2>}
+                        {title&&<h2 id={titleId} className={"mt-3 text-title"+(centerTitle?" text-center":"")}>{title}</h2>}
                     </div>
                 ):(
                     <div className="flex flex-none items-start justify-between bg-surface px-gutter pt-4">
