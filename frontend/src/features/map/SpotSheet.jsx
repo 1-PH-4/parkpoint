@@ -1,4 +1,5 @@
 import { LocationRegular } from "@fluentui/react-icons";
+import { useNavigate } from "react-router-dom";
 
 import BottomSheet from "../../components/BottomSheet";
 import Button from "../../components/Button";
@@ -9,6 +10,7 @@ import { SpotPhoto } from "./RecommendedSpots";
 
 // `distance` is in metres, or null while the user position is unknown.
 export default function SpotSheet({spot,distance,onClose}){
+    const navigate=useNavigate()
     return(
         // The spot name is content, not a sheet title, so it only labels the dialog.
         <BottomSheet handle ariaLabel={spot.name} onClose={onClose}>
@@ -28,10 +30,10 @@ export default function SpotSheet({spot,distance,onClose}){
                     </span>
                     {distance!==null&&<span className="text-body-sm text-ink-muted">{formatDistance(distance)}</span>}
                 </div>
-                {/* Look-only until the booking screen (Rezervovať) and the spot detail screen exist. */}
+                {/* "Rezervovať" is look-only until the booking screen exists. */}
                 <div className="flex flex-col">
                     <Button>{strings.map.reserve}</Button>
-                    <Button variant="text">{strings.map.showDetail}</Button>
+                    <Button variant="text" onClick={()=>navigate("/spots/"+spot.id)}>{strings.map.showDetail}</Button>
                 </div>
             </div>
         </BottomSheet>

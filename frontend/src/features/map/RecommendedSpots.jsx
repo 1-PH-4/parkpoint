@@ -140,7 +140,7 @@ export default function RecommendedSpots({
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
             onClickCapture={handleClickCapture}
-            className="pointer-events-auto touch-pan-y overflow-x-clip motion-safe:animate-row-in"
+            className="pointer-events-auto -mb-3 touch-pan-y overflow-x-clip motion-safe:animate-row-in"
         >
             <ul
                 aria-label={strings.map.recommended}

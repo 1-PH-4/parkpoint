@@ -87,6 +87,9 @@
   --text-num-hero: 36px;
   --text-num-hero--line-height: 42px;
   --text-num-hero--font-weight: 600;
+  --text-num-hero-unit: 22px;
+  --text-num-hero-unit--line-height: 28px;
+  --text-num-hero-unit--font-weight: 600;
   --text-num-xl: 34px;
   --text-num-xl--line-height: 38px;
   --text-num-xl--font-weight: 700;

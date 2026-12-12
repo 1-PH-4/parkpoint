@@ -39,8 +39,8 @@ export default function FilterSheet({filters,onClose}){
                         <PickerField label={text.to} value={draft.to}/>
                     </div>
                 </div>
-                <SegmentedControl label={text.type} options={typeOptions} value={draft.type} onChange={(value)=>update("type",value)}/>
                 <Input label={text.price} suffix={text.currency} inputMode="decimal" value={draft.priceMax} onChange={(value)=>update("priceMax",value)}/>
+                <SegmentedControl label={text.type} options={typeOptions} value={draft.type} onChange={(value)=>update("type",value)}/>
             </div>
             {/* The last element of the body: it scrolls with the fields and is not pinned. */}
             <div className="mt-4 flex flex-col">

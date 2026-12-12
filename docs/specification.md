@@ -84,7 +84,32 @@ Bezplatné storno je možné najneskôr 60 minút pred začiatkom rezervácie. P
 Formulár zobrazený v spodnej časti detailu rezervácie, oddelený od storna a reklamácie. Rovnaký formulár je dostupný aj v nastaveniach účtu pre zmluvu o používaní účtu. Umožňuje uviesť alebo potvrdiť meno a priezvisko, identifikovať zmluvu a zadať e-mail na potvrdenie. Tlačidlo „Potvrdiť odstúpenie od zmluvy". Po odoslaní potvrdenie e-mailom.
 
 ### 18. Notifikácie
-Zobrazovať potvrdenie rezervácie, výsledok platby, pripomienky parkovania, upozornenie na sprístupnený vstupný kód, zmenu stavu prípadu a ďalšie správy, zoskupené podľa dňa (dnes, včera, staršie). V režime majiteľa aj novú rezerváciu, storno, zverejnenie ponuky, odoslanú výplatu, otvorené prípady a nedokončené úlohy (napríklad „Dokončite registráciu majiteľa", „Dokončite overenie Stripe", „Miesto bez fotografií"). Rozlišovať prečítané a neprečítané. Kliknutím otvoriť súvisiacu rezerváciu alebo informáciu. Tlačidlo „Označiť všetko ako prečítané".
+Notifikácie sú zoskupené podľa dňa (dnes, včera, staršie). Prečítané a neprečítané sa rozlišujú. Nadpis aj text sa musia zmestiť do jedného riadku. Kliknutím sa otvorí súvisiaca rezervácia alebo informácia. K dispozícii je tlačidlo „Označiť všetko ako prečítané“.
+
+#### Notifikácie pre zákazníka
+
+| Notifikácia | Obsah | Príklad nadpisu | Príklad textu |
+|---|---|---|---|
+| Potvrdenie rezervácie a platby | Názov miesta, dátum, čas a zaplatená suma. | „Rezervované za 2,70 €“ | „Parkovisko Štúrova, 08:00 – 11:00.“ |
+| Neúspešná platba | Ďalší postup. | „Platba sa nepodarila“ | „Skúste inú platobnú metódu.“ |
+| Pripomenutie začiatku parkovania | Čas začiatku a názov miesta. | „Parkovanie začína o 08:00“ | „Parkovisko Štúrova.“ |
+| Sprístupnenie vstupného kódu | Kód samotný sa neuvádza. | „Kód vstupu je dostupný“ | „Nájdete ho v detaile rezervácie.“ |
+| Upozornenie na koniec rezervácie | Odošle sa 10 minút pred koncom parkovania. | „Rezervácia končí o 10 minút“ | „Parkovisko Štúrova, do 11:00.“ |
+| Zmena vstupného kódu | Zmena kódu pri rezervovanom mieste. | „Majiteľ zmenil kód vstupu“ | „Nájdete ho v detaile rezervácie.“ |
+| Zrušenie rezervácie | Potvrdenie zrušenia a vrátená suma, ak sa platba vracia. | „Rezervácia bola zrušená“ | „Štúrova, vrátené 2,70 €.“ |
+| Zmena podmienok používania | Upozornenie na aktualizáciu podmienok. | „Nové podmienky“ | „Prečítajte si zmeny.“ |
+
+#### Notifikácie pre majiteľa
+
+| Notifikácia | Obsah | Príklad nadpisu | Príklad textu |
+|---|---|---|---|
+| Nová zaplatená rezervácia | Názov miesta a čas rezervácie. | „Nová rezervácia“ | „Mlynská, 19:00 – 22:00.“ |
+| Zverejnenie ponuky | Miesto je viditeľné pre zákazníkov. | „Ponuka je zverejnená“ | „Garáž Hlavná.“ |
+| Zrušenie rezervácie zákazníkom | Zrušený termín a miesto. | „Rezervácia bola zrušená“ | „Mlynská, 10. 12. 09:00 – 11:00.“ |
+| Nedokončené overenie Stripe | Overenie potrebné na vyplácanie zárobkov. | „Dokončite overenie Stripe“ | „Inak vám nemôžeme vyplácať.“ |
+| Nedokončená registrácia majiteľa | Výzva na doplnenie registrácie. | „Dokončite registráciu“ | „Zaberie pár minút.“ |
+
+Upozornenia na zmenu stavu prípadu, otvorený prípad a odoslanú výplatu patria tiež medzi notifikácie, ich texty zatiaľ nie sú určené.
 
 ### 19. Upraviť profil
 Upraviť meno, priezvisko, e-mail a telefón. Skontrolovať správnosť údajov a uložiť zmeny. Pri zmene kontaktného údaja vyžiadať jeho overenie. Prechod na zmenu profilovej fotografie.

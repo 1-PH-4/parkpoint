@@ -15,6 +15,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "code",
         max_vehicle_height_cm: 200,
+        capacity: 2,
+        provider_type: "business",
         photos: [kosicePhoto1, kosicePhoto2, kosicePhoto3],
     },
     {
@@ -26,6 +28,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "barrier",
         max_vehicle_height_cm: 210,
+        capacity: 3,
+        provider_type: "business",
         photos: [],
     },
     {
@@ -37,6 +41,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "free",
         max_vehicle_height_cm: null,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -48,6 +54,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "free",
         max_vehicle_height_cm: 195,
+        capacity: 2,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -59,6 +67,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "code",
         max_vehicle_height_cm: 185,
+        capacity: 4,
+        provider_type: "business",
         photos: [],
     },
     {
@@ -70,6 +80,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "barrier",
         max_vehicle_height_cm: null,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -81,6 +93,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "code",
         max_vehicle_height_cm: 220,
+        capacity: 2,
+        provider_type: "business",
         photos: [],
     },
     {
@@ -92,6 +106,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "barrier",
         max_vehicle_height_cm: null,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -103,6 +119,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "free",
         max_vehicle_height_cm: null,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -114,6 +132,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "code",
         max_vehicle_height_cm: 200,
+        capacity: 2,
+        provider_type: "business",
         photos: [],
     },
     {
@@ -125,6 +145,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "key_or_chip",
         max_vehicle_height_cm: null,
+        capacity: 2,
+        provider_type: "private",
         photos: [margecanyPhoto1, margecanyPhoto2],
     },
     {
@@ -136,6 +158,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "free",
         max_vehicle_height_cm: null,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -147,6 +171,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "key_or_chip",
         max_vehicle_height_cm: 250,
+        capacity: 1,
+        provider_type: "private",
         photos: [buneticePhoto],
     },
     {
@@ -158,6 +184,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "barrier",
         max_vehicle_height_cm: 205,
+        capacity: 3,
+        provider_type: "business",
         photos: [],
     },
     {
@@ -169,6 +197,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "free",
         max_vehicle_height_cm: null,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -180,6 +210,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "code",
         max_vehicle_height_cm: 190,
+        capacity: 2,
+        provider_type: "business",
         photos: [],
     },
     {
@@ -191,6 +223,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "doorman",
         max_vehicle_height_cm: 220,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -202,6 +236,8 @@ export const mockSpots = [
         spot_type: "outdoor",
         entry_method: "visitor_registration",
         max_vehicle_height_cm: null,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
     {
@@ -213,6 +249,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "barrier",
         max_vehicle_height_cm: 210,
+        capacity: 2,
+        provider_type: "business",
         photos: [],
     },
     {
@@ -224,6 +262,8 @@ export const mockSpots = [
         spot_type: "covered",
         entry_method: "code",
         max_vehicle_height_cm: 220,
+        capacity: 1,
+        provider_type: "private",
         photos: [],
     },
 ];
