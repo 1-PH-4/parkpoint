@@ -26,6 +26,14 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
         onCommitRef.current=onCommit
     })
     useEffect(()=>()=>clearTimeout(timer.current),[])
+    // The thumb stays on the far side until the parent really flips `checked`; only then is it released to rest.
+    // Resetting it right after onCommit made it jump back for a frame while the router was still changing screen.
+    // Setting state while rendering (guarded by the comparison) is React's way to react to a prop change without an extra render.
+    const [seenChecked,setSeenChecked]=useState(checked)
+    if(seenChecked!==checked){
+        setSeenChecked(checked)
+        setProgress(null)
+    }
 
     const shown=progress??restProgress
 
@@ -33,10 +41,7 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
     const commit=()=>{
         setPhase("commit")
         setProgress(1-restProgress)
-        timer.current=setTimeout(()=>{
-            onCommitRef.current()
-            setProgress(null)
-        },reduceMotion?0:COMMIT_MS)
+        timer.current=setTimeout(()=>onCommitRef.current(),reduceMotion?0:COMMIT_MS)
     }
     const snapBack=()=>{
         setPhase("back")

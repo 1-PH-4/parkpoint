@@ -27,7 +27,7 @@ export default function MapHeader({placeName,onOpenSearch,onOpenFilters,searchRe
                 aria-haspopup="dialog"
                 className="flex h-10 w-touch shrink-0 items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
-                <SlidersHorizontal fontSize={20} aria-hidden="true" className="text-accent"/>
+                <SlidersHorizontal size={24} weight="bold" aria-hidden="true" className="text-ink"/>
             </button>
         </div>
     )
