@@ -17,6 +17,7 @@ export function PredictionPill({active=false}){
 
 // Locate button and, under it, the recommended-spots row (`children`).
 // bottom-12 (48px) keeps the row above the always-visible attribution strip (up to two lines = 40px) with an 8px gap.
+// The row has no negative bottom margin, otherwise it would reach into the attribution.
 export default function MapControls({onLocate,locating,children}){
     return(
         <div className="pointer-events-none absolute inset-x-0 bottom-12 z-10 flex flex-col gap-3">

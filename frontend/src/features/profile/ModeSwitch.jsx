@@ -5,7 +5,7 @@ import useMode from "../../hooks/useMode";
 import { strings } from "../../lib/strings";
 
 // The customer / owner switch. After it commits, Profil stays open, now in the new mode.
-// `modeSwitch` in the navigation state makes the new screen fade in (AppLayout).
+// The new screen appears at once, with no entrance animation (design.md, Motion).
 export default function ModeSwitch(){
     const {owner}=useMode()
     const navigate=useNavigate()
@@ -15,7 +15,7 @@ export default function ModeSwitch(){
             ariaLabel={strings.mode.switchLabel}
             offLabel={strings.mode.toOwner}
             onLabel={strings.mode.toCustomer}
-            onCommit={()=>navigate(owner?"/profile":"/owner/profile",{state:{modeSwitch:true}})}
+            onCommit={()=>navigate(owner?"/profile":"/owner/profile")}
         />
     )
 }

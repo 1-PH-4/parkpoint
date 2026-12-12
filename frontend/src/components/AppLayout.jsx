@@ -2,7 +2,7 @@ import {
     CalendarCheckmarkFilled, CalendarCheckmarkRegular, DataBarVerticalFilled, DataBarVerticalRegular,
     LocationFilled, LocationRegular, MapFilled, MapRegular,
 } from "@fluentui/react-icons";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 
 import useMode from "../hooks/useMode";
 import { strings } from "../lib/strings";
@@ -25,14 +25,11 @@ const ownerTabs=[
 // `nav={false}` is for screens opened on top of a tab (detail, edit profile, notifications): they have no bottom navigation.
 export default function AppLayout({nav=true}){
     const {owner}=useMode()
-    const {state}=useLocation()
     return(
         <div className="mx-auto flex h-dvh w-full max-w-120 flex-col bg-surface">
             <main className="relative min-h-0 flex-1">
-                {/* After a mode switch the new screen fades in (the key remounts it). A plain tab change stays still. */}
-                <div key={owner} className={"h-full "+(state?.modeSwitch?"motion-safe:animate-fade-up":"")}>
-                    <Outlet/>
-                </div>
+                {/* No key and no entrance animation: a mode switch changes only what differs between the modes. */}
+                <Outlet/>
             </main>
             {nav&&<BottomNav items={owner?ownerTabs:customerTabs}/>}
         </div>
