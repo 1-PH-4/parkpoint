@@ -134,6 +134,7 @@ export const strings = {
         prediction: "Predikcia",
         reserve: "Rezervovať",
         locate: "Moja poloha",
+        attribution: "Zdroje mapových údajov",
         showDetail: "Zobraziť detail",
         recommended: "Odporúčané miesta",
         recommendedError: "Miesta sa nepodarilo načítať",

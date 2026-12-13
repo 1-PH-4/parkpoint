@@ -25,6 +25,7 @@ export default function MapCanvas({
                                       mode = "browse",
                                       bookedSpot = null,
                                       onSpotClick,
+                                      onMapState,
                                   }) {
     const containerRef = useRef(null);
     const mapRef = useRef(null);
@@ -53,6 +54,11 @@ export default function MapCanvas({
         : isPosition(focusPosition)
             ? focusPosition
             : selectedPosition;
+
+    // Tell SpotMap about the map and its loading status (the attribution row lives outside the canvas).
+    useEffect(() => {
+        onMapState?.({ instance, status });
+    }, [instance, status, onMapState]);
 
     useMapCamera({
         instance,

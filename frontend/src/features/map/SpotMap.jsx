@@ -54,6 +54,8 @@ export default function SpotMap(){
     // `key` changes on every request, so MapCanvas can re-fly to the same coordinates.
     const [focus,setFocus]=useState({position:null,key:0})
     const searchRef=useRef(null)
+    // The map instance and its status, reported by MapCanvas; the attribution needs both.
+    const [mapState,setMapState]=useState({instance:null,status:"loading"})
 
     const flyTo=(position)=>setFocus((current)=>({position,key:current.key+1}))
     // The address picked in search is shown in the map pill; the locate button clears it (back to the placeholder).
@@ -95,6 +97,7 @@ export default function SpotMap(){
                     focusPosition={focus.position}
                     focusKey={focus.key}
                     onSpotClick={setSelectedSpotId}
+                    onMapState={setMapState}
                 />
                 {/* No header: the map fills the screen and the search row floats over it, below the status bar (safe area). */}
                 <div className="pointer-events-none absolute inset-x-3 top-map-top z-10 flex flex-col items-start gap-3">
@@ -109,7 +112,7 @@ export default function SpotMap(){
                         )}
                     </div>
                 </div>
-                <MapControls onLocate={locate} locating={location.status==="locating"}>
+                <MapControls onLocate={locate} locating={location.status==="locating"} map={mapState.instance} ready={mapState.status==="ready"}>
                     {!filtersOpen&&selectedSpotId===null&&spots.status==="error"&&<RecommendedError onRetry={spots.retry}/>}
                     {!filtersOpen&&!filterEmpty&&selectedSpotId===null&&(spots.status==="ready"||spots.status==="loading")&&(
                         <RecommendedSpots status={spots.status==="loading"?"loading":positionStatus} items={nearest} onSelect={setSelectedSpotId}/>

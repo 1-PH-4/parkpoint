@@ -75,3 +75,15 @@ DARKMODE
 
     background: var(--color-map-ground);
 }
+
+/* MapLibre's attribution element lives in our own chip (MapAttribution.jsx): drop its default look, keep text and links. */
+.map-attribution .maplibregl-ctrl.maplibregl-ctrl-attrib {
+    padding: 0;
+    background: none;
+    color: inherit;
+}
+
+.map-attribution .maplibregl-ctrl-attrib a {
+    color: inherit;
+    text-decoration: underline;
+}
