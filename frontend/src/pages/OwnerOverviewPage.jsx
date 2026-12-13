@@ -1,5 +1,4 @@
-import { ClockRegular } from "@fluentui/react-icons";
-import { CarProfile } from "@phosphor-icons/react";
+import { ClockRegular, VehicleCarProfileRegular } from "@fluentui/react-icons";
 
 import { MOCK_NOW } from "../api/mock/now";
 import { mockOwnerIncome } from "../api/mock/ownerIncome";
@@ -41,7 +40,7 @@ export default function OwnerOverviewPage(){
                     <IncomeCard income={mockOwnerIncome}/>
                     <Section title={t.occupiedNow}>
                         {occupied.map((r)=>(
-                            <OwnerReservationRow key={r.id} icon={CarProfile} title={rowTitle(r)} subtitle={t.until+" "+formatTime(r.ends_at)}/>
+                            <OwnerReservationRow key={r.id} icon={VehicleCarProfileRegular} title={rowTitle(r)} subtitle={t.until+" "+formatTime(r.ends_at)}/>
                         ))}
                     </Section>
                     <Section title={t.upcomingToday}>

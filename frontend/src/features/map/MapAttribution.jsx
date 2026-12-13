@@ -54,8 +54,9 @@ export default function MapAttribution({map,ready}){
     },[show])
 
     // A wrapped box keeps the full available width, which leaves empty space after the last word of line 1.
-    // So we cut the chip right after the word "Data" (the wording is MapLibre's): "from OpenStreetMap" then wraps to line 2.
-    // If line 1 is already shorter than that (very narrow screen), the chip keeps its natural width.
+    // So we cut the chip right where the text before the word "Data" ends (the wording is MapLibre's):
+    // line 1 is "... © OpenMapTiles" and "Data from OpenStreetMap" wraps whole to line 2.
+    // If that text does not fit on one line (very narrow screen), the chip keeps its natural width.
     // Measured once per show; a window resize while it is open is not handled.
     useLayoutEffect(()=>{
         const chip=chipRef.current
@@ -65,13 +66,17 @@ export default function MapAttribution({map,ready}){
         for(let node=walker.nextNode();node;node=walker.nextNode()){
             const at=node.data.indexOf("Data from")
             if(at<0) continue
+            let end=at
+            while(end>0&&/\s/.test(node.data[end-1])) end--
             const range=document.createRange()
-            range.setStart(node,at)
-            range.setEnd(node,at+4)
-            const word=range.getBoundingClientRect()
+            range.setStart(chip,0)
+            range.setEnd(node,end)
             const box=chip.getBoundingClientRect()
-            // The word must still be on the first line, otherwise the measurement is meaningless.
-            if(word.top<box.top+16) chip.style.width=Math.ceil(word.right-box.left)+9+"px"
+            const rects=[...range.getClientRects()].filter((r)=>r.width>0)
+            // Everything before "Data" must sit on the first line, otherwise the measurement is meaningless.
+            if(rects.length>0&&rects.every((r)=>r.top<box.top+16)){
+                chip.style.width=Math.ceil(Math.max(...rects.map((r)=>r.right))-box.left)+9+"px"
+            }
             return
         }
     },[show,map])

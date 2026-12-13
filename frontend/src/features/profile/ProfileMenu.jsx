@@ -1,9 +1,9 @@
 import {
     AlertRegular, BuildingMultipleRegular, DocumentTextRegular, FolderRegular, InfoRegular, PaymentRegular,
     QuestionCircleRegular, ReceiptRegular, SettingsRegular, ShieldCheckmarkRegular,
-    TextPercentRegular,
+    TextPercentRegular, VehicleCarProfileRegular,
 } from "@fluentui/react-icons";
-import { CarProfile, SignOut } from "@phosphor-icons/react";
+import { SignOut } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 
 import ListRow, { ListGroup } from "../../components/ListRow";
@@ -33,7 +33,7 @@ export default function ProfileMenu(){
                 </ListGroup>
             )}
             <ListGroup>
-                <ListRow icon={CarProfile} label={p.vehicles}/>
+                <ListRow icon={VehicleCarProfileRegular} label={p.vehicles}/>
                 <ListRow icon={PaymentRegular} label={p.payments}/>
                 <ListRow icon={AlertRegular} label={p.notifications} onClick={openNotifications}/>
                 <ListRow icon={SettingsRegular} label={p.settings}/>

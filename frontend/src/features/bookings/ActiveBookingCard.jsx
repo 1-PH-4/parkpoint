@@ -17,38 +17,35 @@ export default function ActiveBookingCard({booking}){
 
     return(
         <article className="flex flex-col gap-2.5 rounded-lg border border-border bg-surface p-4 shadow-card">
-            <div className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-1.5 text-label-sm font-bold">
-                    <ClockRegular fontSize={16} aria-hidden="true"/>
-                    {t.live}
-                </span>
-                <CardCaret/>
-            </div>
-            <div>
-                <h2 className="text-heading">{booking.spot_name}</h2>
-                <p className="text-body-sm text-ink-muted">{booking.address}</p>
-            </div>
-            <div className="flex flex-col gap-1.5">
-                <div>
-                    <p className="text-label-sm text-ink-muted">{t.remaining}</p>
-                    <p className="tnum text-num-lg">{formatRemaining(booking.ends_at,MOCK_NOW)}</p>
+            {/* Two columns: the text at the left (min-w-0 so it wraps instead of running under the time), the time and caret at the right. */}
+            <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-col gap-2.5">
+                    <span className="flex items-center gap-1.5 text-label-sm font-bold">
+                        <ClockRegular fontSize={16} aria-hidden="true"/>
+                        {t.live}
+                    </span>
+                    <div>
+                        <h2 className="text-heading">{booking.spot_name}</h2>
+                        <p className="text-body-sm text-ink-muted">{booking.address}</p>
+                    </div>
                 </div>
-                <div className="flex h-1.5 overflow-hidden rounded-full bg-surface-sunken">
-                    {/* The one inline style: the width is data, Tailwind cannot know it. */}
-                    <div style={{width:Math.round(elapsed*100)+"%"}} className="rounded-full bg-accent"/>
+                <div className="flex shrink-0 items-start gap-1">
+                    <div className="text-right">
+                        <p className="text-label-sm text-ink-muted">{t.remaining}</p>
+                        <p className="tnum text-num-md">{formatRemaining(booking.ends_at,MOCK_NOW)}</p>
+                    </div>
+                    <CardCaret/>
                 </div>
+            </div>
+            <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-surface-sunken">
+                {/* The one inline style: the width is data, Tailwind cannot know it. */}
+                <div style={{width:Math.round(elapsed*100)+"%"}} className="rounded-full bg-accent"/>
             </div>
             <div className="flex items-baseline justify-between gap-3">
                 <span className="text-body-sm">{formatDay(booking.starts_at,MOCK_NOW)+" "+formatTimeRange(booking.starts_at,booking.ends_at)}</span>
                 <PaidAmount value={booking.amount} strong/>
             </div>
-            <div className="flex items-center justify-between gap-3">
-                <div className="flex flex-col gap-1">
-                    <span className="text-label-sm text-ink-muted">{t.entryCode}</span>
-                    <span className="tnum text-num-lg">{booking.entry_code}</span>
-                </div>
-                <Button>{t.navigate}</Button>
-            </div>
+            <Button>{t.navigate}</Button>
         </article>
     )
 }
