@@ -1,8 +1,9 @@
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time
 
 import pytest
 
+from app.domain.spot import DayAvailability, WeeklyAvailability
 from app.mock.spots import MOCK_SPOTS
 from app.repositories.spots import MemorySpotRepository
 from app.schemas.nearby import NearbySpotQuery
@@ -52,9 +53,38 @@ def test_availability_handles_daylight_saving_changes(
     start: str,
     end: str,
 ) -> None:
-    spot = next(spot for spot in MOCK_SPOTS if spot.id == 9)
+    spot = next(spot for spot in MOCK_SPOTS if spot.id == 14)
 
     assert is_spot_available(spot, _utc(start), _utc(end))
+
+
+def test_availability_uses_a_separate_window_for_each_weekday() -> None:
+    spot = next(spot for spot in MOCK_SPOTS if spot.id == 1)
+    spot = replace(
+        spot,
+        availability=WeeklyAvailability(
+            windows=(
+                DayAvailability("mon", time(17), time(18)),
+                DayAvailability("tue", time(9), time(10)),
+            ),
+        ),
+    )
+
+    assert is_spot_available(
+        spot,
+        datetime.fromisoformat("2098-12-15T17:00:00+01:00"),
+        datetime.fromisoformat("2098-12-15T18:00:00+01:00"),
+    )
+    assert is_spot_available(
+        spot,
+        datetime.fromisoformat("2098-12-16T09:00:00+01:00"),
+        datetime.fromisoformat("2098-12-16T10:00:00+01:00"),
+    )
+    assert not is_spot_available(
+        spot,
+        datetime.fromisoformat("2098-12-16T17:00:00+01:00"),
+        datetime.fromisoformat("2098-12-16T18:00:00+01:00"),
+    )
 
 
 @pytest.mark.anyio
@@ -77,27 +107,7 @@ async def test_search_sorts_by_approximate_distance_then_id_and_applies_limit() 
             center_longitude=center_spot.approximate_longitude,
             radius_m=100,
             limit=1,
-            customer_latitude=center_spot.latitude,
-            customer_longitude=center_spot.longitude,
         ),
     )
 
-    assert [result.spot.id for result in results] == [1]
-    assert results[0].distance_m is not None
-    assert results[0].distance_m % 10 == 0
-
-
-@pytest.mark.anyio
-async def test_search_without_customer_position_returns_null_distance() -> None:
-    spot = MOCK_SPOTS[0]
-    results = await search_nearby_spots(
-        MemorySpotRepository(),
-        _query(
-            center_latitude=spot.approximate_latitude,
-            center_longitude=spot.approximate_longitude,
-            radius_m=100,
-        ),
-    )
-
-    assert len(results) == 1
-    assert results[0].distance_m is None
+    assert [result.id for result in results] == [1]

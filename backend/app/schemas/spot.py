@@ -3,12 +3,21 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.domain.spot import EntryMethod, ProviderType, Spot, SpotType
 
 
+class AvailabilityWindowPublic(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    day: str
+    from_time: str = Field(alias="from")
+    to_time: str = Field(alias="to")
+
+
 class AvailabilityPublic(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     days: list[str]
     from_time: str = Field(alias="from")
     to_time: str = Field(alias="to")
+    windows: list[AvailabilityWindowPublic]
 
 
 class SpotPublic(BaseModel):
@@ -39,14 +48,17 @@ class SpotPublic(BaseModel):
             capacity=spot.capacity,
             provider_type=spot.provider_type,
             availability=AvailabilityPublic(
-                days=list(spot.availability.days),
-                from_time=spot.availability.starts_at.strftime("%H:%M"),
-                to_time=spot.availability.ends_at.strftime("%H:%M"),
+                days=[window.day for window in spot.availability.windows],
+                from_time=spot.availability.windows[0].starts_at.strftime("%H:%M"),
+                to_time=spot.availability.windows[0].ends_at.strftime("%H:%M"),
+                windows=[
+                    AvailabilityWindowPublic(
+                        day=window.day,
+                        from_time=window.starts_at.strftime("%H:%M"),
+                        to_time=window.ends_at.strftime("%H:%M"),
+                    )
+                    for window in spot.availability.windows
+                ],
             ),
             photos=list(spot.photos),
         )
-
-
-class NearbySpotResult(BaseModel):
-    spot: SpotPublic
-    distance_m: int | None

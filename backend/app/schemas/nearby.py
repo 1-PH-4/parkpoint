@@ -22,8 +22,6 @@ class NearbySpotQuery(BaseModel):
     price_to: float | None = Field(default=None, ge=0)
     spot_type: SpotType | None = None
     vehicle_height_cm: float | None = Field(default=None, gt=0)
-    customer_latitude: float | None = Field(default=None, ge=-90, le=90)
-    customer_longitude: float | None = Field(default=None, ge=-180, le=180)
     limit: int = Field(default=DEFAULT_LIMIT, ge=1, le=MAX_LIMIT)
 
     @field_validator(
@@ -33,8 +31,6 @@ class NearbySpotQuery(BaseModel):
         "price_from",
         "price_to",
         "vehicle_height_cm",
-        "customer_latitude",
-        "customer_longitude",
     )
     @classmethod
     def require_finite_numbers(cls, value: float | None) -> float | None:
@@ -49,7 +45,10 @@ class NearbySpotQuery(BaseModel):
             return None
         if value.utcoffset() is None:
             raise ValueError("Datetime must include a timezone offset")
-        return value.astimezone(UTC)
+        try:
+            return value.astimezone(UTC)
+        except OverflowError as error:
+            raise ValueError("Datetime is outside the supported UTC range") from error
 
     @model_validator(mode="after")
     def validate_search(self) -> "NearbySpotQuery":
@@ -59,6 +58,8 @@ class NearbySpotQuery(BaseModel):
         if self.start is not None and self.end is not None:
             if self.end <= self.start:
                 raise ValueError("end must be after start")
+            if self.start < datetime.now(UTC):
+                raise ValueError("start must be in the future")
             for value in (self.start, self.end):
                 if (
                     value.minute % 30 != 0
@@ -73,12 +74,5 @@ class NearbySpotQuery(BaseModel):
             and self.price_from > self.price_to
         ):
             raise ValueError("price_from must not be above price_to")
-
-        if (self.customer_latitude is None) != (
-            self.customer_longitude is None
-        ):
-            raise ValueError(
-                "customer_latitude and customer_longitude must be provided together"
-            )
 
         return self

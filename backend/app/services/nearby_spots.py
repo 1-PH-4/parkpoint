@@ -1,14 +1,13 @@
 from datetime import UTC, datetime, timedelta
-from math import floor
+from zoneinfo import ZoneInfo
 
 from app.domain.geo import haversine_m
 from app.domain.spot import Spot
-from app.domain.timezone import bratislava_timezone
 from app.repositories.spots import SpotRepository
 from app.schemas.nearby import NearbySpotQuery
-from app.schemas.spot import NearbySpotResult, SpotPublic
+from app.schemas.spot import SpotPublic
 
-_LOCAL_ZONE = bratislava_timezone()
+_LOCAL_ZONE = ZoneInfo("Europe/Bratislava")
 _WEEKDAY_INDEX = {
     "mon": 0,
     "tue": 1,
@@ -23,22 +22,27 @@ _WEEKDAY_INDEX = {
 def _is_scheduled(spot: Spot, instant: datetime) -> bool:
     local = instant.astimezone(_LOCAL_ZONE)
     minute = local.hour * 60 + local.minute + local.second / 60
-    start = spot.availability.starts_at.hour * 60 + spot.availability.starts_at.minute
-    end = spot.availability.ends_at.hour * 60 + spot.availability.ends_at.minute
-    weekdays = {_WEEKDAY_INDEX[day] for day in spot.availability.days}
+    schedules = {
+        _WEEKDAY_INDEX[window.day]: window
+        for window in spot.availability.windows
+    }
+    today = local.weekday()
+    current_window = schedules.get(today)
+    if current_window:
+        start = current_window.starts_at.hour * 60 + current_window.starts_at.minute
+        end = current_window.ends_at.hour * 60 + current_window.ends_at.minute
+        if end > start and start <= minute < end:
+            return True
+        if end < start and minute >= start:
+            return True
 
-    if end > start:
-        return local.weekday() in weekdays and start <= minute < end
-
-    if end < start:
-        previous_day = (local.weekday() - 1) % 7
-        return (
-            local.weekday() in weekdays
-            and minute >= start
-        ) or (
-            previous_day in weekdays
-            and minute < end
-        )
+    previous_day = (today - 1) % 7
+    previous_window = schedules.get(previous_day)
+    if previous_window is not None:
+        start = previous_window.starts_at.hour * 60 + previous_window.starts_at.minute
+        end = previous_window.ends_at.hour * 60 + previous_window.ends_at.minute
+        if end < start and minute < end:
+            return True
 
     return False
 
@@ -74,14 +78,10 @@ def is_spot_available(spot: Spot, start: datetime, end: datetime) -> bool:
     return True
 
 
-def _rounded_distance_m(distance: float) -> int:
-    return floor(distance / 10 + 0.5) * 10
-
-
 async def search_nearby_spots(
     repository: SpotRepository,
     query: NearbySpotQuery,
-) -> list[NearbySpotResult]:
+) -> list[SpotPublic]:
     candidates = await repository.find_candidates(
         center_latitude=query.center_latitude,
         center_longitude=query.center_longitude,
@@ -99,37 +99,19 @@ async def search_nearby_spots(
             if is_spot_available(spot, query.start, query.end)
         ]
 
-    results = []
-    for spot in candidates:
-        center_distance = haversine_m(
-            query.center_latitude,
-            query.center_longitude,
-            spot.approximate_latitude,
-            spot.approximate_longitude,
+    results = [
+        (
+            haversine_m(
+                query.center_latitude,
+                query.center_longitude,
+                spot.approximate_latitude,
+                spot.approximate_longitude,
+            ),
+            spot.id,
+            SpotPublic.from_domain(spot),
         )
-        customer_distance = None
-        if (
-            query.customer_latitude is not None
-            and query.customer_longitude is not None
-        ):
-            customer_distance = _rounded_distance_m(
-                haversine_m(
-                    query.customer_latitude,
-                    query.customer_longitude,
-                    spot.approximate_latitude,
-                    spot.approximate_longitude,
-                )
-            )
-        results.append(
-            (
-                center_distance,
-                spot.id,
-                NearbySpotResult(
-                    spot=SpotPublic.from_domain(spot),
-                    distance_m=customer_distance,
-                ),
-            )
-        )
+        for spot in candidates
+    ]
 
     results.sort(key=lambda result: (result[0], result[1]))
     return [result[2] for result in results[: query.limit]]

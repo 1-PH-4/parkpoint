@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from app.api.deps import get_spot_repository
@@ -8,7 +10,7 @@ from app.repositories.spots import MemorySpotRepository
 from app.tests.nearby_helpers import search_nearby
 
 
-def test_public_positions_are_approximate_deterministic_and_private_fields_absent(
+def test_public_positions_are_stable_approximations_and_private_fields_absent(
     nearby_client,
 ) -> None:
     first = search_nearby(nearby_client)
@@ -17,38 +19,32 @@ def test_public_positions_are_approximate_deterministic_and_private_fields_absen
     assert first.status_code == second.status_code == 200
     assert first.json() == second.json()
     serialized = first.text
+    assert len(MOCK_SPOTS) == 20
     assert all(not any(character.isdigit() for character in spot.name) for spot in MOCK_SPOTS)
 
     for spot in MOCK_SPOTS:
-        assert f"{spot.latitude:.6f}" not in serialized
-        assert f"{spot.longitude:.6f}" not in serialized
+        for coordinate in (spot.latitude, spot.longitude):
+            exact_number = re.escape(str(coordinate))
+            assert re.search(rf"(?<![\d.]){exact_number}(?![\d.])", serialized) is None
         assert spot.address not in serialized
         assert spot.description not in serialized
         assert spot.entry_code not in serialized
+        assert spot.photos
 
-        approximate_latitude, approximate_longitude = approximate_position(
-            spot.latitude,
-            spot.longitude,
-            spot.id,
-        )
-        assert (spot.approximate_latitude, spot.approximate_longitude) == (
-            approximate_latitude,
-            approximate_longitude,
-        )
         fixture_offset = haversine_m(
             spot.latitude,
             spot.longitude,
-            approximate_latitude,
-            approximate_longitude,
+            spot.approximate_latitude,
+            spot.approximate_longitude,
         )
         assert 0 < fixture_offset <= 100
 
         if not spot.is_active:
             continue
         result = next(
-            item["spot"]
+            item
             for item in first.json()
-            if item["spot"]["id"] == spot.id
+            if item["id"] == spot.id
         )
         approximate_longitude, approximate_latitude = result["position"]
         response_offset = haversine_m(
@@ -60,6 +56,19 @@ def test_public_positions_are_approximate_deterministic_and_private_fields_absen
         assert 0 < response_offset <= 100
 
 
+def test_approximation_is_random_and_not_derived_from_spot_id(monkeypatch) -> None:
+    values = iter((1_000, 0, 5_000, 18_000))
+    monkeypatch.setattr(
+        "app.mock.spots.secrets.randbelow",
+        lambda upper_bound: next(values),
+    )
+
+    first = approximate_position(48.7, 21.2)
+    second = approximate_position(48.7, 21.2)
+
+    assert first != second
+
+
 @pytest.mark.parametrize(
     "invalid_params",
     [
@@ -67,22 +76,32 @@ def test_public_positions_are_approximate_deterministic_and_private_fields_absen
         {"center_longitude": "180.1"},
         {"radius_m": "0"},
         {"radius_m": "50001"},
-        {"end": "2026-12-14T18:30:00+01:00"},
+        {"end": "2098-12-15T18:00:00+01:00"},
         {
-            "start": "2026-12-14T18:00:00",
-            "end": "2026-12-14T18:30:00",
+            "start": "2098-12-15T17:30:00",
+            "end": "2098-12-15T18:00:00",
         },
         {
-            "start": "2026-12-14T18:10:00+01:00",
-            "end": "2026-12-14T18:30:00+01:00",
+            "start": "2098-12-15T17:10:00+01:00",
+            "end": "2098-12-15T18:00:00+01:00",
         },
         {
-            "start": "2026-12-14T19:00:00+01:00",
-            "end": "2026-12-14T18:00:00+01:00",
+            "start": "2098-12-15T19:00:00+01:00",
+            "end": "2098-12-15T18:00:00+01:00",
         },
         {"price_from": "2", "price_to": "1"},
         {"vehicle_height_cm": "0"},
         {"customer_latitude": "48.7"},
+        {"customer_longitude": "21.26"},
+        {"start": "2000-12-15T17:30:00+01:00", "end": "2000-12-15T18:00:00+01:00"},
+        {
+            "start": "0001-01-01T00:00:00+01:00",
+            "end": "0001-01-01T00:30:00+01:00",
+        },
+        {
+            "start": "9999-12-31T23:30:00-01:00",
+            "end": "9999-12-31T23:59:00-01:00",
+        },
         {"spot_type": "garage"},
         {"limit": "101"},
     ],
@@ -100,13 +119,13 @@ def test_invalid_search_parameters_return_422(
 def test_offsets_are_accepted_and_normalized_to_same_instant(nearby_client) -> None:
     first = search_nearby(
         nearby_client,
-        start="2026-12-14T18:00:00+01:00",
-        end="2026-12-14T18:30:00+01:00",
+        start="2098-12-15T17:30:00+01:00",
+        end="2098-12-15T18:00:00+01:00",
     )
     second = search_nearby(
         nearby_client,
-        start="2026-12-14T22:45:00+05:45",
-        end="2026-12-14T23:15:00+05:45",
+        start="2098-12-15T22:15:00+05:45",
+        end="2098-12-15T22:45:00+05:45",
     )
 
     assert first.status_code == second.status_code == 200

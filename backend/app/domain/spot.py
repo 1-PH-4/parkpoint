@@ -16,10 +16,15 @@ EntryMethod = Literal[
 
 
 @dataclass(frozen=True)
-class WeeklyAvailability:
-    days: tuple[Weekday, ...]
+class DayAvailability:
+    day: Weekday
     starts_at: time
     ends_at: time
+
+
+@dataclass(frozen=True)
+class WeeklyAvailability:
+    windows: tuple[DayAvailability, ...]
 
 
 @dataclass(frozen=True)
