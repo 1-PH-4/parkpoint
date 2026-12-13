@@ -1,6 +1,4 @@
-import secrets
 from datetime import UTC, datetime, time
-from math import asin, atan2, cos, pi, radians, sin
 
 from app.domain.spot import (
     ConfirmedBooking,
@@ -14,25 +12,29 @@ from app.domain.spot import (
 )
 
 _WEEKDAYS: tuple[Weekday, ...] = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
-_EARTH_RADIUS_M = 6_371_000
-_PHOTO_BASE = "/src/api/mock/images/"
-
-
-def approximate_position(latitude: float, longitude: float) -> tuple[float, float]:
-    offset_m = 10 + secrets.randbelow(9001) / 100
-    bearing = radians(secrets.randbelow(36000) / 100)
-    angular_distance = offset_m / _EARTH_RADIUS_M
-    lat1 = radians(latitude)
-    lon1 = radians(longitude)
-    lat2 = asin(
-        sin(lat1) * cos(angular_distance)
-        + cos(lat1) * sin(angular_distance) * cos(bearing)
-    )
-    lon2 = lon1 + atan2(
-        sin(bearing) * sin(angular_distance) * cos(lat1),
-        cos(angular_distance) - sin(lat1) * sin(lat2),
-    )
-    return lat2 * 180 / pi, lon2 * 180 / pi
+_PHOTO_BASE = "/mock-images/"
+_MOCK_APPROXIMATE_POSITIONS = {
+    1: (48.719340547, 21.251647102),
+    2: (48.711971, 21.240505),
+    3: (48.705838, 21.225957),
+    4: (48.698024, 21.263635),
+    5: (48.707705, 21.282118),
+    6: (48.7536, 21.2979),
+    7: (48.720219, 21.228323),
+    8: (48.75306, 21.269385),
+    9: (48.7997, 21.1165),
+    10: (48.672798, 21.319291),
+    11: (48.894394183, 21.008044415),
+    12: (48.8005, 21.4300),
+    13: (48.860495282, 21.393733982),
+    14: (48.734119, 21.251348),
+    15: (48.6477, 21.2025),
+    16: (48.6733, 21.2515),
+    17: (48.68292, 21.292564),
+    18: (48.7293, 21.2125),
+    19: (48.7437, 21.2845),
+    20: (48.764207, 21.224455),
+}
 
 
 def _booking(start: str, end: str) -> ConfirmedBooking:
@@ -62,10 +64,9 @@ def _spot(
     active: bool = True,
     bookings: tuple[ConfirmedBooking, ...] = (),
 ) -> Spot:
-    approximate_latitude, approximate_longitude = approximate_position(
-        latitude,
-        longitude,
-    )
+    approximate_latitude, approximate_longitude = _MOCK_APPROXIMATE_POSITIONS[
+        spot_id
+    ]
     return Spot(
         id=spot_id,
         name=name,

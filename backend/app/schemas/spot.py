@@ -15,8 +15,8 @@ class AvailabilityPublic(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     days: list[str]
-    from_time: str = Field(alias="from")
-    to_time: str = Field(alias="to")
+    from_time: str | None = Field(alias="from")
+    to_time: str | None = Field(alias="to")
     windows: list[AvailabilityWindowPublic]
 
 
@@ -36,6 +36,10 @@ class SpotPublic(BaseModel):
 
     @classmethod
     def from_domain(cls, spot: Spot) -> "SpotPublic":
+        windows = spot.availability.windows
+        window_times = {(window.starts_at, window.ends_at) for window in windows}
+        legacy_times = len(window_times) == 1
+
         return cls(
             id=spot.id,
             name=spot.name,
@@ -48,16 +52,24 @@ class SpotPublic(BaseModel):
             capacity=spot.capacity,
             provider_type=spot.provider_type,
             availability=AvailabilityPublic(
-                days=[window.day for window in spot.availability.windows],
-                from_time=spot.availability.windows[0].starts_at.strftime("%H:%M"),
-                to_time=spot.availability.windows[0].ends_at.strftime("%H:%M"),
+                days=[window.day for window in windows],
+                from_time=(
+                    windows[0].starts_at.strftime("%H:%M")
+                    if legacy_times
+                    else None
+                ),
+                to_time=(
+                    windows[0].ends_at.strftime("%H:%M")
+                    if legacy_times
+                    else None
+                ),
                 windows=[
                     AvailabilityWindowPublic(
                         day=window.day,
                         from_time=window.starts_at.strftime("%H:%M"),
                         to_time=window.ends_at.strftime("%H:%M"),
                     )
-                    for window in spot.availability.windows
+                    for window in windows
                 ],
             ),
             photos=list(spot.photos),
