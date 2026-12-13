@@ -14,6 +14,8 @@ FastAPI + PostgreSQL API for ParkPoint. Shared project rules (screens, language,
 - The API never returns Slovak text. UI text lives in the frontend; errors are English messages or codes.
 - No authentication in the prototype: no login, tokens or password handling. Where an owner or renter is needed, use one fixed demo user. No real payment code either: payments in the app are mock data.
 - Settings come only from `app/core/config.py`. The shared `.env` lives in the repo root, not in `backend/`, so the settings class uses `env_file="../.env"` and the server is started from `backend/`. Never hard-code secrets, URLs or keys.
+- `DATA_SOURCE` selects `mock` (default) or `db`. Nearby search currently implements only the in-memory repository; selecting `db` must fail explicitly until `SqlSpotRepository` is implemented.
+- Public nearby-search results include only a deterministic approximate position within 100 meters. Never return exact coordinates, address, description or entry code before payment. Compute displayed distance from approximate coordinates, round to 10 meters, and return `distance_m: null` if customer coordinates are absent.
 - CORS: allow `http://localhost:5173` and the production frontend address from settings. Never `*`.
 - Approved dependencies: `fastapi`, `uvicorn[standard]`, `sqlalchemy`, `asyncpg`, `alembic`, `pydantic-settings`, `geoalchemy2`, `scikit-learn`, `joblib`, `pytest`, `httpx`, `ruff`. Do NOT add any other dependency without asking first.
 
@@ -28,7 +30,10 @@ backend/
       routes/     one thin file per resource: spots.py, bookings.py, ...
     core/         config.py (settings)
     db/           base.py, session.py, seed.py (demo data)
+    domain/       plain-Python domain objects and geographic helpers
+    mock/         in-memory fixtures, including private fields
     models/       SQLAlchemy models
+    repositories/ repository Protocols and data-source implementations
     schemas/      Pydantic schemas (SpotCreate, SpotRead, ...)
     services/     business logic and database queries (nearby search, bookings, price suggestion)
     ml/           train.py, predict.py, model.joblib

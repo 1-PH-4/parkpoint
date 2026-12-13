@@ -1,0 +1,71 @@
+from typing import Protocol
+
+from app.domain.geo import haversine_m
+from app.domain.spot import Spot, SpotType
+from app.mock.spots import MOCK_SPOTS
+
+
+class SpotRepository(Protocol):
+    async def find_candidates(
+        self,
+        *,
+        center_latitude: float,
+        center_longitude: float,
+        radius_m: float,
+        price_from: float | None,
+        price_to: float | None,
+        spot_type: SpotType | None,
+        vehicle_height_cm: float | None,
+    ) -> list[Spot]:
+        """Return active spots within an inclusive radius and inclusive price bounds.
+
+        Radius is measured in meters from each stored approximate position using
+        geography distance semantics (PostGIS: ST_DWithin on a geography column
+        with a spatial index). Type and vehicle-height filters are inclusive; a
+        spot without a height limit fits any vehicle. Price bounds are inclusive.
+        Results need not be ordered; the service sorts by approximate distance
+        from the search center and then spot ID.
+        """
+        ...
+
+
+class MemorySpotRepository:
+    def __init__(self, spots: tuple[Spot, ...] = MOCK_SPOTS) -> None:
+        self._spots = spots
+
+    async def find_candidates(
+        self,
+        *,
+        center_latitude: float,
+        center_longitude: float,
+        radius_m: float,
+        price_from: float | None,
+        price_to: float | None,
+        spot_type: SpotType | None,
+        vehicle_height_cm: float | None,
+    ) -> list[Spot]:
+        candidates = []
+        for spot in self._spots:
+            if not spot.is_active:
+                continue
+            if price_from is not None and spot.price < price_from:
+                continue
+            if price_to is not None and spot.price > price_to:
+                continue
+            if spot_type is not None and spot.spot_type != spot_type:
+                continue
+            if (
+                vehicle_height_cm is not None
+                and spot.max_vehicle_height_cm is not None
+                and vehicle_height_cm > spot.max_vehicle_height_cm
+            ):
+                continue
+            distance = haversine_m(
+                center_latitude,
+                center_longitude,
+                spot.approximate_latitude,
+                spot.approximate_longitude,
+            )
+            if distance <= radius_m:
+                candidates.append(spot)
+        return candidates
