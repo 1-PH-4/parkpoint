@@ -16,9 +16,10 @@ const CLOSE_MS=160
 // `handle` swaps the close X for a drag handle (drag down or tap the scrim to close). Without a `title`, pass `ariaLabel`.
 // The sheet slides in and out (design.md, Motion). `onClose` is called after the closing animation has finished.
 // `onDismiss` replaces closing for the scrim tap, Escape and a drag down: the parent decides what they do
-// (a picker inside the sheet goes back instead of closing it). `centerTitle` centres the title.
+// (an open picker window closes instead of the sheet).
 // `children` can be a function that receives `close`, for a button inside the sheet that must close it with the animation.
-export default function BottomSheet({title,ariaLabel,handle=false,centerTitle=false,onDismiss,onClose,children}){
+// `titleAction` (with `handle` and `title`) puts a node at the right of a left-aligned title; it can also be a function that receives `close`.
+export default function BottomSheet({title,ariaLabel,handle=false,titleAction,onDismiss,onClose,children}){
     const dialogRef=useRef(null)
     const dragStart=useRef(null)
     const onCloseRef=useRef(onClose)
@@ -150,7 +151,17 @@ export default function BottomSheet({title,ariaLabel,handle=false,centerTitle=fa
                         className="flex min-h-touch flex-none touch-none flex-col px-gutter pt-3"
                     >
                         <div aria-hidden="true" className="mx-auto h-1.25 w-10 rounded-full bg-border-control"/>
-                        {title&&<h2 id={titleId} className={"mt-3 text-title"+(centerTitle?" text-center":"")}>{title}</h2>}
+                        {title&&(titleAction
+                            ?(
+                                // Title at the left, an action at the right. The action stops pointer-down so a tap on it never starts a drag.
+                                <div className="mt-3 flex items-center justify-between gap-2">
+                                    <h2 id={titleId} className="min-w-0 text-title">{title}</h2>
+                                    <div onPointerDown={(event)=>event.stopPropagation()} className="-my-2 shrink-0">
+                                        {typeof titleAction==="function"?titleAction(close):titleAction}
+                                    </div>
+                                </div>
+                            )
+                            :<h2 id={titleId} className="mt-3 text-title">{title}</h2>)}
                     </div>
                 ):(
                     <div className="flex flex-none items-start justify-between bg-surface px-gutter pt-4">

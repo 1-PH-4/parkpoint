@@ -17,11 +17,9 @@ export default function SpotSheet({spot,distance,onClose}){
             <div className="flex flex-col gap-3">
                 <SpotPhoto spot={spot} className="aspect-video w-full rounded-md" iconSize={32}/>
                 <h2 className="truncate text-heading">{spot.name}</h2>
-                <div className="-mt-2 flex flex-col gap-1 text-body-sm text-ink-muted">
-                    <div className="flex items-center gap-2">
-                        <LocationRegular fontSize={16} aria-hidden="true" className="shrink-0"/>
-                        <span className="truncate">{spot.district}</span>
-                    </div>
+                <div className="-mt-2 flex items-center gap-2 text-body-sm text-ink-muted">
+                    <LocationRegular fontSize={16} aria-hidden="true" className="shrink-0"/>
+                    <span className="truncate">{spot.district}</span>
                 </div>
                 <div className="flex items-baseline justify-between">
                     <span>

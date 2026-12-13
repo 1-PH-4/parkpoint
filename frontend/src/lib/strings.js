@@ -17,7 +17,6 @@ export const strings = {
         cancelled: "Zrušená",
         refunded: "Suma vrátená",
         remaining: "Zostáva",
-        entryCode: "Kód vstupu",
         navigate: "Navigovať",
         showDetail: "Zobraziť detail rezervácie",
         favorite: "Obľúbené",
@@ -185,13 +184,11 @@ export const strings = {
     },
 
     filters: {
-        title: "Filter parkovacích miest",
+        title: "Filter miest",
         date: "Dátum",
         today: "Dnes",
         tomorrow: "Zajtra",
-        pickTime: "Vyberte čas",
-        pickDate: "Vyberte dátum",
-        confirm: "Potvrdiť",
+        nextDay: "+1 deň",
         clear: "Vymazať filtre",
         hours: "Hodiny",
         minutes: "Minúty",

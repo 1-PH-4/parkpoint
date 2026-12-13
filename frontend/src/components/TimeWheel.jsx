@@ -5,14 +5,15 @@ import { strings } from "../lib/strings";
 const ROW=44 // px, the height of one row (5 rows are visible, the chosen one in the middle)
 const HOURS=Array.from({length:24},(_,i)=>String(i).padStart(2,"0"))
 const MINUTES=["00","30"]
-// The list is repeated so the wheel feels endless: it starts in the middle copy and jumps back there after a scroll.
+// An endless column repeats its list so the wheel never ends: it starts in the middle copy and jumps back there after a scroll.
+// A column that is not endless (the minutes) lists each value once; the padding of the column gives the empty rows, and scrolling stops at both ends.
 const ROWS_WANTED=120
 
 // One scrolling column. After the first render the scroll position is the truth; `onChange` reports the value in the middle.
-function Column({label,values,value,onChange,focusRef}){
+function Column({label,values,value,onChange,focusRef,endless=false}){
     const ref=useRef(null)
     const timer=useRef(null)
-    const copies=Math.max(3,Math.round(ROWS_WANTED/values.length)|1) // an odd number, so there is a middle copy
+    const copies=endless?Math.max(3,Math.round(ROWS_WANTED/values.length)|1):1 // an odd number, so there is a middle copy
     const middle=Math.floor(copies/2)*values.length
     const items=Array.from({length:copies},()=>values).flat()
     // The row in the middle (an index, because the same value appears in every copy).
@@ -28,7 +29,7 @@ function Column({label,values,value,onChange,focusRef}){
     useEffect(()=>()=>clearTimeout(timer.current),[])
 
     const reduceMotion=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const scrollToIndex=(index)=>ref.current.scrollTo({top:index*ROW,behavior:reduceMotion()?"auto":"smooth"})
+    const scrollToIndex=(index)=>ref.current.scrollTo({top:Math.min(items.length-1,Math.max(0,index))*ROW,behavior:reduceMotion()?"auto":"smooth"})
     const currentIndex=()=>Math.round(ref.current.scrollTop/ROW)
 
     const handleScroll=()=>{
@@ -38,6 +39,7 @@ function Column({label,values,value,onChange,focusRef}){
             setSelected(index)
             if(next!==current) onChange(next)
         }
+        if(!endless) return
         // When scrolling has stopped near the edge of the list, jump to the same value in the middle copy (no visible change).
         clearTimeout(timer.current)
         timer.current=setTimeout(()=>{
@@ -67,7 +69,7 @@ function Column({label,values,value,onChange,focusRef}){
             aria-valuetext={current}
             onScroll={handleScroll}
             onKeyDown={handleKeyDown}
-            className="tnum h-55 w-24 snap-y snap-mandatory overflow-y-scroll overscroll-contain py-22 scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="tnum relative h-55 w-16 snap-y snap-mandatory overflow-y-scroll overscroll-contain py-22 scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
             {items.map((item,index)=>(
                 // Pointer only: keyboard and screen readers use the column itself (arrow keys).
@@ -97,9 +99,10 @@ export default function TimeWheel({label,value,onChange}){
 
     return(
         <div role="group" aria-label={label} className="relative flex justify-center gap-2">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-22 h-11 rounded-md bg-wheel-band"/>
-            <Column label={strings.filters.hours} values={HOURS} value={hours} focusRef={hoursRef} onChange={(next)=>onChange(next+":"+minutes)}/>
-            <span aria-hidden="true" className="self-center text-title">:</span>
+            {/* The band is absolute, so it would paint over the columns: they are "relative" and come later, which puts them above it. */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-22 h-11 rounded-sm bg-surface-muted"/>
+            <Column label={strings.filters.hours} values={HOURS} value={hours} focusRef={hoursRef} endless onChange={(next)=>onChange(next+":"+minutes)}/>
+            <span aria-hidden="true" className="relative self-center text-title">:</span>
             <Column label={strings.filters.minutes} values={MINUTES} value={minutes} onChange={(next)=>onChange(hours+":"+next)}/>
         </div>
     )
