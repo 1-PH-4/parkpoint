@@ -1,28 +1,5 @@
 // Local demo data. Positions use [longitude, latitude].
 // Availability: the same time window on every listed day; if "to" is earlier than "from", it runs past midnight.
-import margecanyPhoto1 from './images/margecany-1.jpeg';
-import margecanyPhoto2 from './images/margecany-2.jpeg';
-import buneticePhoto from './images/bunetice-1.jpg';
-import kosicePhoto1 from './images/kosice-1.jpeg';
-import kosicePhoto2 from './images/kosice-2.jpeg';
-import kosicePhoto3 from './images/kosice-3.jpeg';
-import spotPhoto2 from './images/spot-02.jpg';
-import spotPhoto3 from './images/spot-03.jpg';
-import spotPhoto4 from './images/spot-04.jpg';
-import spotPhoto5 from './images/spot-05.jpg';
-import spotPhoto6 from './images/spot-06.jpg';
-import spotPhoto7 from './images/spot-07.jpg';
-import spotPhoto8 from './images/spot-08.jpg';
-import spotPhoto9 from './images/spot-09.jpg';
-import spotPhoto10 from './images/spot-10.jpg';
-import spotPhoto12 from './images/spot-12.jpg';
-import spotPhoto14 from './images/spot-14.jpg';
-import spotPhoto15 from './images/spot-15.jpg';
-import spotPhoto16 from './images/spot-16.jpg';
-import spotPhoto17 from './images/spot-17.jpg';
-import spotPhoto18 from './images/spot-18.jpg';
-import spotPhoto19 from './images/spot-19.jpg';
-import spotPhoto20 from './images/spot-20.jpg';
 export const mockSpots = [
     {
         id: 1,
@@ -36,7 +13,7 @@ export const mockSpots = [
         capacity: 2,
         provider_type: "business",
         availability: { days: ["mon", "tue", "wed"], from: "17:00", to: "18:00" },
-        photos: [kosicePhoto1, kosicePhoto2, kosicePhoto3],
+        photos: ["/mock-images/kosice-1.jpeg", "/mock-images/kosice-2.jpeg", "/mock-images/kosice-3.jpeg"],
     },
     {
         id: 2,
@@ -50,7 +27,7 @@ export const mockSpots = [
         capacity: 3,
         provider_type: "business",
         availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "06:00", to: "22:00" },
-        photos: [spotPhoto2],
+        photos: ["/mock-images/spot-02.jpg"],
     },
     {
         id: 3,
@@ -64,7 +41,7 @@ export const mockSpots = [
         capacity: 1,
         provider_type: "private",
         availability: { days: ["mon", "tue", "wed", "thu", "fri"], from: "07:00", to: "16:00" },
-        photos: [spotPhoto3],
+        photos: ["/mock-images/spot-03.jpg"],
     },
     {
         id: 4,
@@ -78,7 +55,7 @@ export const mockSpots = [
         capacity: 2,
         provider_type: "private",
         availability: { days: ["mon", "tue", "wed", "thu", "fri"], from: "08:00", to: "15:30" },
-        photos: [spotPhoto4],
+        photos: ["/mock-images/spot-04.jpg"],
     },
     {
         id: 5,
@@ -92,7 +69,7 @@ export const mockSpots = [
         capacity: 4,
         provider_type: "business",
         availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "18:00", to: "07:00" },
-        photos: [spotPhoto5],
+        photos: ["/mock-images/spot-05.jpg"],
     },
     {
         id: 6,
@@ -106,7 +83,7 @@ export const mockSpots = [
         capacity: 1,
         provider_type: "private",
         availability: { days: ["sat", "sun"], from: "09:00", to: "20:00" },
-        photos: [spotPhoto6],
+        photos: ["/mock-images/spot-06.jpg"],
     },
     {
         id: 7,
@@ -120,7 +97,7 @@ export const mockSpots = [
         capacity: 2,
         provider_type: "business",
         availability: { days: ["mon", "tue", "wed", "thu", "fri"], from: "07:30", to: "17:00" },
-        photos: [spotPhoto7],
+        photos: ["/mock-images/spot-07.jpg"],
     },
     {
         id: 8,
@@ -134,7 +111,7 @@ export const mockSpots = [
         capacity: 1,
         provider_type: "private",
         availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "08:00", to: "20:00" },
-        photos: [spotPhoto8],
+        photos: ["/mock-images/spot-08.jpg"],
     },
     {
         id: 9,
@@ -148,7 +125,7 @@ export const mockSpots = [
         capacity: 1,
         provider_type: "private",
         availability: { days: ["fri", "sat", "sun"], from: "10:00", to: "18:00" },
-        photos: [spotPhoto9],
+        photos: ["/mock-images/spot-09.jpg"],
     },
     {
         id: 10,
@@ -162,7 +139,7 @@ export const mockSpots = [
         capacity: 2,
         provider_type: "business",
         availability: { days: ["mon", "wed", "fri"], from: "06:30", to: "14:30" },
-        photos: [spotPhoto10],
+        photos: ["/mock-images/spot-10.jpg"],
     },
     {
         id: 11,
@@ -176,7 +153,7 @@ export const mockSpots = [
         capacity: 2,
         provider_type: "private",
         availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "07:00", to: "19:00" },
-        photos: [margecanyPhoto1, margecanyPhoto2],
+        photos: ["/mock-images/margecany-1.jpeg", "/mock-images/margecany-2.jpeg"],
     },
     {
         id: 12,
@@ -190,7 +167,7 @@ export const mockSpots = [
         capacity: 1,
         provider_type: "private",
         availability: { days: ["sat", "sun"], from: "08:00", to: "22:00" },
-        photos: [spotPhoto12],
+        photos: ["/mock-images/spot-12.jpg"],
     },
     {
         id: 13,
@@ -204,7 +181,7 @@ export const mockSpots = [
         capacity: 1,
         provider_type: "private",
         availability: { days: ["mon", "tue", "wed", "thu", "fri"], from: "06:00", to: "18:00" },
-        photos: [buneticePhoto],
+        photos: ["/mock-images/bunetice-1.jpg"],
     },
     {
         id: 14,
@@ -218,7 +195,7 @@ export const mockSpots = [
         capacity: 3,
         provider_type: "business",
         availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "00:00", to: "23:30" },
-        photos: [spotPhoto14],
+        photos: ["/mock-images/spot-14.jpg"],
     },
     {
         id: 15,
@@ -232,7 +209,7 @@ export const mockSpots = [
         capacity: 1,
         provider_type: "private",
         availability: { days: ["tue", "thu"], from: "09:00", to: "17:00" },
-        photos: [spotPhoto15],
+        photos: ["/mock-images/spot-15.jpg"],
     },
     {
         id: 16,
@@ -246,7 +223,7 @@ export const mockSpots = [
         capacity: 2,
         provider_type: "business",
         availability: { days: ["mon", "tue", "wed", "thu", "fri"], from: "17:00", to: "23:00" },
-        photos: [spotPhoto16],
+        photos: ["/mock-images/spot-16.jpg"],
     },
     {
         id: 17,
@@ -260,7 +237,7 @@ export const mockSpots = [
         capacity: 1,
         provider_type: "private",
         availability: { days: ["mon", "tue", "thu", "fri"], from: "08:30", to: "16:30" },
-        photos: [spotPhoto17],
+        photos: ["/mock-images/spot-17.jpg"],
     },
     {
         id: 18,
@@ -274,7 +251,7 @@ export const mockSpots = [
         capacity: 1,
         provider_type: "private",
         availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "19:00", to: "06:30" },
-        photos: [spotPhoto18],
+        photos: ["/mock-images/spot-18.jpg"],
     },
     {
         id: 19,
@@ -288,7 +265,7 @@ export const mockSpots = [
         capacity: 2,
         provider_type: "business",
         availability: { days: ["thu", "fri", "sat"], from: "12:00", to: "21:00" },
-        photos: [spotPhoto19],
+        photos: ["/mock-images/spot-19.jpg"],
     },
     {
         id: 20,
@@ -302,7 +279,7 @@ export const mockSpots = [
         capacity: 1,
         provider_type: "private",
         availability: { days: ["mon", "tue", "wed", "thu", "fri"], from: "07:00", to: "15:00" },
-        photos: [spotPhoto20],
+        photos: ["/mock-images/spot-20.jpg"],
     },
 ];
 

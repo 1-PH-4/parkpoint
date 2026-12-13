@@ -13,14 +13,19 @@ const toMinutes=(time)=>{
 // Minutes are counted from midnight of the requested date, so a window that started the day before begins at -1440.
 function fitsWindow(availability,date,from,to){
     const today=new Date(date+"T00:00:00Z").getUTCDay()
-    const start=toMinutes(availability.from)
-    let end=toMinutes(availability.to)
-    if(end<start) end+=DAY // runs past midnight
-
     for(const offset of [0,-DAY]){
         const weekday=DAYS[(today+(offset<0?6:0))%7]
-        if(!availability.days.includes(weekday)) continue
-        if(from>=offset+start&&to<=offset+end) return true
+        const windows=Array.isArray(availability.windows)
+            ? availability.windows.filter((window)=>window.day===weekday)
+            : availability.days.includes(weekday)?[availability]:[]
+
+        for(const window of windows){
+            const start=toMinutes(window.from)
+            let end=toMinutes(window.to)
+            if(end<start) end+=DAY // runs past midnight
+
+            if(from>=offset+start&&to<=offset+end) return true
+        }
     }
     return false
 }

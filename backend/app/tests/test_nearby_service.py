@@ -7,6 +7,7 @@ from app.domain.spot import DayAvailability, WeeklyAvailability
 from app.mock.spots import MOCK_SPOTS
 from app.repositories.spots import MemorySpotRepository
 from app.schemas.nearby import NearbySpotQuery
+from app.schemas.spot import SpotPublic
 from app.services.nearby_spots import is_spot_available, search_nearby_spots
 
 
@@ -85,6 +86,28 @@ def test_availability_uses_a_separate_window_for_each_weekday() -> None:
         datetime.fromisoformat("2098-12-16T17:00:00+01:00"),
         datetime.fromisoformat("2098-12-16T18:00:00+01:00"),
     )
+
+
+def test_public_availability_does_not_flatten_different_weekday_windows() -> None:
+    spot = next(spot for spot in MOCK_SPOTS if spot.id == 1)
+    spot = replace(
+        spot,
+        availability=WeeklyAvailability(
+            windows=(
+                DayAvailability("mon", time(17), time(18)),
+                DayAvailability("tue", time(9), time(10)),
+            ),
+        ),
+    )
+
+    availability = SpotPublic.from_domain(spot).availability
+
+    assert availability.from_time is None
+    assert availability.to_time is None
+    assert [(window.day, window.from_time, window.to_time) for window in availability.windows] == [
+        ("mon", "17:00", "18:00"),
+        ("tue", "09:00", "10:00"),
+    ]
 
 
 @pytest.mark.anyio

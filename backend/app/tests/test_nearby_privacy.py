@@ -1,13 +1,18 @@
+import importlib
 import re
+from pathlib import Path
 
 import pytest
 
+import app.mock.spots as mock_spots
 from app.api.deps import get_spot_repository
 from app.core.config import Settings, settings
 from app.domain.geo import haversine_m
-from app.mock.spots import MOCK_SPOTS, approximate_position
+from app.mock.spots import MOCK_SPOTS
 from app.repositories.spots import MemorySpotRepository
 from app.tests.nearby_helpers import search_nearby
+
+_REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_public_positions_are_stable_approximations_and_private_fields_absent(
@@ -30,6 +35,9 @@ def test_public_positions_are_stable_approximations_and_private_fields_absent(
         assert spot.description not in serialized
         assert spot.entry_code not in serialized
         assert spot.photos
+        for photo in spot.photos:
+            assert photo.startswith("/mock-images/")
+            assert (_REPOSITORY_ROOT / "frontend" / "public" / photo.lstrip("/")).is_file()
 
         fixture_offset = haversine_m(
             spot.latitude,
@@ -56,17 +64,19 @@ def test_public_positions_are_stable_approximations_and_private_fields_absent(
         assert 0 < response_offset <= 100
 
 
-def test_approximation_is_random_and_not_derived_from_spot_id(monkeypatch) -> None:
-    values = iter((1_000, 0, 5_000, 18_000))
-    monkeypatch.setattr(
-        "app.mock.spots.secrets.randbelow",
-        lambda upper_bound: next(values),
-    )
+def test_mock_positions_remain_stable_when_fixtures_are_reloaded() -> None:
+    first = {
+        spot.id: (spot.approximate_latitude, spot.approximate_longitude)
+        for spot in mock_spots.MOCK_SPOTS
+    }
 
-    first = approximate_position(48.7, 21.2)
-    second = approximate_position(48.7, 21.2)
+    reloaded = importlib.reload(mock_spots)
+    second = {
+        spot.id: (spot.approximate_latitude, spot.approximate_longitude)
+        for spot in reloaded.MOCK_SPOTS
+    }
 
-    assert first != second
+    assert first == second
 
 
 @pytest.mark.parametrize(

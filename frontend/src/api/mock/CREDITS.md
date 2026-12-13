@@ -1,5 +1,7 @@
 # Photo credits
 
+Mock photos are served from `frontend/public/mock-images/`.
+
 | File | Author | License | Source |
 |---|---|---|---|
 | spot-02.jpg | Pexels | Pexels License | https://www.pexels.com/photo/11623685/ |
