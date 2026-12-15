@@ -244,7 +244,7 @@ Dialóg vyvolaný z detailu konkrétnej rezervácie v Moje miesta. Opis situáci
 
 ## Otvorené body
 
-1. **Čas bezplatného storna.** 60 minút pred začiatkom rezervácie. Musí byť aspoň 5 minút, pretože vstupný kód sa sprístupňuje 5 minút pred začiatkom; inak by si zákazník mohol kód pozrieť a ešte bezplatne stornovať.
+1. **Vyriešené: čas bezplatného storna.** Bezplatné storno je možné najneskôr do 60 minút pred začiatkom rezervácie. Od okamihu 60 minút pred začiatkom až do začiatku rezervácie storno nie je bezplatné. Vstupný kód sa sprístupňuje 5 minút pred začiatkom alebo ihneď po zaplatení, ak bola rezervácia zaplatená po uplynutí lehoty na bezplatné storno.
 2. **Výška provízie ParkPoint.** Potrebná pre rozpis ceny zákazníka aj pre prehľad majiteľa pred zverejnením.
 3. **Vyriešené: zoznamy na hlavnej mape.** Na mape je karta odporúčaného najbližšieho miesta; tlačidlo „Najlepší pomer ceny a vzdialenosti" nie je.
 4. **Predikcia.** Definícia zón (mestské časti alebo mriežka) a zdroj cien mestského parkovania pre výpočet ±20 %.
