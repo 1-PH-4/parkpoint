@@ -33,7 +33,7 @@ Parking-availability prediction is not a tab. It is a layer on the map, switched
 Rules that affect every part of the code:
 
 - Booking is instant, payment happens before entering the spot.
-- Free cancellation is possible only until X minutes before the start (X is not decided yet, at least 5).
+- Free cancellation is possible only until 60 minutes before the start.
 - The exact location of a spot is secret until payment. The entry code is secret until it is released (5 minutes before the start, or right after payment if paid later). Both are enforced by the server: the API must never send them earlier, and the frontend must never be trusted to hide them.
 - Owners can block specific time windows of a spot, but not over confirmed reservations. This is different from pausing the whole listing.
 - There is no two-factor authentication.
