@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import AppLayout from "./components/AppLayout";
-import BookingsPage from "./pages/BookingsPage";
+// import BookingsPage from "./pages/BookingsPage";  // bookings disabled: re-enable together with the route below
 import EditProfilePage from "./pages/EditProfilePage";
 import MapPage from "./pages/MapPage";
 import NotificationsPage from "./pages/NotificationsPage";
@@ -19,7 +19,9 @@ export default function App(){
                 <Route element={<AppLayout/>}>
                     <Route index element={<Navigate to="/map" replace/>}/>
                     <Route path="map" element={<MapPage/>}/>
-                    <Route path="bookings" element={<BookingsPage/>}/>
+                    {/* Bookings disabled for now. To re-enable: restore the BookingsPage import, swap in the commented route, and remove `disabled:true` in AppLayout. */}
+                    <Route path="bookings" element={<Navigate to="/map" replace/>}/>
+                    {/* <Route path="bookings" element={<BookingsPage/>}/> */}
                     <Route path="profile" element={<ProfilePage/>}/>
                     <Route path="owner" element={<OwnerOverviewPage/>}/>
                     <Route path="owner/spots" element={<OwnerSpotsPage/>}/>

@@ -158,6 +158,13 @@
 }
 
 @layer base {
+  /* The document itself never scrolls or rubber-bands, so the bars stay put; inner containers scroll on their own. */
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
   body {
     @apply bg-surface-muted font-sans text-body text-ink;
   }
