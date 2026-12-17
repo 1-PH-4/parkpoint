@@ -19,7 +19,7 @@ export function useOnline() {
     return online;
 }
 
-export function useSpots(online) {
+export function useSpots(online, searchPosition) {
     const [spots, setSpots] = useState([]);
     const [status, setStatus] = useState("loading");
     const [attempt, setAttempt] = useState(0);
@@ -34,7 +34,7 @@ export function useSpots(online) {
         const controller = new AbortController();
         setStatus("loading");
 
-        getSpots(controller.signal)
+        getSpots(controller.signal, searchPosition)
             .then((data) => {
                 if (controller.signal.aborted) return;
 
@@ -48,7 +48,7 @@ export function useSpots(online) {
             });
 
         return () => controller.abort();
-    }, [online, attempt]);
+    }, [online, attempt, searchPosition]);
 
     return {
         spots,

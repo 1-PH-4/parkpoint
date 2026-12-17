@@ -1,6 +1,6 @@
 # ParkPoint: frontend
 
-React web app for ParkPoint. Shared project rules (what to build, language, git and PR workflow) are in the root `../CLAUDE.md`; read it first. The backend (FastAPI + PostgreSQL) is built separately; until it is ready, the frontend uses mock data.
+React web app for ParkPoint. Shared project rules (what to build, language, git and PR workflow) are in the root `../CLAUDE.md`; read it first. The backend (FastAPI + PostgreSQL) is built separately; features without a ready backend endpoint use mock data.
 
 ## Read before you build
 
@@ -17,8 +17,8 @@ React web app for ParkPoint. Shared project rules (what to build, language, git 
 - Address search uses the Mapy.com Suggest API with the key in `VITE_MAPY_API_KEY`. Anything starting with `VITE_` is public in the browser, so restrict the key to our domains in the Mapy.com account, and never put a secret in a `VITE_` variable, paste the key into a chat or commit it.
 - No Google API key and no Google API calls until the team decides which Google API is needed and why (each has separate billing and key restrictions). Navigation to a spot is a plain Google Maps link with the exact location and needs no key.
 - `fetch` for API calls (no axios, no TanStack Query yet)
-- Backend API: every route lives under `/api` (for example `GET /api/health`). The base URL comes from `VITE_API_URL`. In development, forward `/api` to the FastAPI server with `server.proxy` in `vite.config.js` instead of fighting CORS. Field names in API data are `snake_case` (FastAPI default); mock data uses the same names, so switching from mock to real is one change inside `src/api/`. Agree the JSON shape with the API owner before building on it.
-- Environment: variables live in `frontend/.env`. Only variables starting with `VITE_` reach the browser. `.env.example` lists every variable without values. After changing `.env`, restart `npm run dev`.
+- Backend API: every route lives under `/api` (for example `GET /api/health`). Nearby spots use `GET /api/spots/nearby` when `VITE_SPOTS_SOURCE=backend`; the default source is the frontend mock. The base URL comes from `VITE_API_URL`. In development, forward `/api` to the FastAPI server with `server.proxy` in `vite.config.js` instead of fighting CORS. The selected address may be sent as the search center; device GPS coordinates stay on the device. Field names in API data are `snake_case` (FastAPI default); mock data uses the same names, so switching from mock to real is one change inside `src/api/`. Agree the JSON shape with the API owner before building on it.
+- Environment: variables live in `frontend/.env`. Only variables starting with `VITE_` reach the browser. Copy the frontend settings from `../.env.example`; `VITE_SPOTS_SOURCE` is `mock` by default or `backend` to use the nearby-spots API. After changing `.env`, restart `npm run dev`.
 - Approved dependencies: `react`, `react-dom`, `react-router-dom`, `tailwindcss`, `@tailwindcss/vite`, `maplibre-gl`, `@fluentui/react-icons` and `@phosphor-icons/react` (icons) and a self-hosted Inter font package (latin-ext subset, weights 500 to 800; the exact package is chosen in the PR that adds it). Dev tools: `vite`, `@vitejs/plugin-react`, `oxlint`. Do NOT add any other dependency without asking first.
 
 ## Design rules (short version of design.md)

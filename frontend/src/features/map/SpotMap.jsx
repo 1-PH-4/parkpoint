@@ -25,7 +25,8 @@ const locationMessages={
 
 export default function SpotMap(){
     const online=useOnline()
-    const spots=useSpots(online)
+    const [searchedPlace,setSearchedPlace]=useState(null)
+    const spots=useSpots(online,searchedPlace?.position??null)
     const location=useGeolocation()
     const filters=useFilters()
     const {recent,addRecent,clearRecent}=useRecentSearches()
@@ -34,19 +35,21 @@ export default function SpotMap(){
     const detected=useCurrentPosition(!location.position)
     const userPosition=location.position??detected.position
     const positionStatus=userPosition?"ready":(location.status==="denied"||location.status==="unavailable")?location.status:detected.status
+    const recommendationPosition=searchedPlace?.position??userPosition
+    const recommendationStatus=searchedPlace?"ready":positionStatus
 
     // Nothing is filtered until the first "Použiť"; after that the applied filter controls the discs and the row.
     const visible=useMemo(()=>filterSpots(spots.spots,filters.applied),[spots.spots,filters.applied])
     const filterEmpty=spots.status==="ready"&&filters.applied!==null&&visible.length===0
 
-    // The 9 nearest spots, ordered by straight-line distance.
+    // A selected address takes priority; otherwise recommendations use the device position.
     const nearest=useMemo(()=>{
-        if(!userPosition) return []
+        if(!recommendationPosition) return []
         return visible
-            .map((spot)=>({spot,distance:distanceMeters(userPosition,spot.position)}))
+            .map((spot)=>({spot,distance:distanceMeters(recommendationPosition,spot.position)}))
             .sort((a,b)=>a.distance-b.distance)
             .slice(0,9)
-    },[visible,userPosition])
+    },[visible,recommendationPosition])
 
     const [searchOpen,setSearchOpen]=useState(false)
     const [filtersOpen,setFiltersOpen]=useState(false)
@@ -59,9 +62,9 @@ export default function SpotMap(){
 
     const flyTo=(position)=>setFocus((current)=>({position,key:current.key+1}))
     // The address picked in search is shown in the map pill; the locate button clears it (back to the placeholder).
-    const [placeName,setPlaceName]=useState(null)
     const locate=()=>{
-        setPlaceName(null)
+        setSearchedPlace(null)
+        if(userPosition) flyTo(userPosition)
         location.locate(flyTo)
     }
 
@@ -73,7 +76,7 @@ export default function SpotMap(){
 
     const selectPlace=(place)=>{
         addRecent(place)
-        setPlaceName(place.name)
+        setSearchedPlace(place)
         flyTo(place.position)
         closeSearch()
     }
@@ -101,13 +104,13 @@ export default function SpotMap(){
                 />
                 {/* No header: the map fills the screen and the search row floats over it, below the status bar (safe area). */}
                 <div className="pointer-events-none absolute inset-x-3 top-map-top z-10 flex flex-col items-start gap-3">
-                    <MapHeader placeName={placeName} searchRef={searchRef} onOpenSearch={()=>setSearchOpen(true)} onOpenFilters={openFilters}/>
+                    <MapHeader placeName={searchedPlace?.name??null} searchRef={searchRef} onOpenSearch={()=>setSearchOpen(true)} onOpenFilters={openFilters}/>
                     <PredictionPill/>
                     <div className="pointer-events-auto flex w-full flex-col gap-2">
                         {!online&&<MapMessage status="offline">{strings.map.offline}</MapMessage>}
                         {spots.status==="empty"&&<MapMessage status="empty">{strings.map.empty}</MapMessage>}
                         {filterEmpty&&<MapMessage status="empty">{strings.map.filterEmpty}</MapMessage>}
-                        {locationMessages[location.status]&&(
+                        {!searchedPlace&&locationMessages[location.status]&&(
                             <MapMessage status="error" onRetry={locate}>{locationMessages[location.status]}</MapMessage>
                         )}
                     </div>
@@ -115,7 +118,7 @@ export default function SpotMap(){
                 <MapControls onLocate={locate} locating={location.status==="locating"} map={mapState.instance} ready={mapState.status==="ready"}>
                     {!filtersOpen&&selectedSpotId===null&&spots.status==="error"&&<RecommendedError onRetry={spots.retry}/>}
                     {!filtersOpen&&!filterEmpty&&selectedSpotId===null&&(spots.status==="ready"||spots.status==="loading")&&(
-                        <RecommendedSpots status={spots.status==="loading"?"loading":positionStatus} items={nearest} onSelect={setSelectedSpotId}/>
+                        <RecommendedSpots status={spots.status==="loading"?"loading":recommendationStatus} items={nearest} onSelect={setSelectedSpotId}/>
                     )}
                 </MapControls>
             </div>
@@ -127,7 +130,7 @@ export default function SpotMap(){
             {selectedSpot&&(
                 <SpotSheet
                     spot={selectedSpot}
-                    distance={userPosition?distanceMeters(userPosition,selectedSpot.position):null}
+                    distance={recommendationPosition?distanceMeters(recommendationPosition,selectedSpot.position):null}
                     onClose={()=>setSelectedSpotId(null)}
                 />
             )}
