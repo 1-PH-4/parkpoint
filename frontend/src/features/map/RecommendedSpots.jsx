@@ -41,7 +41,7 @@ export function SpotPhoto({ spot, className, iconSize }) {
 const SWIPE_RATIO = 0.2;
 const FLICK_SPEED = 0.4;
 // Below this many pixels a touch is still a tap on the card.
-const TAP_SLOP = 6;
+const TAP_SLOP = 12;
 // The row is padded 12px left and 18px right and the cards are 8px apart, so one step = row width - 30 + 8.
 const stepOffset = "calc(100% - 22px)";
 

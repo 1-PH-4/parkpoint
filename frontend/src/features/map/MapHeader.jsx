@@ -25,7 +25,7 @@ export default function MapHeader({placeName,onOpenSearch,onOpenFilters,searchRe
                 onClick={onOpenFilters}
                 aria-label={strings.map.filters}
                 aria-haspopup="dialog"
-                className="flex h-10 w-touch shrink-0 items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className="flex h-full w-12 shrink-0 items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
                 <SlidersHorizontal size={24} weight="bold" aria-hidden="true" className="text-ink"/>
             </button>

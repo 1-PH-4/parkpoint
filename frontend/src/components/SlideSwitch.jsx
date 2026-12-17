@@ -4,7 +4,7 @@ import { ChevronLeftRegular, ChevronRightRegular } from "@fluentui/react-icons";
 // Slide switch from design.md (Components, Slide switch). `checked` is the state the app is in now;
 // `onCommit` is called after the user has slid (or tapped) it to the other side and the thumb has arrived.
 const THUMB_PX=48
-const TAP_PX=5          // moved less than this = a tap
+const TAP_PX=12       // moved less than this = a tap
 const COMMIT_RATIO=0.7  // dragged past 70% of the way = commit
 const FLICK_SPEED=0.5   // px per ms, the same value as the bottom sheet
 // Must match the duration classes below (duration-220).

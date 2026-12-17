@@ -128,7 +128,8 @@ export default function BottomSheet({title,ariaLabel,handle=false,titleAction,on
     const transform=phase==="open"?(handle?"translateY("+dragY+"px)":"none"):"translateY(100%)"
 
     return(
-        <div className="absolute inset-0 z-30 flex flex-col justify-end pt-8">
+        // While closing, taps pass through to the screen underneath.
+        <div className={"absolute inset-0 z-30 flex flex-col justify-end pt-8"+(closing?" pointer-events-none":"")}>
             <div aria-hidden="true" onClick={dismiss}className={"absolute inset-0 bg-scrim "+scrimMotion+(phase==="open"?" opacity-100":" opacity-0")}/>
             <div
                 ref={dialogRef}
