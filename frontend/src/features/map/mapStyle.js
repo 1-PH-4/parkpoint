@@ -506,9 +506,11 @@ export function configureBasemap(map, container) {
 
 // Show minor roads at every zoom level when included in the map data.
 
+import { MAP_CENTER } from "../../lib/mapDefaults";
+
 import "./mapTheme.css";
 
-export const MAP_CENTER = [21.2611, 48.7164];
+export { MAP_CENTER };
 
 export const MAP_STYLE_URL =
     "https://tiles.openfreemap.org/styles/positron";

@@ -134,3 +134,23 @@ async def test_search_sorts_by_approximate_distance_then_id_and_applies_limit() 
     )
 
     assert [result.id for result in results] == [1]
+
+
+@pytest.mark.anyio
+async def test_search_recenters_results_on_requested_address() -> None:
+    repository = MemorySpotRepository(MOCK_SPOTS)
+    nearest_ids = []
+
+    for spot in (MOCK_SPOTS[0], MOCK_SPOTS[2]):
+        results = await search_nearby_spots(
+            repository,
+            _query(
+                center_latitude=spot.approximate_latitude,
+                center_longitude=spot.approximate_longitude,
+                radius_m=1_000,
+                limit=1,
+            ),
+        )
+        nearest_ids.append(results[0].id)
+
+    assert nearest_ids == [1, 3]

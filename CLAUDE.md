@@ -13,7 +13,7 @@ frontend/          React web app (has its own CLAUDE.md and design.md)
 backend/           FastAPI + PostgreSQL (has its own CLAUDE.md)
 ```
 
-When you work inside `frontend/` or `backend/`, also follow the `CLAUDE.md` in that folder. Until the backend is ready, the frontend uses mock data. The API shape (field names, price as a number, ISO dates) is agreed between frontend and backend before either side builds on it; do not guess field names.
+When you work inside `frontend/` or `backend/`, also follow the `CLAUDE.md` in that folder. Frontend features without a ready backend endpoint use mock data; nearby spot search can use the backend. The API shape (field names, price as a number, ISO dates) is agreed between frontend and backend before either side builds on it; do not guess field names.
 
 ## Source of truth
 
