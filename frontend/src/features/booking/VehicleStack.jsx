@@ -17,7 +17,7 @@ function VehicleCard({vehicle,style,expanded,selected,onClick}){
             onClick={onClick}
             // The one inline style: position and scale depend on the card's place in the stack.
             style={style}
-            className={"absolute inset-x-0 flex h-23 origin-bottom items-stretch gap-3.5 overflow-hidden rounded-lg bg-surface pr-4 text-left shadow-map "+(expanded&&selected?"border-2 border-border-selected":"border border-border")+" motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"}
+            className={"absolute inset-x-0 flex h-23 origin-bottom items-stretch gap-3.5 overflow-hidden rounded-lg bg-surface pr-4 text-left shadow-map "+"border-2 "+(expanded&&selected?"border-border-selected":"border-border")+" motion-safe:transition motion-safe:duration-300 motion-safe:ease-out"}
         >
             <img src={vehicle.photo} alt="" className="w-30 flex-none object-cover"/>
             <span className="flex min-w-0 flex-1 flex-col items-start justify-center gap-1">
@@ -27,7 +27,8 @@ function VehicleCard({vehicle,style,expanded,selected,onClick}){
                     <span className="text-ink-muted">{vehicle.color}</span>
                 </span>
             </span>
-            {expanded&&selected&&<CheckmarkRegular fontSize={20} aria-hidden="true" className="my-auto shrink-0"/>}
+            {/* Always in the layout (only its opacity changes), so choosing a vehicle moves nothing. */}
+            <CheckmarkRegular fontSize={20} aria-hidden="true" className={"my-auto shrink-0 motion-safe:transition-opacity motion-safe:duration-200 "+(expanded&&selected?"opacity-100":"opacity-0")}/>
         </button>
     )
 }

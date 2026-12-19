@@ -5,9 +5,24 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 // (above it when there is no room below, measured against the closest dialog).
 // It closes on a tap outside the wrapper and on Escape. Escape must not reach the sheet under it, so it is stopped here.
 // `onClose` is called for both; the parent decides what happens next (commit a value, return focus to the field).
-export default function PickerWindow({label,onClose,children}){
+// Animation: it fades and grows in over 200 ms. To play the same animation out, the parent keeps it mounted, sets `closing`
+// and removes it when `onExited` is called. Without `closing` it is just removed (the filter sheet does that).
+export default function PickerWindow({label,onClose,closing=false,onExited,children}){
     const ref=useRef(null)
     const [above,setAbove]=useState(false)
+    const [entered,setEntered]=useState(false)
+
+    // One frame after mounting, so the browser has painted the hidden state and the change can animate.
+    useEffect(()=>{
+        const frame=requestAnimationFrame(()=>setEntered(true))
+        return()=>cancelAnimationFrame(frame)
+    },[])
+
+    useEffect(()=>{
+        if(!closing) return
+        const timer=setTimeout(()=>onExited?.(),200)
+        return()=>clearTimeout(timer)
+    },[closing,onExited])
 
     // Runs once, before the first paint: the window is first placed below the field, so it can be measured there.
     useLayoutEffect(()=>{
@@ -21,11 +36,11 @@ export default function PickerWindow({label,onClose,children}){
     // A tap on the field itself is left to the field (it toggles the window); only taps outside the wrapper close it here.
     useEffect(()=>{
         const handle=(event)=>{
-            if(!ref.current.parentElement.contains(event.target)) onClose()
+            if(!closing&&!ref.current.parentElement.contains(event.target)) onClose()
         }
         document.addEventListener("pointerdown",handle)
         return()=>document.removeEventListener("pointerdown",handle)
-    },[onClose])
+    },[onClose,closing])
 
     const handleKeyDown=(event)=>{
         if(event.key!=="Escape") return
@@ -39,7 +54,7 @@ export default function PickerWindow({label,onClose,children}){
             role="dialog"
             aria-label={label}
             onKeyDown={handleKeyDown}
-            className={"absolute inset-x-0 z-10 rounded-md border border-border bg-surface p-2 shadow-map "+(above?"bottom-full mb-1.5":"top-full mt-1.5")}
+            className={"absolute inset-x-0 z-10 rounded-md border border-border bg-surface p-2 shadow-map motion-safe:transition motion-safe:duration-200 motion-safe:ease-out "+(above?"bottom-full mb-1.5 origin-bottom ":"top-full mt-1.5 origin-top ")+(entered&&!closing?"opacity-100 scale-y-100":"pointer-events-none opacity-0 scale-y-90")}
         >
             {children}
         </div>

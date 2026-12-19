@@ -9,6 +9,7 @@ import Button from "../../components/Button";
 import { formatDistance } from "../../lib/distance";
 import useSavedSpots from "../../hooks/useSavedSpots";
 import { formatAmount } from "../../lib/formatPrice";
+import StickyBar from "../booking/StickyBar";
 import { strings } from "../../lib/strings";
 import AvailabilityDays from "./AvailabilityDays";
 import PhotoSwiper from "./PhotoSwiper";
@@ -94,14 +95,9 @@ export default function SpotDetail({spot,distance}){
                     </div>
                 </section>
             </div>
-            {/* Sticky bar: the amount at the left, the one orange button takes the rest. */}
-            <div className="flex flex-none items-center gap-4 border-t border-border bg-surface p-4">
-                <span className="flex shrink-0 items-baseline gap-1">
-                    <span className="text-num-lg">{formatAmount(spot.price)}</span>
-                    <span className="text-body-sm text-ink-muted">{strings.common.perHour}</span>
-                </span>
-                <div className="flex flex-1 flex-col"><Button onClick={()=>navigate("/spots/"+spot.id+"/book")}>{strings.map.reserve}</Button></div>
-            </div>
+            <StickyBar amount={spot.price} suffix={strings.common.perHour}>
+                <Button onClick={()=>navigate("/spots/"+spot.id+"/book")}>{strings.map.reserve}</Button>
+            </StickyBar>
         </div>
     )
 }

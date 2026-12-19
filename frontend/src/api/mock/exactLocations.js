@@ -24,3 +24,4 @@ export const mockExactLocations = {
     19: { address: "Nová Ves 31, Košice", position: [21.284, 48.744], entry_code: null }, // barrier
     20: { address: "Kavečany 12, Košice", position: [21.225, 48.7639], entry_code: "3374" }, // code
 };
+// Spots without an entry here use their own listed position (see api/reservations.js), so every mock spot can be booked.
