@@ -1,12 +1,30 @@
+from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
 from app.api.deps import get_spot_repository
 from app.repositories.spots import SpotRepository
+from app.schemas.availability import (
+    AvailabilityCalendarRead,
+    OneOffWindowWrite,
+    WeeklyScheduleWrite,
+)
 from app.schemas.nearby import NearbySpotQuery
 from app.schemas.spot import SpotPublic
 from app.services.nearby_spots import search_nearby_spots
+from app.services.one_off_windows import (
+    add_one_off_window,
+    remove_one_off_window,
+)
+from app.services.spot_availability import (
+    AvailabilityConflict,
+    SpotNotFound,
+    block_weekly_window,
+    get_availability_calendar,
+    unblock_weekly_window,
+)
+from app.services.weekly_schedule import replace_weekly_schedule
 
 router = APIRouter(prefix="/api/spots", tags=["spots"])
 
@@ -17,3 +35,99 @@ async def nearby_spots(
     repository: Annotated[SpotRepository, Depends(get_spot_repository)],
 ) -> list[SpotPublic]:
     return await search_nearby_spots(repository, query)
+
+
+@router.get("/{spot_id}/availability", response_model=AvailabilityCalendarRead)
+async def spot_availability(
+    spot_id: int,
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+) -> AvailabilityCalendarRead:
+    try:
+        return await get_availability_calendar(repository, spot_id)
+    except SpotNotFound:
+        raise HTTPException(status_code=404, detail="Spot not found") from None
+
+
+@router.put("/{spot_id}/availability/weekly", response_model=AvailabilityCalendarRead)
+async def update_weekly_availability(
+    spot_id: int,
+    payload: WeeklyScheduleWrite,
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+) -> AvailabilityCalendarRead:
+    try:
+        return await replace_weekly_schedule(repository, spot_id, payload)
+    except SpotNotFound:
+        raise HTTPException(status_code=404, detail="Spot not found") from None
+    except AvailabilityConflict as error:
+        raise HTTPException(status_code=409, detail=str(error)) from None
+
+
+@router.post(
+    "/{spot_id}/availability/one-off-windows",
+    response_model=AvailabilityCalendarRead,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_one_off_window(
+    spot_id: int,
+    payload: OneOffWindowWrite,
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+) -> AvailabilityCalendarRead:
+    try:
+        return await add_one_off_window(repository, spot_id, payload)
+    except SpotNotFound:
+        raise HTTPException(status_code=404, detail="Spot not found") from None
+    except AvailabilityConflict as error:
+        raise HTTPException(status_code=409, detail=str(error)) from None
+
+
+@router.delete(
+    "/{spot_id}/availability/one-off-windows/{window_date}",
+    response_model=None,
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_one_off_window(
+    spot_id: int,
+    window_date: date,
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+) -> Response:
+    try:
+        await remove_one_off_window(repository, spot_id, window_date)
+    except SpotNotFound:
+        raise HTTPException(status_code=404, detail="Spot not found") from None
+    except AvailabilityConflict as error:
+        raise HTTPException(status_code=409, detail=str(error)) from None
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put(
+    "/{spot_id}/availability/blocks/{window_date}",
+    response_model=AvailabilityCalendarRead,
+)
+async def block_availability_window(
+    spot_id: int,
+    window_date: date,
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+) -> AvailabilityCalendarRead:
+    try:
+        return await block_weekly_window(repository, spot_id, window_date)
+    except SpotNotFound:
+        raise HTTPException(status_code=404, detail="Spot not found") from None
+    except AvailabilityConflict as error:
+        raise HTTPException(status_code=409, detail=str(error)) from None
+
+
+@router.delete(
+    "/{spot_id}/availability/blocks/{window_date}",
+    response_model=AvailabilityCalendarRead,
+)
+async def unblock_availability_window(
+    spot_id: int,
+    window_date: date,
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+) -> AvailabilityCalendarRead:
+    try:
+        return await unblock_weekly_window(repository, spot_id, window_date)
+    except SpotNotFound:
+        raise HTTPException(status_code=404, detail="Spot not found") from None
+    except AvailabilityConflict as error:
+        raise HTTPException(status_code=409, detail=str(error)) from None

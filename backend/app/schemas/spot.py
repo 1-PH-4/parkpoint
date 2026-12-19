@@ -1,6 +1,12 @@
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.domain.spot import EntryMethod, ProviderType, Spot, SpotType
+from app.domain.spot import (
+    EntryMethod,
+    ProviderType,
+    Spot,
+    SpotType,
+    Weekday,
+)
 
 
 class AvailabilityWindowPublic(BaseModel):
@@ -20,6 +26,13 @@ class AvailabilityPublic(BaseModel):
     windows: list[AvailabilityWindowPublic]
 
 
+class WeeklyWindowPublic(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    from_time: str = Field(alias="from")
+    to_time: str = Field(alias="to")
+
+
 class SpotPublic(BaseModel):
     id: int
     name: str
@@ -32,6 +45,7 @@ class SpotPublic(BaseModel):
     capacity: int
     provider_type: ProviderType
     availability: AvailabilityPublic
+    weekly_windows: dict[Weekday, WeeklyWindowPublic | None]
     photos: list[str]
 
     @classmethod
@@ -39,6 +53,7 @@ class SpotPublic(BaseModel):
         windows = spot.availability.windows
         window_times = {(window.starts_at, window.ends_at) for window in windows}
         legacy_times = len(window_times) == 1
+        windows_by_day = {window.day: window for window in windows}
 
         return cls(
             id=spot.id,
@@ -72,5 +87,24 @@ class SpotPublic(BaseModel):
                     for window in windows
                 ],
             ),
+            weekly_windows={
+                day: (
+                    WeeklyWindowPublic(
+                        from_time=window.starts_at.strftime("%H:%M"),
+                        to_time=window.ends_at.strftime("%H:%M"),
+                    )
+                    if (window := windows_by_day.get(day)) is not None
+                    else None
+                )
+                for day in (
+                    "mon",
+                    "tue",
+                    "wed",
+                    "thu",
+                    "fri",
+                    "sat",
+                    "sun",
+                )
+            },
             photos=list(spot.photos),
         )
