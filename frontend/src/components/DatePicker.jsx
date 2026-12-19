@@ -12,7 +12,9 @@ const arrow="flex size-touch items-center justify-center rounded-full active:bg-
 // `bare` drops the card (border, padding, shadow) for use inside a PickerWindow, which is the card.
 // `dayState` (optional, a function date => "free" | "busy" | "past") is for the booking form: a free day gets a dot, any other
 // day is disabled and grey with an aria-label that says why. Without it, only days before `today` are disabled.
-export default function DatePicker({value,today,bare=false,dayState,onChange}){
+// `marked` (optional, a function date => true | false) is for the owner's calendar: a marked day gets a dot, a day without one is
+// a little greyer, and no day is disabled (the owner may look at any date). Do not pass both `dayState` and `marked`.
+export default function DatePicker({value,today,bare=false,dayState,marked,onChange}){
     const [shown,setShown]=useState({year:+value.slice(0,4),month:+value.slice(5,7)-1}) // month 0 to 11
     const selectedRef=useRef(null)
     const {year,month}=shown
@@ -34,7 +36,7 @@ export default function DatePicker({value,today,bare=false,dayState,onChange}){
     return(
         <div className={bare?"":"rounded-lg border border-border p-4 shadow-card"}>
             <div className={(bare?"":"-mx-2 -mt-2 ")+"mb-1 flex items-center"}>
-                <button type="button" aria-label={strings.filters.prevMonth} disabled={isCurrentMonth} onClick={()=>move(-1)} className={arrow}>
+                <button type="button" aria-label={strings.filters.prevMonth} disabled={isCurrentMonth&&!marked} onClick={()=>move(-1)} className={arrow}>
                     <ChevronLeftRegular fontSize={20} aria-hidden="true"/>
                 </button>
                 <span aria-live="polite" className="flex-1 text-center text-heading">{strings.dates.months[month]+" "+year}</span>
@@ -52,21 +54,23 @@ export default function DatePicker({value,today,bare=false,dayState,onChange}){
                     const date=year+"-"+pad(month+1)+"-"+pad(day)
                     const selected=date===value
                     const state=dayState?dayState(date):null
+                    const dot=dayState||marked
+                    const hasMark=marked?marked(date):false
                     const label=day+". "+(month+1)+". "+year+(state==="past"?", "+strings.booking.pastDay:state==="busy"?", "+strings.booking.busyDay:"")
                     return(
                         <button
                             key={date}
                             ref={selected?selectedRef:null}
                             type="button"
-                            disabled={dayState?state!=="free":date<today}
+                            disabled={dayState?state!=="free":marked?false:date<today}
                             aria-pressed={selected}
                             aria-label={label}
                             onClick={()=>onChange(date)}
-                            className={"tnum flex h-12 items-center justify-center text-segment "+(dayState?"disabled:text-ink-placeholder":"disabled:text-ink-subtle")+" focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"}
+                            className={"tnum flex h-12 items-center justify-center text-segment "+(dayState?"disabled:text-ink-placeholder":"disabled:text-ink-subtle")+(marked&&!hasMark?" text-ink-muted":"")+" focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"}
                         >
-                            <span className={"flex size-11 items-center justify-center rounded-full "+(dayState?"flex-col gap-0.5 ":"")+(selected?"bg-accent text-on-accent":"")}>
+                            <span className={"flex size-11 items-center justify-center rounded-full "+(dot?"flex-col gap-0.5 ":"")+(selected?"bg-accent text-on-accent":"")}>
                                 {day}
-                                {dayState&&<span aria-hidden="true" className={"size-1.5 rounded-full "+(state!=="free"?"":selected?"bg-on-accent":"bg-ink")}/>}
+                                {dot&&<span aria-hidden="true" className={"size-1.5 rounded-full "+((dayState?state!=="free":!hasMark)?"":selected?"bg-on-accent":"bg-ink")}/>}
                             </span>
                         </button>
                     )

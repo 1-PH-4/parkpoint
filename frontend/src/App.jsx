@@ -9,8 +9,15 @@ import BookingPage from "./pages/BookingPage";
 import EditProfilePage from "./pages/EditProfilePage";
 import MapPage from "./pages/MapPage";
 import NotificationsPage from "./pages/NotificationsPage";
+import OwnerAvailabilityPage from "./pages/OwnerAvailabilityPage";
+import OwnerCalendarPage from "./pages/OwnerCalendarPage";
 import OwnerSpotsPage from "./pages/OwnerSpotsPage";
 import OwnerOverviewPage from "./pages/OwnerOverviewPage";
+import OwnerReservationPage from "./pages/OwnerReservationPage";
+import OwnerSpotCodePage from "./pages/OwnerSpotCodePage";
+import OwnerSpotEditPage from "./pages/OwnerSpotEditPage";
+import OwnerSpotPhotosPage from "./pages/OwnerSpotPhotosPage";
+import OwnerSpotPricePage from "./pages/OwnerSpotPricePage";
 import ProfilePage from "./pages/ProfilePage";
 import SpotDetailPage from "./pages/SpotDetailPage";
 
@@ -32,6 +39,13 @@ export default function App(){
                 {/* Screens opened on top of a tab: no bottom navigation. */}
                 <Route element={<AppLayout nav={false}/>}>
                     <Route path="bookings/:id" element={<BookingDetailPage/>}/>
+                    <Route path="owner/reservations/:id" element={<OwnerReservationPage/>}/>
+                    <Route path="owner/spots/:id/edit" element={<OwnerSpotEditPage/>}/>
+                    <Route path="owner/spots/:id/photos" element={<OwnerSpotPhotosPage/>}/>
+                    <Route path="owner/spots/:id/code" element={<OwnerSpotCodePage/>}/>
+                    <Route path="owner/spots/:id/price" element={<OwnerSpotPricePage/>}/>
+                    <Route path="owner/spots/:id/availability" element={<OwnerAvailabilityPage/>}/>
+                    <Route path="owner/spots/:id/availability/calendar" element={<OwnerCalendarPage/>}/>
                     <Route path="spots/:id" element={<SpotDetailPage/>}/>
                     {/* Booking flow: the form (2b) and the summary (2c) share the term through the layout route. */}
                     <Route path="spots/:id/book" element={<BookingPage/>}>
