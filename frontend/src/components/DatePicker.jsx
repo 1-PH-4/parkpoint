@@ -10,7 +10,9 @@ const arrow="flex size-touch items-center justify-center rounded-full active:bg-
 // A month calendar, Monday first. Knows nothing about filters: days before `today` are disabled.
 // `value` and `today` are "2026-11-26" strings (never the real clock); `onChange` gets the same format.
 // `bare` drops the card (border, padding, shadow) for use inside a PickerWindow, which is the card.
-export default function DatePicker({value,today,bare=false,onChange}){
+// `dayState` (optional, a function date => "free" | "busy" | "past") is for the booking form: a free day gets a dot, any other
+// day is disabled and grey with an aria-label that says why. Without it, only days before `today` are disabled.
+export default function DatePicker({value,today,bare=false,dayState,onChange}){
     const [shown,setShown]=useState({year:+value.slice(0,4),month:+value.slice(5,7)-1}) // month 0 to 11
     const selectedRef=useRef(null)
     const {year,month}=shown
@@ -49,18 +51,23 @@ export default function DatePicker({value,today,bare=false,onChange}){
                     const day=i+1
                     const date=year+"-"+pad(month+1)+"-"+pad(day)
                     const selected=date===value
+                    const state=dayState?dayState(date):null
+                    const label=day+". "+(month+1)+". "+year+(state==="past"?", "+strings.booking.pastDay:state==="busy"?", "+strings.booking.busyDay:"")
                     return(
                         <button
                             key={date}
                             ref={selected?selectedRef:null}
                             type="button"
-                            disabled={date<today}
+                            disabled={dayState?state!=="free":date<today}
                             aria-pressed={selected}
-                            aria-label={day+". "+(month+1)+". "+year}
+                            aria-label={label}
                             onClick={()=>onChange(date)}
-                            className="tnum flex h-12 items-center justify-center text-segment disabled:text-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                            className={"tnum flex h-12 items-center justify-center text-segment "+(dayState?"disabled:text-ink-placeholder":"disabled:text-ink-subtle")+" focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"}
                         >
-                            <span className={"flex size-11 items-center justify-center rounded-full "+(selected?"bg-accent text-on-accent":"")}>{day}</span>
+                            <span className={"flex size-11 items-center justify-center rounded-full "+(dayState?"flex-col gap-0.5 ":"")+(selected?"bg-accent text-on-accent":"")}>
+                                {day}
+                                {dayState&&<span aria-hidden="true" className={"size-1.5 rounded-full "+(state!=="free"?"":selected?"bg-on-accent":"bg-ink")}/>}
+                            </span>
                         </button>
                     )
                 })}

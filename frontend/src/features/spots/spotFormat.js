@@ -6,7 +6,7 @@ const carPlural=new Intl.PluralRules("sk")
 // 210 -> "2,1 m", with a non-breaking space so the unit never wraps away from the number. null = no limit.
 export function formatHeight(cm){
     if(cm===null) return t.noHeightLimit
-    const metres=(cm/100).toLocaleString("sk-SK",{minimumFractionDigits:1,maximumFractionDigits:2})
+    const metres=(cm/100).toLocaleString("sk-SK",{minimumFractionDigits:0,maximumFractionDigits:2})
     return metres+" m"
 }
 

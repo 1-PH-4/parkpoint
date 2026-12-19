@@ -36,9 +36,8 @@ export default function SpotSheet({spot,distance,pin,onClosing,onClose}){
                     </span>
                 )}
             </div>
-            {/* "Rezervovať" is look-only until the booking screen exists. */}
             <div className="flex flex-col gap-0.5 px-4 pt-3.5 pb-1">
-                <Button>{strings.map.reserve}</Button>
+                <Button onClick={()=>navigate("/spots/"+spot.id+"/book")}>{strings.map.reserve}</Button>
                 <Button variant="text" className="h-13" onClick={()=>navigate("/spots/"+spot.id)}>{strings.map.showDetail}</Button>
             </div>
         </BottomSheet>

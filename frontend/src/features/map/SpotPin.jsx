@@ -1,15 +1,16 @@
 import { useId } from "react";
 
 // The spot pin (design.md, Spot pin; mockup 16a): a white teardrop, an orange disc with a soft shade at the bottom and a white "P".
-// 40 x 48px, the tip is the bottom centre. Only drawing here: the tap target and the position belong to the caller.
-export default function SpotPin() {
+// 40 x 48px by default, the tip is the bottom centre. The booked pin (mockup 2e) is the same drawing at 50 x 60px.
+// Only drawing here: the tap target and the position belong to the caller.
+export default function SpotPin({ width = 40, height = 48 }) {
     // useId gives ":r1:"; colons are not safe inside url(#...).
     const shadeId = "pin-shade-" + useId().replaceAll(":", "");
 
     return (
         <svg
-            width="40"
-            height="48"
+            width={width}
+            height={height}
             viewBox="0 0 60 71.5"
             aria-hidden="true"
             className="block overflow-visible text-ink-nav drop-shadow-pin"
