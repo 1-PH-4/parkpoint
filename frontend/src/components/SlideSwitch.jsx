@@ -7,8 +7,8 @@ const THUMB_PX=48
 const TAP_PX=12       // moved less than this = a tap
 const COMMIT_RATIO=0.7  // dragged past 70% of the way = commit
 const FLICK_SPEED=0.5   // px per ms, the same value as the bottom sheet
-// Must match the duration classes below (duration-220).
-const COMMIT_MS=220
+// Must match the duration classes below (duration-120).
+const COMMIT_MS=120
 
 export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel}){
     const restProgress=checked?1:0
@@ -18,7 +18,7 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
     const onCommitRef=useRef(onCommit)
     // null = at rest; a number 0..1 = where the thumb is during a drag or while it travels to the other side.
     const [progress,setProgress]=useState(null)
-    // "drag": no transition (1:1 with the finger), "commit": 220ms ease-out, "back": 160ms ease-in.
+    // "drag": no transition (1:1 with the finger), "commit": 120ms ease-out, "back": 160ms ease-in.
     const [phase,setPhase]=useState("back")
     const [reduceMotion]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches)
 
@@ -84,7 +84,7 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
 
     // Only opacity and transform change, so the track color is a fading overlay.
     const motion=phase==="drag"?"":phase==="commit"
-        ?"motion-safe:duration-220 motion-safe:ease-out"
+        ?"motion-safe:duration-120 motion-safe:ease-out"
         :"motion-safe:duration-160 motion-safe:ease-in"
 
     return(

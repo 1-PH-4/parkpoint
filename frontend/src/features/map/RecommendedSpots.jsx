@@ -4,9 +4,10 @@ import { ImageRegular } from "@fluentui/react-icons";
 import { formatDistance } from "../../lib/distance";
 import { formatAmount } from "../../lib/formatPrice";
 import { strings } from "../../lib/strings";
+import { freeUntil } from "./filterSpots";
 
 // 110px high (design.md, Nearest-spot card): the photo is flush with the left edge and clipped by the card.
-// The width follows the row (screen width minus 12px left and 18px right padding = 360px at 390px), so 10px of the next card shows on any screen.
+// The width follows the row (screen width minus 18px padding on each side = 354px at 390px), so 10px of the next card shows on any screen.
 const card =
     "flex h-27.5 w-full items-center gap-3 overflow-hidden rounded-lg border border-border bg-surface pr-3 text-left shadow-map";
 
@@ -42,13 +43,16 @@ const SWIPE_RATIO = 0.2;
 const FLICK_SPEED = 0.4;
 // Below this many pixels a touch is still a tap on the card.
 const TAP_SLOP = 12;
-// The row is padded 12px left and 18px right and the cards are 8px apart, so one step = row width - 30 + 8.
-const stepOffset = "calc(100% - 22px)";
+// The row is padded 18px on each side and the cards are 8px apart, so one step = row width - 36 + 8.
+const stepOffset = "calc(100% - 28px)";
 
 export default function RecommendedSpots({
                                              status,
                                              items = [],
+                                             date,
                                              onSelect,
+                                             animate = false,
+                                             onIntroEnd,
                                          }) {
     const viewRef = useRef(null);
     const touch = useRef(null);
@@ -111,7 +115,7 @@ export default function RecommendedSpots({
 
         const dx = event.clientX - start.x;
         const speed = dx / Math.max(1, event.timeStamp - start.time);
-        const step = viewRef.current.clientWidth - 22;
+        const step = viewRef.current.clientWidth - 28;
         const forward = dx < -SWIPE_RATIO * step || speed < -FLICK_SPEED;
         const backward = dx > SWIPE_RATIO * step || speed > FLICK_SPEED;
 
@@ -140,14 +144,16 @@ export default function RecommendedSpots({
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
             onClickCapture={handleClickCapture}
-            className="pointer-events-auto touch-pan-y overflow-x-clip motion-safe:animate-row-in"
+            // Only the row's own entrance counts, not an animation that bubbles up from a child.
+            onAnimationEnd={(event) => event.target === event.currentTarget && onIntroEnd?.()}
+            className={"pointer-events-auto touch-pan-y overflow-x-clip" + (animate ? " motion-safe:animate-row-in" : "")}
         >
             <ul
                 aria-label={strings.map.recommended}
                 aria-busy={loading}
                 // The one inline style: Tailwind cannot express a value that changes while the finger moves.
                 style={{ transform: "translateX(calc(" + -current + " * " + stepOffset + " + " + dragX + "px))" }}
-                className={"flex gap-2 pl-3 pr-4.5 " + (dragging ? "" : "motion-safe:transition-transform motion-safe:duration-200")}
+                className={"flex gap-2 px-4.5 " + (dragging ? "" : "motion-safe:transition-transform motion-safe:duration-200")}
             >
                 {status === "ready" && items.map(({ spot, distance }, position) => (
                     <li
@@ -175,10 +181,10 @@ export default function RecommendedSpots({
                                     {spot.name}
                                 </span>
 
-                                {/* The mockup adds "· voľné do 20:00"; the spots have no free-until field yet, so only the distance is shown. */}
-                                {/* Weight 500, not 400: Inter 400 is not loaded (design.md, Open question 24). */}
-                                <span className="text-body-sm text-border-strong">
+                                {/* "voľné do" is the end of the spot's window on the chosen day; on a day without a window only the distance shows. */}
+                                <span className="text-body-sm text-ink-soft">
                                     {formatDistance(distance)}
+                                    {freeUntil(spot.availability, date) && " · " + strings.map.freeUntil + " " + freeUntil(spot.availability, date)}
                                 </span>
 
                                 <span className="flex items-baseline gap-1.5">

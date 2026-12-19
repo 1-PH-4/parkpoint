@@ -21,7 +21,7 @@ export function PredictionPill({active=false}){
 // The text is squeezed between the two buttons, so it can never go under the locate button.
 export default function MapControls({onLocate,locating,map,ready,children}){
     return(
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex flex-col gap-3">
+        <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex flex-col gap-2">
             <div className="flex items-center pl-1 pr-3">
             <MapAttribution map={map} ready={ready}/>
             <button

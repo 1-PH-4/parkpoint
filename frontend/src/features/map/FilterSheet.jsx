@@ -50,7 +50,7 @@ function dateText(date){
     return formatDay(iso,MOCK_NOW)
 }
 
-export default function FilterSheet({filters,onClose}){
+export default function FilterSheet({filters,onClosing,onClose}){
     const {draft,update,apply,reset,setDate,setFrom,setTo}=filters
     const text=strings.filters
     // Which picker window is open: null, "date", "from" or "to". Only one at a time.
@@ -107,6 +107,7 @@ export default function FilterSheet({filters,onClose}){
             titleAction={(close)=>(
                 <button type="button" onClick={()=>{reset();close()}} className="min-h-touch rounded-full px-4 text-button-sm text-ink active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">{text.clear}</button>
             )}
+            onClosing={onClosing}
             onClose={onClose}
         >
             {(close)=>(
