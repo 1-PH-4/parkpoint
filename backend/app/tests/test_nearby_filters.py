@@ -24,6 +24,7 @@ def test_nearby_results_match_frontend_mock_shape_and_hide_paused_spots(
         "capacity",
         "provider_type",
         "availability",
+        "weekly_windows",
         "photos",
     }
     assert items[0]["availability"].keys() == {"days", "from", "to", "windows"}
@@ -136,4 +137,12 @@ def test_nearby_endpoint_is_documented_in_openapi(nearby_client) -> None:
 
     assert docs_response.status_code == 200
     assert response.status_code == 200
-    assert "/api/spots/nearby" in response.json()["paths"]
+    paths = response.json()["paths"]
+    assert {
+        "/api/spots/nearby",
+        "/api/spots/{spot_id}/availability",
+        "/api/spots/{spot_id}/availability/weekly",
+        "/api/spots/{spot_id}/availability/one-off-windows",
+        "/api/spots/{spot_id}/availability/one-off-windows/{window_date}",
+        "/api/spots/{spot_id}/availability/blocks/{window_date}",
+    }.issubset(paths)
