@@ -3,11 +3,11 @@ import {
     LockClosedRegular, PersonRegular, RulerRegular,
 } from "@fluentui/react-icons";
 import { CarProfile } from "@phosphor-icons/react";
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Button from "../../components/Button";
 import { formatDistance } from "../../lib/distance";
+import useSavedSpots from "../../hooks/useSavedSpots";
 import { formatAmount } from "../../lib/formatPrice";
 import StickyBar from "../booking/StickyBar";
 import { strings } from "../../lib/strings";
@@ -34,8 +34,9 @@ function FactRow({icon:Icon,label,value}){
 // and the server does not send them yet either. `distance` is in metres, or null while the user position is unknown.
 export default function SpotDetail({spot,distance}){
     const navigate=useNavigate()
-    // The save button is look-only for now: the state lives here and nothing is stored.
-    const [saved,setSaved]=useState(false)
+    // The bookmark is the shared saved list: the same spots appear in Rezervácie, Uložené.
+    const {isSaved,toggle}=useSavedSpots()
+    const saved=isSaved(spot.id)
     const ProviderIcon=spot.provider_type==="business"?BuildingMultipleRegular:PersonRegular
 
     return(
@@ -49,7 +50,7 @@ export default function SpotDetail({spot,distance}){
                             type="button"
                             aria-label={saved?t.saved:t.save}
                             aria-pressed={saved}
-                            onClick={()=>setSaved(!saved)}
+                            onClick={()=>toggle(spot.id)}
                             className={"absolute top-3 right-3 flex size-10 items-center justify-center rounded-full "+"bg-surface "+(saved?"text-accent":"text-ink")+" before:absolute before:-inset-0.5 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"}
                         >
                             {saved?<BookmarkFilled fontSize={20} aria-hidden="true"/>:<BookmarkRegular fontSize={20} aria-hidden="true"/>}

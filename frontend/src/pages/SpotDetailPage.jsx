@@ -1,4 +1,3 @@
-import { MoreVerticalRegular } from "@fluentui/react-icons";
 import { Navigate, useParams } from "react-router-dom";
 
 import { mockSpots } from "../api/mock/spots";
@@ -24,20 +23,7 @@ export default function SpotDetailPage(){
 
     return(
         <div className="flex h-full flex-col bg-surface-muted motion-safe:animate-fade-up">
-            <DetailHeader
-                title={strings.spotDetail.title}
-                onBack={goBack}
-                right={
-                    <button
-                        type="button"
-                        aria-label={strings.spotDetail.options}
-                        aria-haspopup="menu"
-                        className="flex size-touch shrink-0 items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                    >
-                        <MoreVerticalRegular fontSize={24} aria-hidden="true"/>
-                    </button>
-                }
-            />
+            <DetailHeader title={strings.spotDetail.title} onBack={goBack}/>
             <div className="min-h-0 flex-1">
                 <SpotDetail spot={spot} distance={distance}/>
             </div>

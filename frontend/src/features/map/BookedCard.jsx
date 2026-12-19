@@ -2,6 +2,7 @@ import { LockClosedRegular, LocationArrowFilled } from "@fluentui/react-icons";
 import { useNavigate } from "react-router-dom";
 
 import Button from "../../components/Button";
+import { directionsUrl } from "../../lib/mapsLink";
 import { strings } from "../../lib/strings";
 import { formatTermLine } from "../booking/bookingFormat";
 
@@ -16,8 +17,7 @@ export default function BookedCard({reservation}){
     const navigate=useNavigate()
     const {address,position,entry_code:code,starts_at:start,ends_at:end}=reservation
     const endMin=minutesOf(end)+(end.slice(0,10)>start.slice(0,10)?1440:0)
-    // Google Maps wants "latitude,longitude"; our positions are [longitude, latitude].
-    const url="https://www.google.com/maps/dir/?api=1&destination="+position[1]+","+position[0]+"&travelmode=driving"
+    const url=directionsUrl(position)
 
     return(
         <article className="pointer-events-auto relative mx-3 flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-map">
