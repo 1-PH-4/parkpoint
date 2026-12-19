@@ -5,15 +5,17 @@ import OwnerChip from "./OwnerChip";
 
 // Header of a detail or form screen: a 56px row with back arrow, title, optional owner chip and `right` slot,
 // under the safe-area inset (the page draws under the iOS status bar).
-export default function DetailHeader({title,onBack,owner=false,right}){
+// `backDisabled` greys the back button out and ignores it (while a payment is processing).
+export default function DetailHeader({title,onBack,owner=false,right,backDisabled=false}){
     return(
         <header className="flex-none bg-surface pt-safe-top">
             <div className="flex h-14 items-center gap-1 px-1.5">
                 <button
                     type="button"
-                    onClick={onBack}
+                    onClick={backDisabled?undefined:onBack}
+                    aria-disabled={backDisabled||undefined}
                     aria-label={strings.common.back}
-                    className="flex size-touch shrink-0 items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    className={"flex size-touch shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(backDisabled?"opacity-35":"active:bg-surface-muted")}
                 >
                     <ChevronLeftRegular fontSize={24} aria-hidden="true"/>
                 </button>

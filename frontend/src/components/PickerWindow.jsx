@@ -13,7 +13,8 @@ export default function PickerWindow({label,onClose,children}){
     useLayoutEffect(()=>{
         const box=ref.current.getBoundingClientRect()
         const field=ref.current.parentElement.getBoundingClientRect()
-        const dialog=ref.current.parentElement.closest("[role='dialog']").getBoundingClientRect()
+        // Outside a sheet the screen itself is the limit.
+        const dialog=ref.current.parentElement.closest("[role='dialog']")?.getBoundingClientRect()??{top:0,bottom:window.innerHeight}
         setAbove(box.bottom>dialog.bottom&&field.top-dialog.top>box.height+6)
     },[])
 

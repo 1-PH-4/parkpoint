@@ -2,6 +2,9 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import AppLayout from "./components/AppLayout";
 // import BookingsPage from "./pages/BookingsPage";  // bookings disabled: re-enable together with the route below
+import BookingForm from "./features/booking/BookingForm";
+import BookingSummary from "./features/booking/BookingSummary";
+import BookingPage from "./pages/BookingPage";
 import EditProfilePage from "./pages/EditProfilePage";
 import MapPage from "./pages/MapPage";
 import NotificationsPage from "./pages/NotificationsPage";
@@ -30,6 +33,11 @@ export default function App(){
                 {/* Screens opened on top of a tab: no bottom navigation. */}
                 <Route element={<AppLayout nav={false}/>}>
                     <Route path="spots/:id" element={<SpotDetailPage/>}/>
+                    {/* Booking flow: the form (2b) and the summary (2c) share the term through the layout route. */}
+                    <Route path="spots/:id/book" element={<BookingPage/>}>
+                        <Route index element={<BookingForm/>}/>
+                        <Route path="summary" element={<BookingSummary/>}/>
+                    </Route>
                     <Route path="profile/edit" element={<EditProfilePage/>}/>
                     <Route path="owner/profile/edit" element={<EditProfilePage/>}/>
                     <Route path="notifications" element={<NotificationsPage/>}/>

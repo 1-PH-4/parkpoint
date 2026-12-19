@@ -1,5 +1,7 @@
 // Local demo data. Positions use [longitude, latitude].
 // Availability: the same time window on every listed day; if "to" is earlier than "from", it runs past midnight.
+// weekly_windows (mock only, optional): one window per weekday that overrides the shared one in the booking screens (api/availability.js).
+// Keep it consistent with `availability`, which the map filter and the recommended row still read.
 export const mockSpots = [
     {
         id: 1,
@@ -13,6 +15,7 @@ export const mockSpots = [
         capacity: 2,
         provider_type: "business",
         availability: { days: ["mon", "tue", "wed"], from: "17:00", to: "18:00" },
+        weekly_windows: { mon: { from: "17:00", to: "18:00" }, tue: { from: "17:00", to: "19:00" }, wed: { from: "17:00", to: "02:00" } },
         photos: ["/mock-images/kosice-1.jpeg", "/mock-images/kosice-2.jpeg", "/mock-images/kosice-3.jpeg"],
     },
     {
@@ -27,6 +30,7 @@ export const mockSpots = [
         capacity: 3,
         provider_type: "business",
         availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "06:00", to: "22:00" },
+        weekly_windows: { mon: { from: "06:00", to: "22:00" }, tue: { from: "06:00", to: "22:00" }, wed: { from: "06:00", to: "22:00" }, thu: { from: "06:00", to: "22:00" }, fri: { from: "06:00", to: "22:00" }, sat: { from: "08:00", to: "20:00" }, sun: { from: "08:00", to: "20:00" } },
         photos: ["/mock-images/spot-02.jpg"],
     },
     {
@@ -41,6 +45,7 @@ export const mockSpots = [
         capacity: 1,
         provider_type: "private",
         availability: { days: ["mon", "tue", "wed", "thu", "fri"], from: "07:00", to: "16:00" },
+        weekly_windows: { mon: { from: "07:00", to: "16:00" }, tue: { from: "07:00", to: "16:00" }, wed: { from: "07:00", to: "16:00" }, thu: { from: "07:00", to: "16:00" }, fri: { from: "07:00", to: "14:00" } },
         photos: ["/mock-images/spot-03.jpg"],
     },
     {
@@ -55,6 +60,7 @@ export const mockSpots = [
         capacity: 2,
         provider_type: "private",
         availability: { days: ["mon", "tue", "wed", "thu", "fri"], from: "08:00", to: "15:30" },
+        weekly_windows: { mon: { from: "08:00", to: "15:30" }, tue: { from: "08:00", to: "15:30" }, wed: { from: "08:00", to: "12:00" }, thu: { from: "08:00", to: "15:30" }, fri: { from: "08:00", to: "15:30" } },
         photos: ["/mock-images/spot-04.jpg"],
     },
     {
@@ -111,6 +117,7 @@ export const mockSpots = [
         capacity: 1,
         provider_type: "private",
         availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "08:00", to: "20:00" },
+        weekly_windows: { mon: { from: "08:00", to: "20:00" }, tue: { from: "08:00", to: "20:00" }, wed: { from: "08:00", to: "20:00" }, thu: { from: "08:00", to: "20:00" }, fri: { from: "08:00", to: "20:00" }, sat: { from: "10:00", to: "22:00" }, sun: { from: "10:00", to: "22:00" } },
         photos: ["/mock-images/spot-08.jpg"],
     },
     {
