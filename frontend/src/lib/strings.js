@@ -136,6 +136,8 @@ export const strings = {
         attribution: "Zdroje mapových údajov",
         showDetail: "Zobraziť detail",
         recommended: "Odporúčané miesta",
+        freeUntil: "voľné do",
+        city: "Košice",
         recommendedError: "Miesta sa nepodarilo načítať",
         recommendedUnavailable: "Odporúčané miesta nie sú dostupné.",
         locationDenied: "Prístup k polohe je zamietnutý. Povoľte ho v nastaveniach prehliadača.",

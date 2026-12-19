@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 
+import { MOCK_NOW } from "../../api/mock/now";
 import { distanceMeters } from "../../lib/distance";
 import { strings } from "../../lib/strings";
 import FilterSheet from "./FilterSheet";
@@ -11,6 +12,7 @@ import MapMessage from "./MapMessage";
 import RecommendedError from "./RecommendedError";
 import RecommendedSpots from "./RecommendedSpots";
 import SearchScreen from "./SearchScreen";
+import SpotPin from "./SpotPin";
 import SpotSheet from "./SpotSheet";
 import useCurrentPosition from "./useCurrentPosition";
 import useFilters from "./useFilters";
@@ -38,7 +40,7 @@ export default function SpotMap(){
     const recommendationPosition=searchedPlace?.position??userPosition
     const recommendationStatus=searchedPlace?"ready":positionStatus
 
-    // Nothing is filtered until the first "Použiť"; after that the applied filter controls the discs and the row.
+    // Nothing is filtered until the first "Použiť"; after that the applied filter controls the pins and the row.
     const visible=useMemo(()=>filterSpots(spots.spots,filters.applied),[spots.spots,filters.applied])
     const filterEmpty=spots.status==="ready"&&filters.applied!==null&&visible.length===0
 
@@ -54,6 +56,15 @@ export default function SpotMap(){
     const [searchOpen,setSearchOpen]=useState(false)
     const [filtersOpen,setFiltersOpen]=useState(false)
     const [selectedSpotId,setSelectedSpotId]=useState(null)
+    // A sheet stays mounted while it slides out; "closing" tells the rest of the screen it is already gone.
+    // The keys give every new open a fresh sheet, so a tap during a slide-out never reuses the closing one.
+    const [filtersClosing,setFiltersClosing]=useState(false)
+    const [spotClosing,setSpotClosing]=useState(false)
+    const [filtersKey,setFiltersKey]=useState(0)
+    const [spotKey,setSpotKey]=useState(0)
+    // The row slides in only the first time it appears, not every time a sheet closes.
+    const [rowIntro,setRowIntro]=useState(true)
+    const sheetOpen=(filtersOpen&&!filtersClosing)||(selectedSpotId!==null&&!spotClosing)
     // `key` changes on every request, so MapCanvas can re-fly to the same coordinates.
     const [focus,setFocus]=useState({position:null,key:0})
     const searchRef=useRef(null)
@@ -82,10 +93,21 @@ export default function SpotMap(){
     }
 
     const selectedSpot=spots.spots.find((spot)=>spot.id===selectedSpotId)
+    // The selected pin is drawn again above the scrim, with its tip on the spot. The map cannot be panned, so the place stays right.
+    const selectedPoint=selectedSpot&&mapState.instance?mapState.instance.project(selectedSpot.position):null
+
+    const selectSpot=(id)=>{
+        setSpotClosing(false)
+        setSpotKey((key)=>key+1)
+        setSelectedSpotId(id)
+    }
 
     const openFilters=()=>{
         setSelectedSpotId(null)
+        setSpotClosing(false)
         filters.open()
+        setFiltersClosing(false)
+        setFiltersKey((key)=>key+1)
         setFiltersOpen(true)
     }
 
@@ -99,7 +121,7 @@ export default function SpotMap(){
                     userPosition={userPosition}
                     focusPosition={focus.position}
                     focusKey={focus.key}
-                    onSpotClick={setSelectedSpotId}
+                    onSpotClick={selectSpot}
                     onMapState={setMapState}
                 />
                 {/* No header: the map fills the screen and the search row floats over it, below the status bar (safe area). */}
@@ -116,9 +138,16 @@ export default function SpotMap(){
                     </div>
                 </div>
                 <MapControls onLocate={locate} locating={location.status==="locating"} map={mapState.instance} ready={mapState.status==="ready"}>
-                    {!filtersOpen&&selectedSpotId===null&&spots.status==="error"&&<RecommendedError onRetry={spots.retry}/>}
-                    {!filtersOpen&&!filterEmpty&&selectedSpotId===null&&(spots.status==="ready"||spots.status==="loading")&&(
-                        <RecommendedSpots status={spots.status==="loading"?"loading":recommendationStatus} items={nearest} onSelect={setSelectedSpotId}/>
+                    {!sheetOpen&&spots.status==="error"&&<RecommendedError onRetry={spots.retry}/>}
+                    {!sheetOpen&&!filterEmpty&&(spots.status==="ready"||spots.status==="loading")&&(
+                        <RecommendedSpots
+                            status={spots.status==="loading"?"loading":recommendationStatus}
+                            items={nearest}
+                            date={filters.applied?.date??MOCK_NOW.slice(0,10)}
+                            onSelect={selectSpot}
+                            animate={rowIntro}
+                            onIntroEnd={()=>setRowIntro(false)}
+                        />
                     )}
                 </MapControls>
             </div>
@@ -126,12 +155,24 @@ export default function SpotMap(){
             {searchOpen&&(
                 <SearchScreen online={online} recent={recent} onClearRecent={clearRecent} onSelect={selectPlace} onClose={closeSearch}/>
             )}
-            {filtersOpen&&<FilterSheet filters={filters} onClose={()=>setFiltersOpen(false)}/>}
+            {filtersOpen&&(
+                <FilterSheet
+                    key={filtersKey}
+                    filters={filters}
+                    onClosing={()=>setFiltersClosing(true)}
+                    onClose={()=>{setFiltersOpen(false);setFiltersClosing(false)}}
+                />
+            )}
             {selectedSpot&&(
                 <SpotSheet
+                    key={spotKey}
                     spot={selectedSpot}
+                    pin={selectedPoint&&(
+                        <div className="absolute" style={{left:selectedPoint.x-20,top:selectedPoint.y-48}}><SpotPin/></div>
+                    )}
                     distance={recommendationPosition?distanceMeters(recommendationPosition,selectedSpot.position):null}
-                    onClose={()=>setSelectedSpotId(null)}
+                    onClosing={()=>setSpotClosing(true)}
+                    onClose={()=>{setSelectedSpotId(null);setSpotClosing(false)}}
                 />
             )}
         </section>

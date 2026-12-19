@@ -9,7 +9,7 @@ import MapMessage from "./MapMessage";
 import MapPositionMarkers from "./MapPositionMarkers";
 import useMapInstance from "./useMapInstance";
 import useMapCamera from "./useMapCamera";
-import { attachSpotLayers } from "./spotLayers";
+import SpotPins from "./SpotPins";
 import { isPosition } from "./mapPosition";
 
 const EMPTY_SPOTS = [];
@@ -102,29 +102,6 @@ export default function MapCanvas({
         searchElement,
     ]);
 
-    useEffect(() => {
-        if (
-            !instance ||
-            instance !== mapRef.current ||
-            mode !== "browse"
-        ) {
-            return;
-        }
-
-        const detach = attachSpotLayers(
-            instance,
-            spots,
-            containerRef.current,
-            onSpotClick,
-        );
-
-        return () => {
-            if (instance === mapRef.current) {
-                detach();
-            }
-        };
-    }, [instance, spots, mode, onSpotClick]);
-
     return (
         <>
             <div
@@ -147,6 +124,15 @@ export default function MapCanvas({
                     mode={mode}
                     userPosition={currentPosition}
                     bookedSpot={bookedSpot}
+                />
+            )}
+
+            {instance && mode === "browse" && (
+                <SpotPins
+                    map={instance}
+                    ready={status === "ready"}
+                    spots={spots}
+                    onSpotClick={onSpotClick}
                 />
             )}
 

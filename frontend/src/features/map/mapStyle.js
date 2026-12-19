@@ -56,9 +56,6 @@ export function getMapColors(container) {
         hillShadow: token("map-hill-shadow"),
         hillLight: token("map-hill-light"),
         hillAccent: token("map-hill-accent"),
-
-        spotFill: token("map-spot-fill"),
-        spotStroke: token("map-spot-stroke"),
     };
 }
 
@@ -573,9 +570,6 @@ export function getMapColors(container) {
         hillShadow: token("map-hill-shadow"),
         hillLight: token("map-hill-light"),
         hillAccent: token("map-hill-accent"),
-
-        spotFill: token("map-spot-fill"),
-        spotStroke: token("map-spot-stroke"),
     };
 }
 

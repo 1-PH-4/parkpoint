@@ -45,3 +45,13 @@ export function filterSpots(spots,filters){
         return fitsWindow(spot.availability,filters.date,from,to)
     })
 }
+
+// The end of the spot's availability window on the given day ("2026-12-14" -> "18:00"), or null when the spot has no window that day.
+// Used for "voľné do" on the recommended cards. Only a window that starts on that day counts.
+export function freeUntil(availability,date){
+    const weekday=DAYS[new Date(date+"T00:00:00Z").getUTCDay()]
+    const window=Array.isArray(availability.windows)
+        ? availability.windows.find((item)=>item.day===weekday)
+        : availability.days.includes(weekday)?availability:null
+    return window?window.to:null
+}

@@ -6,7 +6,7 @@ import { strings } from "../../lib/strings";
 // as a nearest-spot card, so the map controls above it do not move.
 export default function RecommendedError({onRetry}){
     return(
-        <div className="pointer-events-auto pl-3 pr-4.5 motion-safe:animate-row-in">
+        <div className="pointer-events-auto px-4.5 motion-safe:animate-row-in">
             <div role="alert" className="flex h-27.5 w-full items-center gap-3 overflow-hidden rounded-lg border border-border bg-surface pr-3 shadow-map">
                 <div className="flex w-28 shrink-0 items-center justify-center self-stretch bg-surface-muted">
                     <ErrorCircleRegular fontSize={32} aria-hidden="true" className="text-border-strong"/>

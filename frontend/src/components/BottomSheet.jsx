@@ -14,15 +14,20 @@ const CLOSE_MS=160
 
 // Generic modal sheet. It fills the closest "relative" parent, so anything outside that parent stays visible.
 // `handle` swaps the close X for a drag handle (drag down or tap the scrim to close). Without a `title`, pass `ariaLabel`.
-// The sheet slides in and out (design.md, Motion). `onClose` is called after the closing animation has finished.
+// The sheet slides in and out (design.md, Motion). `onClosing` is called once, when the closing starts (the parent can show
+// the screen underneath at once); `onClose` is called after the closing animation has finished (the parent removes the sheet).
 // `onDismiss` replaces closing for the scrim tap, Escape and a drag down: the parent decides what they do
 // (an open picker window closes instead of the sheet).
 // `children` can be a function that receives `close`, for a button inside the sheet that must close it with the animation.
 // `titleAction` (with `handle` and `title`) puts a node at the right of a left-aligned title; it can also be a function that receives `close`.
-export default function BottomSheet({title,ariaLabel,handle=false,titleAction,onDismiss,onClose,children}){
+// `bleed` (with `handle`, no title) lays the handle over the first child, which then reaches the top edge, and removes the body padding:
+// the spot sheet starts with a full-width photo. `overlay` is drawn above the scrim and under the sheet and takes no taps
+// (the selected pin of the spot sheet stays bright there).
+export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,overlay,titleAction,onDismiss,onClosing,onClose,children}){
     const dialogRef=useRef(null)
     const dragStart=useRef(null)
     const onCloseRef=useRef(onClose)
+    const onClosingRef=useRef(onClosing)
     const titleId=useId()
     const [dragY,setDragY]=useState(0)
     const [dragging,setDragging]=useState(false)
@@ -32,6 +37,7 @@ export default function BottomSheet({title,ariaLabel,handle=false,titleAction,on
 
     useEffect(()=>{
         onCloseRef.current=onClose
+        onClosingRef.current=onClosing
     })
 
     // On open: remember what had focus, move focus into the sheet, lock page scroll. On close: undo.
@@ -60,9 +66,10 @@ export default function BottomSheet({title,ariaLabel,handle=false,titleAction,on
         }
     },[phase])
 
-    // Tell the parent only when the sheet has left the screen.
+    // Tell the parent when the closing starts (every way of closing ends up here), and again when the sheet has left the screen.
     useEffect(()=>{
         if(phase!=="closing") return
+        onClosingRef.current?.()
         const timer=setTimeout(()=>onCloseRef.current(),reduceMotion?0:CLOSE_MS)
         return()=>clearTimeout(timer)
     },[phase,reduceMotion])
@@ -131,6 +138,7 @@ export default function BottomSheet({title,ariaLabel,handle=false,titleAction,on
         // While closing, taps pass through to the screen underneath.
         <div className={"absolute inset-0 z-30 flex flex-col justify-end pt-8"+(closing?" pointer-events-none":"")}>
             <div aria-hidden="true" onClick={dismiss}className={"absolute inset-0 bg-scrim "+scrimMotion+(phase==="open"?" opacity-100":" opacity-0")}/>
+            {overlay&&<div aria-hidden="true" className="pointer-events-none absolute inset-0">{overlay}</div>}
             <div
                 ref={dialogRef}
                 role="dialog"
@@ -140,7 +148,7 @@ export default function BottomSheet({title,ariaLabel,handle=false,titleAction,on
                 tabIndex={-1}
                 onKeyDown={handleKeyDown}
                 style={{transform}}
-                className={"relative mx-auto flex max-h-full w-full max-w-120 flex-col rounded-t-lg bg-surface shadow-sheet outline-none "+(dragging?"":motion)}
+                className={"relative mx-auto flex max-h-full w-full max-w-120 flex-col rounded-t-lg bg-surface shadow-sheet outline-none "+(bleed?"overflow-hidden ":"")+(dragging?"":motion)}
             >
                 {handle?(
                     // The drag gesture lives on this header only, never on the scrolling body.
@@ -149,9 +157,11 @@ export default function BottomSheet({title,ariaLabel,handle=false,titleAction,on
                         onPointerMove={moveDrag}
                         onPointerUp={endDrag}
                         onPointerCancel={endDrag}
-                        className="flex min-h-touch flex-none touch-none flex-col px-gutter pt-3"
+                        className={bleed
+                            ?"absolute inset-x-0 top-0 z-10 flex h-touch touch-none flex-col pt-2"
+                            :"flex min-h-touch flex-none touch-none flex-col px-gutter pt-3"}
                     >
-                        <div aria-hidden="true" className="mx-auto h-1.25 w-10 rounded-full bg-border-control"/>
+                        <div aria-hidden="true" className={"mx-auto h-1.25 w-10 rounded-full "+(bleed?"bg-handle-on-photo":"bg-border-control")}/>
                         {title&&(titleAction
                             ?(
                                 // Title at the left, an action at the right. The action stops pointer-down so a tap on it never starts a drag.
@@ -177,7 +187,7 @@ export default function BottomSheet({title,ariaLabel,handle=false,titleAction,on
                         </button>
                     </div>
                 )}
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-gutter pt-2 pb-4">
+                <div className={"min-h-0 flex-1 overflow-y-auto overscroll-contain "+(bleed?"":"px-gutter pt-2 pb-4")}>
                     {typeof children==="function"?children(close):children}
                 </div>
             </div>

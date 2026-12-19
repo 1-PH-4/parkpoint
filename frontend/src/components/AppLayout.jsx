@@ -2,6 +2,7 @@ import {
     CalendarCheckmarkFilled, CalendarCheckmarkRegular, DataBarVerticalFilled, DataBarVerticalRegular,
     LocationFilled, LocationRegular, MapFilled, MapRegular,
 } from "@fluentui/react-icons";
+import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 
 import useMode from "../hooks/useMode";
@@ -25,8 +26,21 @@ const ownerTabs=[
 // `nav={false}` is for screens opened on top of a tab (detail, edit profile, notifications): they have no bottom navigation.
 export default function AppLayout({nav=true}){
     const {owner}=useMode()
+    // The screen height ignores the on-screen keyboard: while a field has focus a resize is the keyboard opening,
+    // so the layout keeps its height and the bottom navigation stays where it is (the keyboard simply covers it).
+    const [height,setHeight]=useState(()=>window.innerHeight)
+    useEffect(()=>{
+        const onResize=()=>{
+            const tag=document.activeElement?.tagName
+            if(tag==='INPUT'||tag==='TEXTAREA') return
+            setHeight(window.innerHeight)
+        }
+        window.addEventListener('resize',onResize)
+        return()=>window.removeEventListener('resize',onResize)
+    },[])
     return(
-        <div className="mx-auto flex h-dvh w-full max-w-120 flex-col bg-surface">
+        // The one inline style: the height is measured in JavaScript.
+        <div style={{height}} className="mx-auto flex w-full max-w-120 flex-col bg-surface">
             <main className="relative min-h-0 flex-1">
                 {/* No key and no entrance animation: a mode switch changes only what differs between the modes. */}
                 <Outlet/>
