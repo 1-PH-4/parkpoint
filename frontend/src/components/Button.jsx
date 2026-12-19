@@ -7,6 +7,8 @@ import { SpinnerIosRegular } from "@fluentui/react-icons";
 // `busy` is the loading state: it keeps the colour, shows a spinner and ignores taps; `busyLabel` is what a screen reader hears.
 const variants={
     primary:"h-14 px-6 bg-accent text-on-accent text-button active:scale-95 disabled:bg-surface-muted disabled:text-ink-subtle disabled:active:scale-100",
+    // Only the final confirm of a destructive sheet (design.md, Buttons).
+    danger:"h-14 px-6 bg-danger text-on-danger text-button active:scale-95 disabled:bg-surface-muted disabled:text-ink-subtle disabled:active:scale-100",
     text:"min-h-touch px-4 text-ink text-button-sm active:bg-surface-muted disabled:text-ink-subtle"
 }
 

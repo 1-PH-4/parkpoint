@@ -16,16 +16,21 @@
   --color-ink-muted: #404040;
   --color-ink-subtle: #8a8a8a;
   --color-ink-soft: #737373;
+  --color-ink-placeholder: #a3a3a3;
   --color-ink-nav: #000000;
   --color-on-ink: #ffffff;
   --color-accent: #ff4d00;
   --color-on-accent: #ffffff;
   --color-success: #16a34a;
   --color-success-surface: #f0fdf4;
+  --color-success-on-dark: #22c55e;
   --color-on-success: #ffffff;
   --color-danger: #dc2626;
   --color-danger-surface: #fef2f2;
   --color-on-danger: #ffffff;
+  --color-ink-on-dark: #a3a3a3;
+  --color-line-on-dark: #333333;
+  --color-chip-on-photo: rgba(23, 23, 23, 0.72);
   --color-map-user-halo: rgba(23, 23, 23, 0.12);
   --color-map-pin-ground: rgba(23, 23, 23, 0.14);
   --color-pred-easy: rgba(22, 163, 74, 0.38);
@@ -42,6 +47,13 @@
   --text-title-lg: 26px;
   --text-title-lg--line-height: 32px;
   --text-title-lg--font-weight: 700;
+  --text-title-main: 32px;
+  --text-title-main--line-height: 38px;
+  --text-title-main--font-weight: 800;
+  /* 22/28/800: the month heading in História and the spot name on the ticket (design.md calls this size `title`). */
+  --text-title-section: 22px;
+  --text-title-section--line-height: 28px;
+  --text-title-section--font-weight: 800;
   --text-title: 24px;
   --text-title--line-height: 30px;
   --text-title--font-weight: 700;
@@ -84,6 +96,16 @@
   --text-wheel: 20px;
   --text-wheel--line-height: 24px;
   --text-wheel--font-weight: 500;
+  --text-micro: 11px;
+  --text-micro--line-height: 14px;
+  --text-micro--font-weight: 700;
+  --text-num-photo: 20px;
+  --text-num-photo--line-height: 26px;
+  --text-num-photo--font-weight: 800;
+  /* The remaining time on the active ticket: design.md calls it num-hero; kept apart because the owner's income card still uses the old num-hero. */
+  --text-num-ticket: 44px;
+  --text-num-ticket--line-height: 46px;
+  --text-num-ticket--font-weight: 800;
   --text-num-hero: 36px;
   --text-num-hero--line-height: 42px;
   --text-num-hero--font-weight: 600;
@@ -117,6 +139,8 @@
   --radius-sm: 12px;
   --radius-md: 16px;
   --radius-lg: 20px;
+  --radius-thumb: 14px; /* the 52px thumbnail in História (2.0 mockup) */
+  --radius-photo: 26px;
   --radius-xl: 28px;
   --radius-full: 9999px;
 
@@ -127,7 +151,20 @@
   --shadow-switch-thumb: 0 1px 3px rgba(0, 0, 0, 0.10), 0 3px 8px rgba(0, 0, 0, 0.08);
   --shadow-switch-on: 0 2px 4px rgba(0, 0, 0, 0.18), 0 8px 18px rgba(0, 0, 0, 0.16);
 
+  /* The active ticket: a filter, because a box-shadow would also fill the notches. Values from the 2.0 mockup. */
+  --drop-shadow-ticket: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.10)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.16));
+  --shadow-photo-button: 0 2px 8px rgba(0, 0, 0, 0.18); /* the white round button on a photo card (Uložené) */
   --drop-shadow-pin: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.12)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.10));
+
+  --tracking-code: 0.32em;
+  --tracking-micro: 0.12em;
+  --tracking-plate: 0.04em;
+  --tracking-name: -0.01em;
+  --tracking-section: -0.015em;
+  --tracking-day: -0.02em;
+  --tracking-hero: -0.03em;
+
+  --ease-stack: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --font-*: initial;
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -165,6 +202,11 @@
 /* Darkens the lower part of a photo so white text on it is readable (design.md, photo-fade). */
 @utility bg-photo-fade {
   background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.55) 70%, rgba(0, 0, 0, 0.88) 100%);
+}
+
+/* The lighter fade of a 208px photo card (Uložené): 0 to 0.70 over the lower 55 %. */
+@utility bg-photo-fade-card {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.7) 100%);
 }
 
 @utility scrollbar-none {
