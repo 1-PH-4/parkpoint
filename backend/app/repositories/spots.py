@@ -6,6 +6,10 @@ from app.mock.spots import MOCK_SPOTS
 
 
 class SpotRepository(Protocol):
+    async def get_by_id(self, spot_id: int) -> Spot | None: ...
+
+    async def save(self, spot: Spot) -> None: ...
+
     async def find_candidates(
         self,
         *,
@@ -31,7 +35,13 @@ class SpotRepository(Protocol):
 
 class MemorySpotRepository:
     def __init__(self, spots: tuple[Spot, ...] = MOCK_SPOTS) -> None:
-        self._spots = spots
+        self._spots = {spot.id: spot for spot in spots}
+
+    async def get_by_id(self, spot_id: int) -> Spot | None:
+        return self._spots.get(spot_id)
+
+    async def save(self, spot: Spot) -> None:
+        self._spots[spot.id] = spot
 
     async def find_candidates(
         self,
@@ -45,7 +55,7 @@ class MemorySpotRepository:
         vehicle_height_cm: float | None,
     ) -> list[Spot]:
         candidates = []
-        for spot in self._spots:
+        for spot in self._spots.values():
             if not spot.is_active:
                 continue
             if price_from is not None and spot.price < price_from:

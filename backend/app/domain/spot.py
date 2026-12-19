@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime, time
+from datetime import date, datetime, time
 from typing import Literal
 
 SpotType = Literal["outdoor", "covered"]
@@ -25,6 +25,13 @@ class DayAvailability:
 @dataclass(frozen=True)
 class WeeklyAvailability:
     windows: tuple[DayAvailability, ...]
+
+
+@dataclass(frozen=True)
+class OneOffAvailability:
+    date: date
+    starts_at: time
+    ends_at: time
 
 
 @dataclass(frozen=True)
@@ -54,5 +61,7 @@ class Spot:
     provider_type: ProviderType
     availability: WeeklyAvailability
     photos: tuple[str, ...]
+    one_off_windows: tuple[OneOffAvailability, ...] = ()
+    blocked_dates: tuple[date, ...] = ()
     is_active: bool = True
     confirmed_bookings: tuple[ConfirmedBooking, ...] = ()

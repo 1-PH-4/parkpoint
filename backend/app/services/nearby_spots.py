@@ -1,50 +1,11 @@
 from datetime import UTC, datetime, timedelta
-from zoneinfo import ZoneInfo
 
 from app.domain.geo import haversine_m
 from app.domain.spot import Spot
 from app.repositories.spots import SpotRepository
 from app.schemas.nearby import NearbySpotQuery
 from app.schemas.spot import SpotPublic
-
-_LOCAL_ZONE = ZoneInfo("Europe/Bratislava")
-_WEEKDAY_INDEX = {
-    "mon": 0,
-    "tue": 1,
-    "wed": 2,
-    "thu": 3,
-    "fri": 4,
-    "sat": 5,
-    "sun": 6,
-}
-
-
-def _is_scheduled(spot: Spot, instant: datetime) -> bool:
-    local = instant.astimezone(_LOCAL_ZONE)
-    minute = local.hour * 60 + local.minute + local.second / 60
-    schedules = {
-        _WEEKDAY_INDEX[window.day]: window
-        for window in spot.availability.windows
-    }
-    today = local.weekday()
-    current_window = schedules.get(today)
-    if current_window:
-        start = current_window.starts_at.hour * 60 + current_window.starts_at.minute
-        end = current_window.ends_at.hour * 60 + current_window.ends_at.minute
-        if end > start and start <= minute < end:
-            return True
-        if end < start and minute >= start:
-            return True
-
-    previous_day = (today - 1) % 7
-    previous_window = schedules.get(previous_day)
-    if previous_window is not None:
-        start = previous_window.starts_at.hour * 60 + previous_window.starts_at.minute
-        end = previous_window.ends_at.hour * 60 + previous_window.ends_at.minute
-        if end < start and minute < end:
-            return True
-
-    return False
+from app.services.availability_rules import is_scheduled
 
 
 def is_spot_available(spot: Spot, start: datetime, end: datetime) -> bool:
@@ -59,9 +20,9 @@ def is_spot_available(spot: Spot, start: datetime, end: datetime) -> bool:
     slot_start = start_utc
     while slot_start < end_utc:
         slot_end = min(slot_start + timedelta(minutes=30), end_utc)
-        if not _is_scheduled(spot, slot_start):
+        if not is_scheduled(spot, slot_start):
             return False
-        if not _is_scheduled(spot, slot_end - timedelta(microseconds=1)):
+        if not is_scheduled(spot, slot_end - timedelta(microseconds=1)):
             return False
 
         overlapping_bookings = sum(
