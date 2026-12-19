@@ -1,4 +1,4 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 
 import { distanceMeters } from "../../lib/distance";
 import { getLocationSnapshot } from "../map/locationStore";
@@ -11,7 +11,8 @@ import useVehicles from "./useVehicles";
 export default function BookingFlow({spot}){
     const online=useOnline()
     const booking=useBooking(spot)
-    const vehicles=useVehicles(online)
+    // "Rezervovať znova" passes the plate of the old reservation in the navigation state; the term is never passed.
+    const vehicles=useVehicles(online,useLocation().state?.vehiclePlate)
     // Only read: this flow never asks for the location itself.
     const position=getLocationSnapshot().position
     const distance=position?distanceMeters(position,spot.position):null

@@ -13,7 +13,7 @@ import BottomNav from "./BottomNav";
 // Tabs of each mode, left to right. The main tab is always in the centre.
 // Profil shows the user's avatar; when the tab is active it gets an orange ring (and the bar).
 const customerTabs=[
-    {to:"/bookings",label:strings.nav.bookings,icon:CalendarCheckmarkRegular,activeIcon:CalendarCheckmarkFilled,disabled:true},
+    {to:"/bookings",label:strings.nav.bookings,icon:CalendarCheckmarkRegular,activeIcon:CalendarCheckmarkFilled},
     {to:"/map",label:strings.nav.map,icon:MapRegular,activeIcon:MapFilled},
     {to:"/profile",label:strings.nav.profile,icon:Avatar,activeIcon:ActiveAvatar},
 ]

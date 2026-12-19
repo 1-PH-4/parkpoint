@@ -1,7 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import AppLayout from "./components/AppLayout";
-// import BookingsPage from "./pages/BookingsPage";  // bookings disabled: re-enable together with the route below
+import BookingDetailPage from "./pages/BookingDetailPage";
+import BookingsPage from "./pages/BookingsPage";
 import BookingForm from "./features/booking/BookingForm";
 import BookingSummary from "./features/booking/BookingSummary";
 import BookingPage from "./pages/BookingPage";
@@ -22,9 +23,7 @@ export default function App(){
                 <Route element={<AppLayout/>}>
                     <Route index element={<Navigate to="/map" replace/>}/>
                     <Route path="map" element={<MapPage/>}/>
-                    {/* Bookings disabled for now. To re-enable: restore the BookingsPage import, swap in the commented route, and remove `disabled:true` in AppLayout. */}
-                    <Route path="bookings" element={<Navigate to="/map" replace/>}/>
-                    {/* <Route path="bookings" element={<BookingsPage/>}/> */}
+                    <Route path="bookings" element={<BookingsPage/>}/>
                     <Route path="profile" element={<ProfilePage/>}/>
                     <Route path="owner" element={<OwnerOverviewPage/>}/>
                     <Route path="owner/spots" element={<OwnerSpotsPage/>}/>
@@ -32,6 +31,7 @@ export default function App(){
                 </Route>
                 {/* Screens opened on top of a tab: no bottom navigation. */}
                 <Route element={<AppLayout nav={false}/>}>
+                    <Route path="bookings/:id" element={<BookingDetailPage/>}/>
                     <Route path="spots/:id" element={<SpotDetailPage/>}/>
                     {/* Booking flow: the form (2b) and the summary (2c) share the term through the layout route. */}
                     <Route path="spots/:id/book" element={<BookingPage/>}>

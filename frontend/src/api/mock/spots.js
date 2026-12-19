@@ -40,7 +40,7 @@ export const mockSpots = [
         price: 0.8,
         district: "KVP",
         spot_type: "outdoor",
-        entry_method: "free",
+        entry_method: "code",
         max_vehicle_height_cm: null,
         capacity: 1,
         provider_type: "private",
