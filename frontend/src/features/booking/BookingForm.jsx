@@ -26,11 +26,12 @@ export default function BookingForm(){
     const {term,intervals,taken,price}=booking
     const navigate=useNavigate()
     const goBack=useBack("/spots/"+spot.id)
-    const [open,setOpen]=useState(null) // "date" | "from" | "to"
+    const [open,setOpen]=useState(null) // "from" | "to" (the sheets)
+    const [dateState,setDateState]=useState("closed") // "closed" | "open" | "closing": the date window stays mounted while it plays out
     const dateField=useRef(null)
 
     const closeDate=()=>{
-        setOpen(null)
+        setDateState("closing")
         dateField.current?.focus()
     }
 
@@ -60,9 +61,9 @@ export default function BookingForm(){
                 <section className="flex flex-col gap-3">
                     <h2 className="text-heading">{t.term}</h2>
                     <div className="relative">
-                        <TermField label={t.date} value={formatTermDate(term.date)} open={open==="date"} fieldRef={dateField} onClick={()=>setOpen(open==="date"?null:"date")}/>
-                        {open==="date"&&(
-                            <PickerWindow label={t.datePicker} onClose={closeDate}>
+                        <TermField label={t.date} value={formatTermDate(term.date)} open={dateState==="open"} fieldRef={dateField} onClick={()=>setDateState(dateState==="open"?"closing":"open")}/>
+                        {dateState!=="closed"&&(
+                            <PickerWindow label={t.datePicker} onClose={closeDate} closing={dateState==="closing"} onExited={()=>setDateState("closed")}>
                                 <DatePicker
                                     bare
                                     value={term.date}

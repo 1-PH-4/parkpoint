@@ -41,7 +41,8 @@ export async function payReservation({ spot, term, vehicle, attemptId }) {
     const stillFree = bookableStarts(intervals).includes(term.from) && bookableEnds(intervals, term.from).includes(term.to);
     if (!stillFree) throw Object.assign(new Error("Term taken"), { code: "taken" });
 
-    const secret = mockExactLocations[spot.id] ?? mockExactLocations[1];
+    // A spot without its own entry gets its own listed position (never another spot's address): mock only, the real server knows the exact point.
+    const secret = mockExactLocations[spot.id] ?? { address: spot.district + ", Košice", position: spot.position, entry_code: "0000" };
     const startsAt = term.date + "T" + toTime(term.from) + ":00+01:00";
     const endDate = term.to > 1440 ? addDay(term.date) : term.date;
     const endsAt = endDate + "T" + toTime(term.to) + ":00+01:00";
