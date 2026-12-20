@@ -26,3 +26,6 @@ export const hasBookableWindow=(calendar,date)=>
 
 // The ring in the month grid: a confirmed reservation starts on the date.
 export const hasReservation=(spotId,date)=>getConfirmedReservations(spotId).some((r)=>localDate(r.starts_at)===date)
+
+// A weekly schedule { mon..sun: {from,to} or null } as the list [{day,from,to}] the store takes (PUT .../availability/weekly).
+export const windowsOf=(week)=>WEEK_KEYS.filter((key)=>week[key]).map((key)=>({day:key,...week[key]}))

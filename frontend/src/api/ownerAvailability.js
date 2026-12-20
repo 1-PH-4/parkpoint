@@ -44,6 +44,13 @@ const save = (spotId, calendar) => {
     return calendar;
 };
 
+// The calendar of a spot that was just published: the weekly windows of the wizard draft, nothing else (a new spot has no
+// one-off windows or blocks). No windows at all gives the empty calendar, so 5c, 5d and 5e work for the new spot at once.
+export function setSpotAvailability(spotId, weekly) {
+    const weeklyWindows = Object.fromEntries(WEEK_KEYS.map((key) => [key, weekly?.[key] ?? null]));
+    save(spotId, { weekly_windows: weeklyWindows, one_off_windows: [], blocked_dates: [] });
+}
+
 // The weekly schedule the owner is editing in Dostupnosť but has not saved yet: { mon..sun: {from,to} or null } per spot.
 // While it exists, the owner calendar (5e) shows and checks against the calendar as it will be after the save (the weekly
 // windows of the draft, and without the blocks and one-off windows that save would drop). The saved calendar is never changed by it.

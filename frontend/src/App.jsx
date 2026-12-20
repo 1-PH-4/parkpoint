@@ -5,6 +5,13 @@ import BookingDetailPage from "./pages/BookingDetailPage";
 import BookingsPage from "./pages/BookingsPage";
 import BookingForm from "./features/booking/BookingForm";
 import BookingSummary from "./features/booking/BookingSummary";
+import AddSpotAvailabilityPage from "./pages/AddSpotAvailabilityPage";
+import AddSpotDetailsPage from "./pages/AddSpotDetailsPage";
+import AddSpotEntryPage from "./pages/AddSpotEntryPage";
+import AddSpotLocationPage from "./pages/AddSpotLocationPage";
+import AddSpotPage from "./pages/AddSpotPage";
+import AddSpotPhotosPage from "./pages/AddSpotPhotosPage";
+import AddSpotPricePage from "./pages/AddSpotPricePage";
 import BookingPage from "./pages/BookingPage";
 import EditProfilePage from "./pages/EditProfilePage";
 import MapPage from "./pages/MapPage";
@@ -40,6 +47,16 @@ export default function App(){
                 <Route element={<AppLayout nav={false}/>}>
                     <Route path="bookings/:id" element={<BookingDetailPage/>}/>
                     <Route path="owner/reservations/:id" element={<OwnerReservationPage/>}/>
+                    {/* Pridať miesto: one layout route holds the draft, the steps are its children. "new" is matched before ":id". */}
+                    <Route path="owner/spots/new" element={<AddSpotPage/>}>
+                        <Route index element={<Navigate to="location" replace/>}/>
+                        <Route path="location" element={<AddSpotLocationPage/>}/>
+                        <Route path="details" element={<AddSpotDetailsPage/>}/>
+                        <Route path="entry" element={<AddSpotEntryPage/>}/>
+                        <Route path="photos" element={<AddSpotPhotosPage/>}/>
+                        <Route path="price" element={<AddSpotPricePage/>}/>
+                        <Route path="availability" element={<AddSpotAvailabilityPage/>}/>
+                    </Route>
                     <Route path="owner/spots/:id/edit" element={<OwnerSpotEditPage/>}/>
                     <Route path="owner/spots/:id/photos" element={<OwnerSpotPhotosPage/>}/>
                     <Route path="owner/spots/:id/code" element={<OwnerSpotCodePage/>}/>

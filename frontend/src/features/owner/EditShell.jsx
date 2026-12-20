@@ -16,7 +16,9 @@ const t=strings.owner
 // `missing` (the spot does not exist) swaps the body for the error state and hides the bar.
 // `owner` adds the "Majiteľ" chip to the header (the availability screens have it, 15a-c do not); `saveLabel` replaces "Uložiť".
 // `sheet` is a BottomSheet to draw over the whole screen: it must sit directly in the root, which is "relative" for that reason.
-export default function EditShell({title,onBack,onSave,saveLabel=t.saveLabel,saveDisabled=false,draftKey,missing=false,owner=false,sheet,children}){
+// The add-a-spot wizard uses the same frame: `header` replaces the detail header (the wizard has its own, with the progress segments)
+// and `onSaved` is where a successful save goes when that is not "back" (the next step, or the end of the flow).
+export default function EditShell({title,onBack,onSave,onSaved,header,saveLabel=t.saveLabel,saveDisabled=false,draftKey,missing=false,owner=false,sheet,children}){
     const [busy,setBusy]=useState(false)
     const [failed,setFailed]=useState(null) // {key,text}
     const shown=failed&&failed.key===draftKey?failed:null
@@ -26,7 +28,8 @@ export default function EditShell({title,onBack,onSave,saveLabel=t.saveLabel,sav
         setBusy(true)
         try{
             await onSave()
-            onBack()
+            const done=onSaved??onBack
+            done()
             return
         }catch(error){
             setFailed({key,text:conflictMessage(error)??t.saveError})
@@ -36,7 +39,7 @@ export default function EditShell({title,onBack,onSave,saveLabel=t.saveLabel,sav
 
     return(
         <div className="relative flex h-full flex-col bg-surface-muted motion-safe:animate-fade-up">
-            <DetailHeader title={title} onBack={onBack} owner={owner}/>
+            {header??<DetailHeader title={title} onBack={onBack} owner={owner}/>}
             <div className="min-h-0 flex-1 overflow-y-auto">{missing?<ErrorState message={strings.owner.edit.notFound}/>:children}</div>
             {!missing&&(
                 <div className="flex flex-none flex-col gap-3 border-t border-border bg-surface p-4">
