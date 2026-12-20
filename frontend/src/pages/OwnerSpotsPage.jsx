@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { LocationRegular } from "@fluentui/react-icons";
 
 import Button from "../components/Button";
@@ -15,9 +16,10 @@ const t=strings.owner
 
 // Moje miesta (owner), 5a and 5b: the owner's listings, the row menu (Upraviť / Vymazať) and the pinned "Pridať miesto".
 // The list comes from the owner-spots store, so an edit made on another screen shows here at once.
-// "Pridať miesto" belongs to the add-a-spot flow (section 6) and does nothing yet.
+// "Pridať miesto" opens the add-a-spot wizard (section 6); a published spot appears in this list.
 export default function OwnerSpotsPage(){
     const online=useOnline()
+    const navigate=useNavigate()
     const {spots,status,retry}=useOwnerSpots()
     const [menuId,setMenuId]=useState(null)
     const [deleting,setDeleting]=useState(null)
@@ -52,7 +54,7 @@ export default function OwnerSpotsPage(){
             {!online&&<OfflineBanner>{t.offline}</OfflineBanner>}
             <div className="min-h-0 flex-1 overflow-y-auto">{body}</div>
             <div className="flex flex-none flex-col border-t border-border bg-surface p-4">
-                <Button>{t.addSpot}</Button>
+                <Button onClick={()=>navigate("/owner/spots/new")}>{t.addSpot}</Button>
             </div>
             {deleting&&<DeleteSpotSheet spot={deleting} onClose={()=>setDeleting(null)}/>}
         </div>
