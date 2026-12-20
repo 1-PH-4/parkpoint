@@ -40,6 +40,35 @@
   --color-scrim: rgba(23, 23, 23, 0.40);
   --color-on-photo-muted: rgba(255, 255, 255, 0.78);
   --color-handle-on-photo: rgba(255, 255, 255, 0.70);
+  /* Card backgrounds of Moje vozidlá and Platobné metódy (2.0 mockup, sections 8 and 9): from / to of a 135deg gradient.
+     White text on the lightest stop has a contrast of at least 5.4 (see lib/cardGradient.js). */
+  --color-card-indigo-from: #3730a3;
+  --color-card-indigo-to: #1e1b4b;
+  --color-card-teal-from: #0f766e;
+  --color-card-teal-to: #134e4a;
+  --color-card-forest-from: #166534;
+  --color-card-forest-to: #052e16;
+  --color-card-burgundy-from: #9f1239;
+  --color-card-burgundy-to: #4c0519;
+  --color-card-ocean-from: #0369a1;
+  --color-card-ocean-to: #082f49;
+  --color-card-plum-from: #7e22ce;
+  --color-card-plum-to: #3b0764;
+  --color-card-slate-from: #475569;
+  --color-card-slate-to: #0f172a;
+  --color-card-umber-from: #92400e;
+  --color-card-umber-to: #451a03;
+  --color-card-emerald-from: #047857;
+  --color-card-emerald-to: #022c22;
+  --color-card-magenta-from: #a21caf;
+  --color-card-magenta-to: #4a044e;
+  /* The two payment cards of the mockup keep their drawn colours: Visa 4242 (black) and Mastercard 8817 (charcoal). */
+  --color-card-black-from: #2a2a2a;
+  --color-card-black-to: #0a0a0a;
+  --color-card-charcoal-from: #404040;
+  --color-card-charcoal-to: #262626;
+  /* The pale circle in the corner of a payment card. */
+  --color-card-sheen: rgba(255, 255, 255, 0.06);
 
   --text-*: initial;
   --text-display: 30px;
@@ -211,6 +240,45 @@
 /* The lighter fade of a 208px photo card (Uložené): 0 to 0.70 over the lower 55 %. */
 @utility bg-photo-fade-card {
   background-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.7) 100%);
+}
+
+/* The ten card gradients (sections 8 and 9), 135 degrees as the drawn cards. One utility each, used by lib/cardGradient.js. */
+@utility bg-card-indigo {
+  background-image: linear-gradient(135deg, var(--color-card-indigo-from), var(--color-card-indigo-to));
+}
+@utility bg-card-teal {
+  background-image: linear-gradient(135deg, var(--color-card-teal-from), var(--color-card-teal-to));
+}
+@utility bg-card-forest {
+  background-image: linear-gradient(135deg, var(--color-card-forest-from), var(--color-card-forest-to));
+}
+@utility bg-card-burgundy {
+  background-image: linear-gradient(135deg, var(--color-card-burgundy-from), var(--color-card-burgundy-to));
+}
+@utility bg-card-ocean {
+  background-image: linear-gradient(135deg, var(--color-card-ocean-from), var(--color-card-ocean-to));
+}
+@utility bg-card-plum {
+  background-image: linear-gradient(135deg, var(--color-card-plum-from), var(--color-card-plum-to));
+}
+@utility bg-card-slate {
+  background-image: linear-gradient(135deg, var(--color-card-slate-from), var(--color-card-slate-to));
+}
+@utility bg-card-umber {
+  background-image: linear-gradient(135deg, var(--color-card-umber-from), var(--color-card-umber-to));
+}
+@utility bg-card-emerald {
+  background-image: linear-gradient(135deg, var(--color-card-emerald-from), var(--color-card-emerald-to));
+}
+@utility bg-card-magenta {
+  background-image: linear-gradient(135deg, var(--color-card-magenta-from), var(--color-card-magenta-to));
+}
+
+@utility bg-card-black {
+  background-image: linear-gradient(135deg, var(--color-card-black-from), var(--color-card-black-to));
+}
+@utility bg-card-charcoal {
+  background-image: linear-gradient(135deg, var(--color-card-charcoal-from), var(--color-card-charcoal-to));
 }
 
 /* The 1.5px edge of the price recommendation in Pridať miesto (design.md); Tailwind has no half-pixel border width. */

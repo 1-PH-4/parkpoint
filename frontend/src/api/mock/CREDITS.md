@@ -22,3 +22,4 @@ Mock photos are served from `frontend/public/mock-images/`.
 | spot-18.jpg | Pexels | Pexels License | https://www.pexels.com/photo/5589330/ |
 | spot-19.jpg | Pexels | Pexels License | https://www.pexels.com/photo/7996765/ |
 | spot-20.jpg | 27A2X00107 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:2016-Carport.jpg |
+| user-profile.jpg | unknown, supplied by the team | license not confirmed: check before publishing | none (a PNG portrait cropped to head and shoulders, 512 px square JPEG) |

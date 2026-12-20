@@ -31,16 +31,21 @@ function timeLabel(iso){
     return formatShortDate(iso)
 }
 
-// Title and text are each one line, cut with an ellipsis when they do not fit (specification, section 18).
-export default function NotificationCard({notification}){
+// One notification (10a, 10b; unread and read as in 11i): the icon in a round muted disc, title and text each on one line
+// (cut with an ellipsis, specification section 18), the time and, when unread, the orange dot. A tap marks it read; the
+// mockup draws no target, so it opens nothing.
+export default function NotificationCard({notification,onRead}){
     const Icon=icons[notification.kind]??AlertRegular
     const unread=!notification.is_read
     return(
         <button
             type="button"
-            className="flex min-h-18 w-full items-start gap-3 rounded-lg border border-border bg-surface p-4 text-left shadow-card active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            onClick={onRead}
+            className="flex min-h-19 w-full items-center gap-3 rounded-lg border border-border bg-surface p-3.5 text-left shadow-map active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
-            <Icon fontSize={24} aria-hidden="true" className="shrink-0 text-ink-muted"/>
+            <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-muted">
+                <Icon fontSize={22}/>
+            </span>
             <span className="flex min-w-0 flex-1 flex-col">
                 <span className={"truncate text-body "+(unread?"font-bold":"")}>{notification.title}</span>
                 <span className="truncate text-body-sm text-ink-muted">{notification.body}</span>

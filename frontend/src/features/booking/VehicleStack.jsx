@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { CheckmarkRegular, ChevronDownRegular } from "@fluentui/react-icons";
 
+import CarIcon from "../../components/CarIcon";
+import { cardGradientClass } from "../../lib/cardGradient";
 import { strings } from "../../lib/strings";
 
 const t=strings.booking
@@ -19,7 +21,10 @@ function VehicleCard({vehicle,style,expanded,selected,onClick}){
             style={style}
             className={"absolute inset-x-0 flex h-23 origin-bottom items-stretch gap-3.5 overflow-hidden rounded-lg bg-surface pr-4 text-left shadow-map "+"border-2 "+(expanded&&selected?"border-border-selected":"border-border")+" motion-safe:transition motion-safe:duration-300 motion-safe:ease-out"}
         >
-            <img src={vehicle.photo} alt="" className="w-30 flex-none object-cover"/>
+            {vehicle.photo
+                ?<img src={vehicle.photo} alt="" className="w-30 flex-none object-cover"/>
+                // A vehicle without a photo has the colour stored with it and a car icon.
+                :<span className={"flex w-30 flex-none items-center justify-center text-on-ink "+cardGradientClass(vehicle.card_gradient)}><CarIcon size={32} aria-hidden="true"/></span>}
             <span className="flex min-w-0 flex-1 flex-col items-start justify-center gap-1">
                 <span className="text-subhead font-bold">{vehicle.name}</span>
                 <span className="flex items-center gap-2 text-label-sm">

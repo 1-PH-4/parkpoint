@@ -14,11 +14,11 @@ const t=strings.owner
 // with no message; on failure it shows the error in the 11i message block. `draftKey` is any string that changes whenever the draft
 // changes: the error is shown only for the draft it belongs to, so it disappears as soon as the owner edits again.
 // `missing` (the spot does not exist) swaps the body for the error state and hides the bar.
-// `owner` adds the "Majiteľ" chip to the header (the availability screens have it, 15a-c do not); `saveLabel` replaces "Uložiť".
+// `owner` adds the "Majiteľ" chip to the header (the availability screens have it, 15a-c do not); `saveLabel` replaces "Uložiť"; `saveError` and `notFound` replace the text of the error block and of the missing state.
 // `sheet` is a BottomSheet to draw over the whole screen: it must sit directly in the root, which is "relative" for that reason.
 // The add-a-spot wizard uses the same frame: `header` replaces the detail header (the wizard has its own, with the progress segments)
 // and `onSaved` is where a successful save goes when that is not "back" (the next step, or the end of the flow).
-export default function EditShell({title,onBack,onSave,onSaved,header,saveLabel=t.saveLabel,saveDisabled=false,draftKey,missing=false,owner=false,sheet,children}){
+export default function EditShell({title,onBack,onSave,onSaved,header,saveLabel=t.saveLabel,saveDisabled=false,saveError=t.saveError,notFound=strings.owner.edit.notFound,draftKey,missing=false,owner=false,sheet,children}){
     const [busy,setBusy]=useState(false)
     const [failed,setFailed]=useState(null) // {key,text}
     const shown=failed&&failed.key===draftKey?failed:null
@@ -32,7 +32,7 @@ export default function EditShell({title,onBack,onSave,onSaved,header,saveLabel=
             done()
             return
         }catch(error){
-            setFailed({key,text:conflictMessage(error)??t.saveError})
+            setFailed({key,text:conflictMessage(error)??saveError})
         }
         setBusy(false)
     }
@@ -40,7 +40,7 @@ export default function EditShell({title,onBack,onSave,onSaved,header,saveLabel=
     return(
         <div className="relative flex h-full flex-col bg-surface-muted motion-safe:animate-fade-up">
             {header??<DetailHeader title={title} onBack={onBack} owner={owner}/>}
-            <div className="min-h-0 flex-1 overflow-y-auto">{missing?<ErrorState message={strings.owner.edit.notFound}/>:children}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto">{missing?<ErrorState message={notFound}/>:children}</div>
             {!missing&&(
                 <div className="flex flex-none flex-col gap-3 border-t border-border bg-surface p-4">
                     {shown&&<MessageBlock kind="error">{shown.text}</MessageBlock>}
