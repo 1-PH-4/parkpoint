@@ -52,5 +52,5 @@ export async function deleteOwnerSpot(id){
 }
 
 // Mock of "based on similar spots nearby". The real number comes from the server.
-const recommendedByDistrict={KVP:1.2,Juh:1.4}
+const recommendedByDistrict={"Staré Mesto":2.8,Ťahanovce:0.8}
 export const getRecommendedPrice=(spot)=>recommendedByDistrict[spot.district]??1

@@ -1,4 +1,4 @@
-import { CameraRegular, DismissRegular, EditRegular } from "@fluentui/react-icons";
+import { CameraRegular, EditRegular } from "@fluentui/react-icons";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 
@@ -10,17 +10,14 @@ import { strings } from "../lib/strings";
 
 const t=strings.owner.photosScreen
 const MAX_PHOTOS=3
-const roundButton="absolute flex size-6.5 items-center justify-center rounded-full bg-surface text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+const roundButton="absolute flex size-6.5 items-center justify-center rounded-full bg-surface text-ink shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 
-// One photo: the cover is the big one. Two small round buttons: replace (bottom right) and remove (top right).
-function Photo({url,cover,onReplace,onRemove}){
+// One photo: the cover is the big one. One small round button, replace (bottom right). A photo is replaced, never removed.
+function Photo({url,cover,onReplace}){
     return(
         <div className={"relative overflow-hidden rounded-lg bg-surface-sunken "+(cover?"h-50":"h-37.5")}>
             <img src={url} alt={t.photoAlt} className="size-full object-cover"/>
             {cover&&<span className="absolute top-2.5 left-2.5 flex h-6.5 items-center rounded-full bg-chip-on-photo px-2.5 text-caption font-bold text-on-ink">{t.cover}</span>}
-            <button type="button" aria-label={t.remove} onClick={onRemove} className={roundButton+" top-2.5 right-2.5"}>
-                <DismissRegular fontSize={14} aria-hidden="true"/>
-            </button>
             <button type="button" aria-label={t.replace} onClick={onReplace} className={roundButton+" right-2.5 bottom-2.5"}>
                 <EditRegular fontSize={14} aria-hidden="true"/>
             </button>
@@ -69,17 +66,15 @@ function PhotosForm({spot}){
         created.current.add(url)
         setPhotos((list)=>target.current===null?[...list,url].slice(0,MAX_PHOTOS):list.map((old,i)=>i===target.current?url:old))
     }
-    const remove=(index)=>setPhotos((list)=>list.filter((_,i)=>i!==index))
-
     const save=async()=>{
         await updateOwnerSpot(spot.id,{photos})
         spot.photos.filter((url)=>url.startsWith("blob:")&&!photos.includes(url)).forEach((url)=>URL.revokeObjectURL(url))
     }
 
     const slot=(index)=>{
-        if(photos[index]) return <Photo key={photos[index]} url={photos[index]} cover={index===0} onReplace={()=>pick(index)} onRemove={()=>remove(index)}/>
-        if(index===photos.length) return <EmptySlot key="add" cover={index===0} label={index===0?t.addCover:t.add} onClick={()=>pick(null)}/>
-        return null
+        if(photos[index]) return <Photo key={photos[index]} url={photos[index]} cover={index===0} onReplace={()=>pick(index)}/>
+        // Always three slots: the empty ones are all "add" slots, and a new photo takes the first free one.
+        return <EmptySlot key={"add"+index} cover={index===0} label={index===0?t.addCover:t.add} onClick={()=>pick(null)}/>
     }
 
     return(

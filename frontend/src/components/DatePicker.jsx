@@ -14,7 +14,8 @@ const arrow="flex size-touch items-center justify-center rounded-full active:bg-
 // day is disabled and grey with an aria-label that says why. Without it, only days before `today` are disabled.
 // `marked` (optional, a function date => true | false) is for the owner's calendar: a marked day gets a dot, a day without one is
 // a little greyer, and no day is disabled (the owner may look at any date). Do not pass both `dayState` and `marked`.
-export default function DatePicker({value,today,bare=false,dayState,marked,onChange}){
+// `ringed` (optional, date => true | false) draws a soft transparent orange circle behind the number (the owner's days with a reservation).
+export default function DatePicker({value,today,bare=false,dayState,marked,ringed,onChange}){
     const [shown,setShown]=useState({year:+value.slice(0,4),month:+value.slice(5,7)-1}) // month 0 to 11
     const selectedRef=useRef(null)
     const {year,month}=shown
@@ -68,7 +69,7 @@ export default function DatePicker({value,today,bare=false,dayState,marked,onCha
                             onClick={()=>onChange(date)}
                             className={"tnum flex h-12 items-center justify-center text-segment "+(dayState?"disabled:text-ink-placeholder":"disabled:text-ink-subtle")+(marked&&!hasMark?" text-ink-muted":"")+" focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"}
                         >
-                            <span className={"flex size-11 items-center justify-center rounded-full "+(dot?"flex-col gap-0.5 ":"")+(selected?"bg-accent text-on-accent":"")}>
+                            <span className={"flex size-11 items-center justify-center rounded-full "+(dot?"flex-col gap-0.5 ":"")+(selected?"bg-accent text-on-accent":ringed?.(date)?"bg-accent/20":"")}>
                                 {day}
                                 {dot&&<span aria-hidden="true" className={"size-1.5 rounded-full "+((dayState?state!=="free":!hasMark)?"":selected?"bg-on-accent":"bg-ink")}/>}
                             </span>

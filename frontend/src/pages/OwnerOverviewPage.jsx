@@ -6,6 +6,7 @@ import { EmptyState, ErrorState } from "../features/bookings/BookingStates";
 import { useOnline } from "../features/map/useMapData";
 import IncomeCard from "../features/owner/IncomeCard";
 import OwnerReservationRow from "../features/owner/OwnerReservationRow";
+import UpcomingStack from "../features/owner/UpcomingStack";
 import useOwnerOverview, { isInProgress, isUpcomingToday } from "../features/owner/useOwnerOverview";
 import { strings } from "../lib/strings";
 
@@ -41,6 +42,7 @@ function OverviewSkeleton(){
 
 // Prehľad (mockup 4a), the main tab of owner mode: the income, the spots occupied now and the reservations still to come today.
 // A card opens the owner's reservation detail (4b in progress, 4c upcoming). A section with nothing in it is left out.
+// The upcoming ones are a stack that rolls out (UpcomingStack).
 export default function OwnerOverviewPage(){
     const online=useOnline()
     const {income,reservations,status,retry}=useOwnerOverview(online)
@@ -58,11 +60,7 @@ export default function OwnerOverviewPage(){
                     {occupied.map((r)=><OwnerReservationRow key={r.id} reservation={r} occupied/>)}
                 </Section>
             )}
-            {upcoming.length>0&&(
-                <Section title={t.upcomingToday}>
-                    {upcoming.map((r)=><OwnerReservationRow key={r.id} reservation={r}/>)}
-                </Section>
-            )}
+            {upcoming.length>0&&<UpcomingStack reservations={upcoming}/>}
             {occupied.length===0&&upcoming.length===0&&<EmptyState icon={CalendarLtrRegular} title={t.emptyToday} hint={t.emptyTodayHint}/>}
         </div>
     )

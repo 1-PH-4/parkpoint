@@ -5,6 +5,7 @@ import { formatDay, formatTime } from "../../lib/formatDate";
 import { formatAmount } from "../../lib/formatPrice";
 import { strings } from "../../lib/strings";
 import { NOW } from "../bookings/bookingTimes";
+import { formatArea } from "../spots/spotFormat";
 import { notch, RING } from "../bookings/ticketShape";
 
 const t=strings.owner.reservation
@@ -40,7 +41,7 @@ function Ticket({reservation,variant}){
                 <div className="flex flex-col gap-3.5 px-5 pb-4.5">
                     <div>
                         <h2 className="text-title-section tracking-name">{reservation.spot_name}</h2>
-                        <p className="text-body-sm text-ink-on-dark">{reservation.district+", "+strings.map.city}</p>
+                        <p className="text-body-sm text-ink-on-dark">{formatArea(reservation.district,reservation.city)}</p>
                     </div>
                     <div className="flex items-center justify-between">
                         <div>

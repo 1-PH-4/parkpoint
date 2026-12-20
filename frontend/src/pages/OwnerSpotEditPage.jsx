@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import DetailHeader from "../components/DetailHeader";
 import { ErrorState } from "../features/bookings/BookingStates";
 import SpotStatusBadge from "../features/owner/SpotStatusBadge";
-import { formatHeight } from "../features/spots/spotFormat";
+import { formatArea, formatHeight } from "../features/spots/spotFormat";
 import useBack from "../hooks/useBack";
 import useOwnerSpot from "../hooks/useOwnerSpot";
 import { formatAmount } from "../lib/formatPrice";
@@ -56,7 +56,7 @@ export default function OwnerSpotEditPage(){
                     <SpotStatusBadge status={spot.status} className="absolute top-3 left-3"/>
                     <div className="absolute inset-x-5 bottom-3.5 flex flex-col">
                         <h2 className="text-title-section">{spot.name}</h2>
-                        <p className="text-body-sm text-on-photo-muted">{spot.district+", "+spot.city}</p>
+                        <p className="text-body-sm text-on-photo-muted">{formatArea(spot.district,spot.city)}</p>
                     </div>
                 </div>
                 <p className="px-5 pt-2 text-label-sm text-ink-soft">{t.hint}</p>

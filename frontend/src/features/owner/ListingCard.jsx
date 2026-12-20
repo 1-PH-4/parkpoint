@@ -3,13 +3,14 @@ import { useNavigate } from "react-router-dom";
 
 import { formatAmount } from "../../lib/formatPrice";
 import { strings } from "../../lib/strings";
+import { formatArea } from "../spots/spotFormat";
 import ListingMenu from "./ListingMenu";
 import SpotStatusBadge from "./SpotStatusBadge";
 
 const t=strings.owner
 
 // Listing card, photo first (2.0 mockup 5a): the photo fills the card, the status pill sits top left, the row menu button top right,
-// name, area and price at the bottom over a dark fade. A tap on the card opens "Upraviť miesto".
+// name, area and price at the bottom over a dark fade. The card itself does nothing when tapped: "Upraviť miesto" is in the menu.
 // The menu is drawn outside the card (the card clips its content) and is anchored under the menu button, right edges aligned.
 export default function ListingCard({spot,menuOpen,onMenu,onCloseMenu,onDelete}){
     const navigate=useNavigate()
@@ -20,15 +21,14 @@ export default function ListingCard({spot,menuOpen,onMenu,onCloseMenu,onDelete})
             <article className="relative h-52 overflow-hidden rounded-photo bg-surface-sunken text-on-ink shadow-card">
                 {url?<img src={url} alt="" className="size-full object-cover"/>:<ImageRegular fontSize={32} aria-hidden="true" className="absolute inset-0 m-auto text-border-strong"/>}
                 <div aria-hidden="true" className="absolute inset-0 bg-photo-fade-card"/>
-                {/* The whole card is one link-like button; the menu button below sits on top of it. */}
-                <button type="button" onClick={edit} aria-label={spot.name} className="absolute inset-0 rounded-photo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"/>
-                <SpotStatusBadge status={spot.status} className="pointer-events-none absolute top-3 left-3"/>
-                <div className="pointer-events-none absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3">
+                <SpotStatusBadge status={spot.status} className="absolute top-3 left-3"/>
+                <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3">
                     <div className="flex min-w-0 flex-col">
                         <h2 className="truncate text-num-photo">{spot.name}</h2>
                         <p className="flex items-center gap-1 text-label-sm text-on-ink">
-                            <LocationRegular fontSize={14} aria-hidden="true"/>
-                            {spot.district+", "+spot.city}
+                            {/* The Regular pin is a hairline at 14px next to the bold area text; a stroke of the text colour thickens it. */}
+                            <LocationRegular fontSize={14} stroke="currentColor" strokeWidth={1} aria-hidden="true"/>
+                            {formatArea(spot.district,spot.city)}
                         </p>
                     </div>
                     <p className="flex h-8 shrink-0 items-center rounded-full bg-chip-on-photo px-3 text-body-sm">

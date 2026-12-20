@@ -1,40 +1,43 @@
 // The owner's own listings. status: "active", "paused" or "incomplete".
-// The ids, names, prices and first photos are the same as in spots.js (ids 3 and 4), and the address is the exact one from
-// exactLocations.js: the owner knows their own address, and `address` is shown only to the owner.
-// Provisional field names (not agreed with the backend yet): spot_type, entry_method, max_vehicle_height_cm, capacity,
-// entry_code, description. entry_code is the owner's own secret: it is shown only on owner screens, never to a customer.
+// They are two spots of spots.js (ids 1 and 6) with everything copied from there: id, name, district, price, type, entry,
+// height, capacity and photos; the address is the exact one from exactLocations.js (the owner knows their own address, and
+// `address` is shown only to the owner). The owner calendar (ownerAvailability.js), the owner reservations and the customer
+// calendar (spotCalendar.js) use the same ids.
+// Provisional field names (not agreed with the backend yet): city, spot_type, entry_method, max_vehicle_height_cm, capacity,
+// entry_code, description. entry_code is the owner's own secret: shown only on owner screens, never to a customer; both spots
+// have none, because neither is entered with a code.
 export const mockOwnerSpots = [
     {
-        id: 3,
-        name: "Parkovisko na KVP",
-        address: "Wuppertálska 8",
-        district: "KVP",
+        id: 1,
+        name: "Parkovanie pri Hlavnej",
+        address: "Hlavná 41",
+        district: "Staré Mesto",
         city: "Košice",
-        price: 0.8,
-        status: "active",
-        spot_type: "outdoor",
-        entry_method: "code",
-        max_vehicle_height_cm: 210,
-        capacity: 1,
-        entry_code: "7316",
-        description: "Vjazd cez zadnú bránu z Americkej ulice. Miesto číslo 12 je pri plote.",
-        photos: ["/mock-images/spot-03.jpg", "/mock-images/spot-05.jpg", "/mock-images/spot-06.jpg"],
-    },
-    {
-        id: 4,
-        name: "Dvor na Juhu",
-        address: "Hemerkova 3",
-        district: "Juh",
-        city: "Košice",
-        price: 1.2,
+        price: 2.5,
         status: "active",
         spot_type: "outdoor",
         entry_method: "free",
-        max_vehicle_height_cm: 195,
+        max_vehicle_height_cm: 200,
         capacity: 2,
         entry_code: "",
-        description: "Vjazd z dvora, voľné miesto je vľavo pri garáži.",
-        photos: ["/mock-images/spot-04.jpg"],
+        description: "Miesto je hneď pri hlavnej ulici, vjazd je voľný a značené miesta sú vpravo.",
+        photos: ["/mock-images/kosice-1.jpeg", "/mock-images/kosice-2.jpeg", "/mock-images/kosice-3.jpeg"],
+    },
+    {
+        id: 6,
+        name: "Miesto v Ťahanovciach",
+        address: "Ťahanovské riadky 14",
+        district: "Ťahanovce",
+        city: "Košice",
+        price: 0.6,
+        status: "active",
+        spot_type: "outdoor",
+        entry_method: "barrier",
+        max_vehicle_height_cm: null,
+        capacity: 1,
+        entry_code: "",
+        description: "Vjazd je cez závoru, miesto je prvé vľavo za vjazdom.",
+        photos: ["/mock-images/spot-06.jpg", "/mock-images/spot-06-2.jpg"],
     },
 ];
 

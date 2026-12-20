@@ -9,7 +9,7 @@ import MessageBlock from "../components/MessageBlock";
 import { ErrorState } from "../features/bookings/BookingStates";
 import { conflictMessage } from "../features/owner/conflictMessage";
 import DayItems from "../features/owner/DayItems";
-import { getDayItems, hasBookableWindow } from "../features/owner/dayWindows";
+import { getDayItems, hasBookableWindow, hasReservation } from "../features/owner/dayWindows";
 import WindowSheet from "../features/owner/WindowSheet";
 import useBack from "../hooks/useBack";
 import useOwnerAvailability from "../hooks/useOwnerAvailability";
@@ -63,7 +63,7 @@ export default function OwnerCalendarPage(){
                 {!spot?<ErrorState message={strings.owner.edit.notFound}/>:(
                     <div className="flex flex-col gap-6 p-4">
                         <div className="rounded-lg bg-surface">
-                            <DatePicker value={date} today={today} marked={(day)=>hasBookableWindow(calendar,day)} onChange={pick}/>
+                            <DatePicker value={date} today={today} marked={(day)=>hasBookableWindow(calendar,day)} ringed={(day)=>hasReservation(id,day)} onChange={pick}/>
                         </div>
                         <section className="flex flex-col gap-3">
                             <h2 className="text-heading">{short}</h2>

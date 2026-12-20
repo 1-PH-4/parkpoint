@@ -11,7 +11,9 @@ import { getConfirmedReservations } from "./ownerSpotReservations";
 // Like the endpoints, every change returns the whole calendar, and a refused change throws AvailabilityConflict (HTTP 409, or 422
 // for a malformed window) with a short machine-readable `reason`. The rules are the ones of the backend services
 // (availability_rules, weekly_schedule, one_off_windows, spot_availability); keep them in step with those.
-// Confirmed reservations are only read, never written: no change of the calendar can alter a booking.
+// Confirmed reservations are only read, never written: no change of the calendar can alter a booking. So a change of the weekly
+// schedule is never refused over a reservation, and it overwrites the one-off windows it collides with (the screen asks first).
+// provisional: the backend still refuses such a schedule change (409); it has to be changed to match (see the backend task).
 export const WEEK_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 export class AvailabilityConflict extends Error {
@@ -41,6 +43,35 @@ const save = (spotId, calendar) => {
     emit();
     return calendar;
 };
+
+// The weekly schedule the owner is editing in Dostupnosť but has not saved yet: { mon..sun: {from,to} or null } per spot.
+// While it exists, the owner calendar (5e) shows and checks against the calendar as it will be after the save (the weekly
+// windows of the draft, and without the blocks and one-off windows that save would drop). The saved calendar is never changed by it.
+// shortcut: in memory, set when the owner opens the calendar from the schedule, cleared when the schedule screen opens or saves.
+let drafts = {};
+const effective = {};
+export const getWeeklyDraft = (spotId) => drafts[spotId] ?? null;
+export function setWeeklyDraft(spotId, weekly) {
+    drafts = { ...drafts, [spotId]: weekly };
+    emit();
+}
+export function clearWeeklyDraft(spotId) {
+    if (!drafts[spotId]) return;
+    drafts = Object.fromEntries(Object.entries(drafts).filter(([key]) => key !== String(spotId)));
+    emit();
+}
+const weekToWindows = (week) => WEEK_KEYS.filter((key) => week[key]).map((key) => ({ day: key, ...week[key] }));
+// The saved calendar, or the calendar after the draft is saved. The same object until saved or draft changes (a stable snapshot).
+export function getEffectiveAvailability(spotId) {
+    const saved = getAvailability(spotId);
+    const draft = drafts[spotId];
+    if (!draft) return saved;
+    const hit = effective[spotId];
+    if (hit && hit.saved === saved && hit.draft === draft) return hit.result;
+    const result = applyWeekly(saved, weekToWindows(draft)).calendar;
+    effective[spotId] = { saved, draft, result };
+    return result;
+}
 
 // Time as absolute minutes, so overnight windows and neighbouring days compare with plain numbers.
 // shortcut: local time without daylight saving; the mock dates never cross a clock change.
@@ -79,16 +110,9 @@ function weeklySpansAround(calendar, date) {
 }
 const oneOffSpans = (calendar) => calendar.one_off_windows.map((w) => span(w.date, w.from, w.to));
 
-const isScheduled = (calendar, minute) =>
-    [...weeklySpansAround(calendar, dateOf(Math.floor(minute / DAY))), ...oneOffSpans(calendar)].some(([a, b]) => a <= minute && minute < b);
-
-// Every half hour of the booking must be inside a window (the backend's booking_fits_schedule).
-function bookingFits(calendar, [start, end]) {
-    for (let t = start; t < end; t += 30) {
-        if (!isScheduled(calendar, t) || !isScheduled(calendar, Math.min(t + 30, end) - 1)) return false;
-    }
-    return true;
-}
+// Does a confirmed reservation start on this weekday ("mon".."sun")? For the note when the owner removes that weekday's window.
+export const hasReservationOnWeekday = (spotId, key) =>
+    reservationSpans(spotId).some(([start]) => weekdayKey(dateOf(Math.floor(start / DAY))) === key);
 
 // 30-minute steps, from and to differ (HTTP 422 in the backend).
 function checkWindow({ from, to }) {
@@ -103,25 +127,35 @@ export async function replaceWeeklySchedule(spotId, windows) {
     if (new Set(days).size !== days.length || days.some((d) => !WEEK_KEYS.includes(d))) throw conflict("invalid_window", 422);
     windows.forEach(checkWindow);
 
-    const old = getAvailability(spotId);
+    const calendar = save(spotId, applyWeekly(getAvailability(spotId), windows).calendar);
+    clearWeeklyDraft(spotId);
+    return calendar;
+}
+
+// What PUT .../availability/weekly would overwrite, without saving: { overwritten: [one-off windows that would be dropped] }.
+// The screen asks the owner before it saves, so the owner knows what is going to happen.
+export function previewWeeklySchedule(spotId, windows) {
+    return { overwritten: applyWeekly(getAvailability(spotId), windows).overwritten };
+}
+
+// The calendar after a weekly schedule, and the one-off windows it overwrites. Never refused over a reservation.
+function applyWeekly(old, windows) {
     const weekly = Object.fromEntries(WEEK_KEYS.map((key) => [key, null]));
     windows.forEach((w) => (weekly[w.day] = { from: w.from, to: w.to }));
     // A block of a weekday that no longer has a window is dropped.
     const updated = { ...old, weekly_windows: weekly, blocked_dates: old.blocked_dates.filter((d) => weekly[weekdayKey(d)]) };
-
-    if (reservationSpans(spotId).some((booking) => !bookingFits(updated, booking))) throw conflict("schedule_affects_reservation");
-    if (old.one_off_windows.some((w) => weekly[weekdayKey(w.date)])) throw conflict("schedule_one_off_weekday");
-    const weeklyOnly = { ...updated, one_off_windows: [] };
-    if (old.one_off_windows.some((w) => weeklySpansAround(weeklyOnly, w.date).some((s) => overlaps(s, span(w.date, w.from, w.to))))) {
-        throw conflict("schedule_overlaps_one_off");
-    }
-    return save(spotId, updated);
+    // A one-off window that sits on a weekday with a recurring window now, or overlaps one, is overwritten (dropped).
+    const collides = (w) => weekly[weekdayKey(w.date)] || weeklySpansAround(updated, w.date).some((s) => overlaps(s, span(w.date, w.from, w.to)));
+    return {
+        calendar: { ...updated, one_off_windows: old.one_off_windows.filter((w) => !collides(w)) },
+        overwritten: old.one_off_windows.filter(collides),
+    };
 }
 
 // POST /api/spots/{id}/availability/one-off-windows — add {date,from,to}.
 export async function addOneOffWindow(spotId, window) {
     checkWindow(window);
-    const calendar = getAvailability(spotId);
+    const calendar = getEffectiveAvailability(spotId);
     if (window.date < today()) throw conflict("past_date");
     if (calendar.blocked_dates.includes(window.date)) throw conflict("one_off_on_blocked_date");
     if (calendar.one_off_windows.some((w) => w.date === window.date)) throw conflict("one_off_exists");
@@ -132,35 +166,43 @@ export async function addOneOffWindow(spotId, window) {
     if (reservationSpans(spotId).some((s) => overlaps(s, wanted))) throw conflict("one_off_overlaps_reservation");
     if (oneOffSpans(calendar).some((s) => overlaps(s, wanted))) throw conflict("one_off_overlaps_one_off");
 
-    const added = [...calendar.one_off_windows, { date: window.date, from: window.from, to: window.to }];
-    return save(spotId, { ...calendar, one_off_windows: added.sort((a, b) => a.date.localeCompare(b.date) || a.from.localeCompare(b.from)) });
+    const base = getAvailability(spotId);
+    const added = [...base.one_off_windows, { date: window.date, from: window.from, to: window.to }];
+    save(spotId, { ...base, one_off_windows: added.sort((a, b) => a.date.localeCompare(b.date) || a.from.localeCompare(b.from)) });
+    return getEffectiveAvailability(spotId);
 }
 
 // DELETE /api/spots/{id}/availability/one-off-windows/{date} (the backend answers 204 with no body; the whole calendar is returned here).
 export async function removeOneOffWindow(spotId, date) {
-    const calendar = getAvailability(spotId);
+    const calendar = getEffectiveAvailability(spotId);
     const window = calendar.one_off_windows.find((w) => w.date === date);
     if (!window) throw conflict("no_one_off");
     const wanted = span(window.date, window.from, window.to);
     if (reservationSpans(spotId).some((s) => overlaps(s, wanted))) throw conflict("one_off_reserved");
-    return save(spotId, { ...calendar, one_off_windows: calendar.one_off_windows.filter((w) => w.date !== date) });
+    const base = getAvailability(spotId);
+    save(spotId, { ...base, one_off_windows: base.one_off_windows.filter((w) => w.date !== date) });
+    return getEffectiveAvailability(spotId);
 }
 
 // PUT /api/spots/{id}/availability/blocks/{date} — block the weekly window of one date.
 export async function blockWindow(spotId, date) {
-    const calendar = getAvailability(spotId);
+    const calendar = getEffectiveAvailability(spotId);
     if (date < today()) throw conflict("past_date");
     if (calendar.blocked_dates.includes(date)) throw conflict("already_blocked");
     const window = calendar.weekly_windows[weekdayKey(date)];
     if (!window) throw conflict("no_weekly_window");
     const wanted = span(date, window.from, window.to);
     if (reservationSpans(spotId).some((s) => overlaps(s, wanted))) throw conflict("window_reserved");
-    return save(spotId, { ...calendar, blocked_dates: [...calendar.blocked_dates, date].sort() });
+    const base = getAvailability(spotId);
+    save(spotId, { ...base, blocked_dates: [...base.blocked_dates, date].sort() });
+    return getEffectiveAvailability(spotId);
 }
 
 // DELETE /api/spots/{id}/availability/blocks/{date} — "Aktivovať".
 export async function unblockWindow(spotId, date) {
-    const calendar = getAvailability(spotId);
+    const calendar = getEffectiveAvailability(spotId);
     if (!calendar.blocked_dates.includes(date)) throw conflict("not_blocked");
-    return save(spotId, { ...calendar, blocked_dates: calendar.blocked_dates.filter((d) => d !== date) });
+    const base = getAvailability(spotId);
+    save(spotId, { ...base, blocked_dates: base.blocked_dates.filter((d) => d !== date) });
+    return getEffectiveAvailability(spotId);
 }

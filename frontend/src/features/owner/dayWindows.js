@@ -23,3 +23,6 @@ export function getDayItems(calendar,spotId,date){
 // The dot in the month grid: the day has a window customers can book (a blocked one does not count).
 export const hasBookableWindow=(calendar,date)=>
     (!!calendar.weekly_windows[weekdayKey(date)]&&!calendar.blocked_dates.includes(date))||calendar.one_off_windows.some((w)=>w.date===date)
+
+// The ring in the month grid: a confirmed reservation starts on the date.
+export const hasReservation=(spotId,date)=>getConfirmedReservations(spotId).some((r)=>localDate(r.starts_at)===date)

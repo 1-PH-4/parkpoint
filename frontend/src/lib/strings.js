@@ -118,6 +118,8 @@ export const strings = {
         month: "Tento mesiac",
         occupiedNow: "Aktuálne obsadené",
         upcomingToday: "Dnešné nadchádzajúce",
+        upcomingExpand: "Rozbaliť nadchádzajúce rezervácie",
+        upcomingCollapse: "Zbaliť",
         until: "do",
         from: "od",
         showDetail: "Zobraziť detail rezervácie",
@@ -149,7 +151,6 @@ export const strings = {
         spotsEmptyHint: "Pridajte svoje prvé miesto a ponúknite ho zákazníkom.",
         spotsError: "Miesta sa nepodarilo načítať. Vaše údaje sú v poriadku.",
         saveLabel: "Uložiť",
-        saved: "Zmeny sú uložené.",
         saveError: "Miesto sa nepodarilo uložiť. Skontrolujte pripojenie.",
         menu: {
             edit: "Upraviť miesto",
@@ -190,7 +191,6 @@ export const strings = {
             add: "Pridať fotku",
             addCover: "Pridať titulnú fotku",
             replace: "Zmeniť fotku",
-            remove: "Odstrániť fotku",
             coverMissing: "Bez titulnej fotky miesto nemožno uložiť.",
         },
         codeScreen: {
@@ -203,6 +203,7 @@ export const strings = {
         priceScreen: {
             title: "Cena",
             intro: "Cenu môžete kedykoľvek zmeniť.",
+            field: "Cena za hodinu v eurách",
             lower: "Znížiť cenu",
             higher: "Zvýšiť cenu",
             recommendedBefore: "Odporúčame",
@@ -218,6 +219,13 @@ export const strings = {
             save: "Uložiť rozvrh",
             toggle: "Dostupnosť",
             nextDay: "+1 deň",
+            confirmRemoveTitle: "Odstrániť pravidelné okno?",
+            confirmRemoveText: "Nové rezervácie už nebudú možné. Rezervácie, ktoré sú už potvrdené, zostanú v platnosti.",
+            confirmRemoveYes: "Odstrániť",
+            confirmReplaceTitle: "Nahradiť jednorazové okná?",
+            confirmReplaceText: "Jednorazové okná ({dates}) sa nahradia pravidelným oknom.",
+            confirmReplaceYes: "Nahradiť",
+            confirmCancel: "Zrušiť",
         },
         windowSheet: {
             regularTitle: "Pravidelné okno",
@@ -259,9 +267,6 @@ export const strings = {
             one_off_overlaps_weekly: "Jednorazové okno sa prekrýva s pravidelným oknom.",
             one_off_overlaps_one_off: "Jednorazové okná sa nesmú prekrývať.",
             one_off_overlaps_reservation: "Jednorazové okno sa nesmie prekrývať s potvrdenou rezerváciou.",
-            schedule_affects_reservation: "Rozvrh sa nedá zmeniť, zasiahol by potvrdenú rezerváciu.",
-            schedule_one_off_weekday: "Najprv odstráňte jednorazové okná v dňoch, ktoré dostávajú pravidelné okno.",
-            schedule_overlaps_one_off: "Rozvrh sa prekrýva s jednorazovým oknom.",
         },
     },
 
