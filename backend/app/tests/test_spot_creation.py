@@ -89,6 +89,46 @@ def test_create_spot_rejects_missing_entry_code() -> None:
     assert response.status_code == 422
 
 
+def test_create_spot_rejects_missing_cover_photo() -> None:
+    payload = _payload()
+    payload["photos"] = []
+
+    with TestClient(app) as client:
+        response = client.post("/api/spots", json=payload)
+
+    assert response.status_code == 422
+
+
+def test_create_spot_accepts_three_photos() -> None:
+    payload = _payload()
+    payload["photos"] = [
+        "/mock-images/cover.jpg",
+        "/mock-images/entrance.jpg",
+        "/mock-images/sign.jpg",
+    ]
+
+    with TestClient(app) as client:
+        response = client.post("/api/spots", json=payload)
+
+    assert response.status_code == 201
+    assert response.json()["photos"] == payload["photos"]
+
+
+def test_create_spot_rejects_more_than_three_photos() -> None:
+    payload = _payload()
+    payload["photos"] = [
+        "/mock-images/cover.jpg",
+        "/mock-images/entrance.jpg",
+        "/mock-images/sign.jpg",
+        "/mock-images/extra.jpg",
+    ]
+
+    with TestClient(app) as client:
+        response = client.post("/api/spots", json=payload)
+
+    assert response.status_code == 422
+
+
 def test_create_spot_rejects_non_half_hour_availability() -> None:
     payload = _payload()
     payload["weekly_windows"]["mon"]["from"] = "08:15"

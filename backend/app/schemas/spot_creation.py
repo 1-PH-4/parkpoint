@@ -43,7 +43,7 @@ class SpotCreate(BaseModel):
     district: str = Field(min_length=1, max_length=100)
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
-    photos: list[PhotoReference] = Field(default_factory=list, max_length=10)
+    photos: list[PhotoReference] = Field(min_length=1, max_length=3)
     spot_type: SpotType
     entry_method: EntryMethod
     max_vehicle_height_cm: int | None = Field(default=None, ge=100, le=300)
