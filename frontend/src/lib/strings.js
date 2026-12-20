@@ -83,8 +83,8 @@ export const strings = {
         email: "E-mail",
         phone: "Telefón",
         save: "Uložiť zmeny",
-        // The text of the 11i error block. It says "Miesto" (spot), but the mockup draws exactly this sentence.
-        saveError: "Miesto sa nepodarilo uložiť. Skontrolujte pripojenie.",
+        // The text of the 11i error block, with this screen's own noun.
+        saveError: "Profil sa nepodarilo uložiť. Skontrolujte pripojenie.",
         errors: {
             firstName: "Zadajte meno.",
             lastName: "Zadajte priezvisko.",
@@ -382,7 +382,7 @@ export const strings = {
             plate: "Zadajte celú ŠPZ, napríklad KE 123 AB.",
             year: "Zadajte rok výroby od {min} do {max}.",
         },
-        saveError: "Miesto sa nepodarilo uložiť. Skontrolujte pripojenie.",
+        saveError: "Vozidlo sa nepodarilo uložiť. Skontrolujte pripojenie.",
         // The question before a vehicle is removed (the mockup draws no sheet for vehicles; the wording follows 11j).
         confirmTitle: "Odstrániť vozidlo?",
         confirmText: "Vozidlo {name} sa odstráni zo zoznamu.",
@@ -405,9 +405,6 @@ export const strings = {
         brands: {
             visa: "Visa",
             mastercard: "Mastercard",
-            amex: "American Express",
-            discover: "Discover",
-            other: "Karta",
             googlepay: "Google Pay",
         },
         menu: {
@@ -433,7 +430,7 @@ export const strings = {
         name: "Meno na karte",
         namePlaceholder: "Napríklad Ján Novák",
         save: "Pridať kartu",
-        saveError: "Miesto sa nepodarilo uložiť. Skontrolujte pripojenie.",
+        saveError: "Kartu sa nepodarilo uložiť. Skontrolujte pripojenie.",
         errors: {
             number: "Zadajte platné číslo karty.",
             expiry: "Zadajte platnosť v tvare MM/RR, ktorá ešte neskončila.",

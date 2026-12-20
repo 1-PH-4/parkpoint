@@ -12,11 +12,11 @@ export const CARD_GRADIENTS={
     emerald:"bg-card-emerald",
     magenta:"bg-card-magenta",
     // The two drawn payment cards of the mockup. They are never picked at random.
-    black:"bg-card-black",
-    charcoal:"bg-card-charcoal",
+    "card-black":"bg-card-black",
+    "card-charcoal":"bg-card-charcoal",
 }
 
-const KEYS=Object.keys(CARD_GRADIENTS).filter((key)=>key!=="black"&&key!=="charcoal")
+const KEYS=Object.keys(CARD_GRADIENTS).filter((key)=>!key.startsWith("card-"))
 
 // Picks the colour of a new card: random, but one that no card in the list has yet, while any are left.
 // The caller stores the key with the item, so the colour never changes on a re-render or a reload of the list.

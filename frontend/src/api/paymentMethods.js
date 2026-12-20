@@ -3,7 +3,7 @@ import { MOCK_NOW } from "./mock/now";
 import { mockPaymentMethods, mockPaymentMethodsMode } from "./mock/paymentMethods";
 import { simulateSave } from "./ownerSave";
 
-// The customer's saved payment methods: one store for Platobné metódy and for the booking summary (it shows the default one).
+// The customer's saved payment methods: one store for Platobné karty and for the booking summary (it shows the default one).
 // The store keeps ONLY brand, last four digits and expiry. The full card number and the CVV never enter it.
 // shortcut: in memory and mock only, lost on reload; becomes the Stripe customer's payment methods with the backend.
 // Same pattern as vehicles.js: a module variable, a set of listeners, a NEW array on every change.
@@ -29,24 +29,12 @@ export async function getPaymentMethods(signal){
     return methods
 }
 
-// The card brand from the first digits: Visa 4, Mastercard 51-55 and 2221-2720, American Express 34 and 37, Discover 6011 and 65.
-// Any other number gives "other". The result is a key; the name shown on screen comes from strings.js.
-export function brandFromNumber(digits){
+// The card brand from the first digits: Mastercard 51-55 and 2221-2720, anything else is Visa (the prototype shows only these two brands).
+// The result is a key; the name shown on screen comes from strings.js.
+function brandFromNumber(digits){
     const first2=Number(digits.slice(0,2))
     const first4=Number(digits.slice(0,4))
-    if(digits.startsWith("4")) return "visa"
-    if((first2>=51&&first2<=55)||(first4>=2221&&first4<=2720)) return "mastercard"
-    if(first2===34||first2===37) return "amex"
-    if(digits.startsWith("6011")||first2===65) return "discover"
-    return "other"
-}
-
-// The prototype shows only two brands. A number that starts like Visa or Mastercard keeps that brand; any other number
-// (the team types made-up numbers) gets one of the two at random, so the cards in the list look like real ones.
-function visaOrMastercard(digits){
-    const brand=brandFromNumber(digits)
-    if(brand==="visa"||brand==="mastercard") return brand
-    return Math.random()<0.5?"visa":"mastercard"
+    return (first2>=51&&first2<=55)||(first4>=2221&&first4<=2720)?"mastercard":"visa"
 }
 
 // Luhn check: from the right, double every second digit (subtract 9 when it passes 9); the sum must end in 0.
@@ -85,7 +73,7 @@ export async function addPaymentMethod(fields){
     if(Object.keys(validateCard(fields)).length) throw Object.assign(new Error("Invalid card"),{code:"invalid"})
     const digits=fields.number.replace(/\s/g,"")
     const kept={
-        brand:visaOrMastercard(digits),
+        brand:brandFromNumber(digits),
         last4:digits.slice(-4),
         expiry:fields.expiry,
     }
