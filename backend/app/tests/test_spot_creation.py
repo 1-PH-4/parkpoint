@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.api.deps import get_spot_repository
@@ -18,7 +19,6 @@ def _payload() -> dict:
         "entry_method": "code",
         "max_vehicle_height_cm": 200,
         "capacity": 1,
-        "provider_type": "private",
         "entry_code": "1234",
         "description": "Entry instructions are private.",
         "price": 1.25,
@@ -29,11 +29,92 @@ def _payload() -> dict:
     }
 
 
+def _registration_payload() -> dict:
+    return {
+        "provider_type": "private",
+        "provider_details_complete": True,
+        "phone_complete": True,
+        "mock_payout_setup_complete": True,
+        "provider_declaration_accepted": True,
+    }
+
+
+def test_registered_provider_type_is_used_for_existing_pending_spots() -> None:
+    repository = MemorySpotRepository(())
+    app.dependency_overrides[get_spot_repository] = lambda: repository
+    payload = _payload()
+    registration = _registration_payload()
+    registration["provider_type"] = "business"
+    try:
+        with TestClient(app) as client:
+            created = client.post("/api/spots", json=payload)
+            completed = client.post(
+                "/api/spots/owner/registration/complete",
+                json=registration,
+            )
+            activated = client.put(
+                f"/api/spots/{created.json()['id']}/status",
+                json={"status": "active"},
+            )
+            nearby = client.get(
+                "/api/spots/nearby",
+                params={
+                    "center_latitude": payload["latitude"],
+                    "center_longitude": payload["longitude"],
+                    "radius_m": 100,
+                },
+            )
+    finally:
+        app.dependency_overrides.pop(get_spot_repository, None)
+
+    assert created.status_code == 201
+    assert created.json()["status"] == "pending"
+    assert completed.status_code == 200
+    assert activated.status_code == 200
+    listed_spot = next(
+        item for item in nearby.json() if item["id"] == created.json()["id"]
+    )
+    assert listed_spot["provider_type"] == "business"
+
+
+def test_spot_creation_uses_registered_provider_type() -> None:
+    repository = MemorySpotRepository(())
+    app.dependency_overrides[get_spot_repository] = lambda: repository
+    registration = _registration_payload()
+    registration["provider_type"] = "business"
+    try:
+        with TestClient(app) as client:
+            completed = client.post(
+                "/api/spots/owner/registration/complete",
+                json=registration,
+            )
+            created = client.post("/api/spots", json=_payload())
+            nearby = client.get(
+                "/api/spots/nearby",
+                params={
+                    "center_latitude": 48.719,
+                    "center_longitude": 21.251,
+                    "radius_m": 100,
+                },
+            )
+    finally:
+        app.dependency_overrides.pop(get_spot_repository, None)
+
+    assert completed.status_code == 200
+    assert created.status_code == 201
+    public_spot = next(item for item in nearby.json() if item["id"] == created.json()["id"])
+    assert public_spot["provider_type"] == "business"
+
+
 def test_owner_can_create_spot_and_public_search_hides_private_fields() -> None:
     repository = MemorySpotRepository(())
     app.dependency_overrides[get_spot_repository] = lambda: repository
     try:
         with TestClient(app) as client:
+            registration = client.post(
+                "/api/spots/owner/registration/complete",
+                json=_registration_payload(),
+            )
             response = client.post("/api/spots", json=_payload())
             owner_spots = client.get("/api/spots/owner")
             nearby = client.get(
@@ -48,6 +129,7 @@ def test_owner_can_create_spot_and_public_search_hides_private_fields() -> None:
     finally:
         app.dependency_overrides.pop(get_spot_repository, None)
 
+    assert registration.status_code == 200
     assert response.status_code == 201
     assert response.json() == {
         "id": 1,
@@ -73,6 +155,75 @@ def test_owner_can_create_spot_and_public_search_hides_private_fields() -> None:
     assert "address" not in public_spot
     assert "description" not in public_spot
     assert "entry_code" not in public_spot
+
+
+@pytest.mark.anyio
+async def test_owner_spot_stays_pending_until_registration_is_complete() -> None:
+    repository = MemorySpotRepository(())
+    app.dependency_overrides[get_spot_repository] = lambda: repository
+    payload = _payload()
+    params = {
+        "center_latitude": payload["latitude"],
+        "center_longitude": payload["longitude"],
+        "radius_m": 100,
+        "limit": 10,
+    }
+    try:
+        with TestClient(app) as client:
+            created = client.post("/api/spots", json=payload)
+            pending_spot = await repository.get_by_id(created.json()["id"])
+            owner_spots = client.get("/api/spots/owner")
+            premature_activation = client.put(
+                f"/api/spots/{created.json()['id']}/status",
+                json={"status": "active"},
+            )
+            incomplete_registration = _registration_payload()
+            incomplete_registration["provider_declaration_accepted"] = False
+            rejected_completion = client.post(
+                "/api/spots/owner/registration/complete",
+                json=incomplete_registration,
+            )
+            activation_after_rejection = client.put(
+                f"/api/spots/{created.json()['id']}/status",
+                json={"status": "active"},
+            )
+            unpublished_search = client.get("/api/spots/nearby", params=params)
+            completed = client.post(
+                "/api/spots/owner/registration/complete",
+                json={
+                    **_registration_payload(),
+                    "provider_type": "business",
+                },
+            )
+            activation = client.put(
+                f"/api/spots/{created.json()['id']}/status",
+                json={"status": "active"},
+            )
+            published_search = client.get("/api/spots/nearby", params=params)
+    finally:
+        app.dependency_overrides.pop(get_spot_repository, None)
+
+    assert created.status_code == 201
+    assert created.json()["status"] == "pending"
+    assert pending_spot is not None
+    assert pending_spot.provider_type is None
+    assert owner_spots.status_code == 200
+    assert owner_spots.json()[0]["status"] == "pending"
+    assert premature_activation.status_code == 409
+    assert rejected_completion.status_code == 409
+    assert activation_after_rejection.status_code == 409
+    assert unpublished_search.status_code == 200
+    assert created.json()["id"] not in {
+        item["id"] for item in unpublished_search.json()
+    }
+    assert completed.status_code == 200
+    assert completed.json() == {"status": "complete"}
+    assert activation.status_code == 200
+    assert activation.json()["status"] == "active"
+    published_spot = next(
+        item for item in published_search.json() if item["id"] == created.json()["id"]
+    )
+    assert published_spot["provider_type"] == "business"
 
 
 def test_create_spot_rejects_missing_entry_code() -> None:

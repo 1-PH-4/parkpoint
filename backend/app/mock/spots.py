@@ -6,6 +6,7 @@ from app.domain.spot import (
     EntryMethod,
     ProviderType,
     Spot,
+    SpotListingStatus,
     SpotType,
     Weekday,
     WeeklyAvailability,
@@ -61,7 +62,7 @@ def _spot(
     ends_at: str,
     photos: tuple[str, ...],
     *,
-    active: bool = True,
+    status: SpotListingStatus = "active",
     bookings: tuple[ConfirmedBooking, ...] = (),
 ) -> Spot:
     approximate_latitude, approximate_longitude = _MOCK_APPROXIMATE_POSITIONS[
@@ -95,7 +96,7 @@ def _spot(
             ),
         ),
         photos=tuple(f"{_PHOTO_BASE}{photo}" for photo in photos),
-        is_active=active,
+        status=status,
         confirmed_bookings=bookings,
     )
 
@@ -163,7 +164,7 @@ MOCK_SPOTS = (
     _spot(
         12, "Dvor v Boliarove", "Boliarov", 48.8002, 21.43024, 0.5,
         "outdoor", "free", None, 1, "private", ("sat", "sun"), "08:00",
-        "22:00", ("spot-12.jpg",), active=False,
+        "22:00", ("spot-12.jpg",), status="paused",
     ),
     _spot(
         13, "Prístrešok v Buneticiach", "Bunetice", 48.860195282, 21.394133982,

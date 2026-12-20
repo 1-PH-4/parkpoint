@@ -5,6 +5,8 @@ from typing import Literal
 SpotType = Literal["outdoor", "covered"]
 Weekday = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 ProviderType = Literal["business", "private"]
+SpotListingStatus = Literal["active", "paused", "pending"]
+OwnerEditableSpotStatus = Literal["active", "paused"]
 EntryMethod = Literal[
     "barrier",
     "free",
@@ -58,10 +60,14 @@ class Spot:
     entry_method: EntryMethod
     max_vehicle_height_cm: int | None
     capacity: int
-    provider_type: ProviderType
+    provider_type: ProviderType | None
     availability: WeeklyAvailability
     photos: tuple[str, ...]
     one_off_windows: tuple[OneOffAvailability, ...] = ()
     blocked_dates: tuple[date, ...] = ()
-    is_active: bool = True
+    status: SpotListingStatus = "active"
     confirmed_bookings: tuple[ConfirmedBooking, ...] = ()
+
+    @property
+    def is_active(self) -> bool:
+        return self.status == "active"

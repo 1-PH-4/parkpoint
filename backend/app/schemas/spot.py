@@ -50,6 +50,9 @@ class SpotPublic(BaseModel):
 
     @classmethod
     def from_domain(cls, spot: Spot) -> "SpotPublic":
+        if spot.provider_type is None:
+            raise ValueError("Published spots must have a provider type")
+
         windows = spot.availability.windows
         window_times = {(window.starts_at, window.ends_at) for window in windows}
         legacy_times = len(window_times) == 1

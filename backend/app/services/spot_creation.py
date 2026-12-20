@@ -29,6 +29,7 @@ def _approximate_position(latitude: float, longitude: float) -> tuple[float, flo
 
 
 async def create_spot(repository: SpotRepository, payload: SpotCreate) -> Spot:
+    registered_provider_type = await repository.get_owner_provider_type()
     spot_id = await repository.get_next_id()
     approximate_latitude, approximate_longitude = _approximate_position(
         payload.latitude,
@@ -43,6 +44,7 @@ async def create_spot(repository: SpotRepository, payload: SpotCreate) -> Spot:
         for day, window in payload.weekly_windows.items()
         if window is not None
     )
+    status = "active" if registered_provider_type is not None else "pending"
     spot = Spot(
         id=spot_id,
         name=payload.name,
@@ -59,9 +61,10 @@ async def create_spot(repository: SpotRepository, payload: SpotCreate) -> Spot:
         entry_method=payload.entry_method,
         max_vehicle_height_cm=payload.max_vehicle_height_cm,
         capacity=payload.capacity,
-        provider_type=payload.provider_type,
+        provider_type=registered_provider_type,
         availability=WeeklyAvailability(windows=windows),
         photos=tuple(payload.photos),
+        status=status,
     )
     await repository.save_owner_spot(spot)
     return spot
