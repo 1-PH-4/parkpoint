@@ -10,6 +10,7 @@ export const emptyDraft = {
     longitude: null,
     address: "",
     district: "",
+    city: "", // from the geocoding ("" when it has no city); not in the POST body (no backend field yet), only in the local store entry, where "" becomes null
     name: "",
     spot_type: null,
     max_vehicle_height_cm: 200,

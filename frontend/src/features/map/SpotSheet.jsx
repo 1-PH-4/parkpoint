@@ -6,10 +6,11 @@ import Button from "../../components/Button";
 import { formatDistance } from "../../lib/distance";
 import { formatAmount } from "../../lib/formatPrice";
 import { strings } from "../../lib/strings";
+import { formatArea } from "../spots/spotFormat";
 import { SpotPhoto } from "./RecommendedSpots";
 
 // The spot sheet (design.md, Spot sheet; mockup 1c): a full-width photo with the name and the district on it, then the price
-// with the distance, then the two buttons. `distance` is in metres, or null while the user position is unknown.
+// with the distance, then the two buttons. `distance` is in metres from the user, or null while the user position is unknown.
 // `pin` is the selected pin, drawn by the parent above the scrim.
 export default function SpotSheet({spot,distance,pin,onClosing,onClose}){
     const navigate=useNavigate()
@@ -21,7 +22,7 @@ export default function SpotSheet({spot,distance,pin,onClosing,onClose}){
                 <div aria-hidden="true" className="absolute inset-0 bg-photo-fade"/>
                 <div className="absolute inset-x-5 bottom-4 flex flex-col gap-0.5">
                     <h2 className="truncate text-title font-extrabold">{spot.name}</h2>
-                    <div className="truncate text-body-sm text-on-photo-muted">{spot.district+", "+strings.map.city}</div>
+                    <div className="truncate text-body-sm text-on-photo-muted">{formatArea(spot.district,spot.city)}</div>
                 </div>
             </div>
             <div className="flex items-center justify-between px-5 pt-4">

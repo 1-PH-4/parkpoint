@@ -41,7 +41,7 @@ function Ticket({reservation,variant}){
                 <div className="flex flex-col gap-3.5 px-5 pb-4.5">
                     <div>
                         <h2 className="text-title-section tracking-name">{reservation.spot_name}</h2>
-                        <p className="text-body-sm text-ink-on-dark">{formatArea(reservation.district,reservation.city)}</p>
+                        <p className="text-body-sm text-ink-on-dark">{formatArea(reservation.address,reservation.city)}</p>
                     </div>
                     <div className="flex items-center justify-between">
                         <div>

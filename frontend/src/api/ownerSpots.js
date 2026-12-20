@@ -108,7 +108,7 @@ export async function createOwnerSpot(draft){
         name:body.name,
         address:body.address,
         district:body.district,
-        city:"Košice",
+        city:draft.city||null, // the geocoding fallback gives ""; a missing city is null
         price:body.price,
         status:"active",
         spot_type:body.spot_type,

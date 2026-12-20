@@ -303,6 +303,12 @@
     @apply bg-surface-muted font-sans text-body text-ink;
   }
 
+  /* Taps fire at once (no wait for a possible double-tap zoom) and there is no grey flash on iOS and old Android. */
+  a, button, [role="button"], [role="switch"], input, select, textarea, label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   input, textarea {
     caret-color: var(--color-accent);
   }

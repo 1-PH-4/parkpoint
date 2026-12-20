@@ -1,6 +1,7 @@
-import { DeleteRegular, EditRegular, ImageRegular, LocationRegular, MoreVerticalRegular } from "@fluentui/react-icons";
+import { DeleteRegular, EditRegular, ImageRegular, MoreVerticalRegular } from "@fluentui/react-icons";
 import { useNavigate } from "react-router-dom";
 
+import PinLabel from "../../components/PinLabel";
 import { formatAmount } from "../../lib/formatPrice";
 import { strings } from "../../lib/strings";
 import { formatArea } from "../spots/spotFormat";
@@ -25,11 +26,7 @@ export default function ListingCard({spot,menuOpen,onMenu,onCloseMenu,onDelete})
                 <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3">
                     <div className="flex min-w-0 flex-col">
                         <h2 className="truncate text-num-photo">{spot.name}</h2>
-                        <p className="flex items-center gap-1 text-label-sm text-on-ink">
-                            {/* The Regular pin is a hairline at 14px next to the bold area text; a stroke of the text colour thickens it. */}
-                            <LocationRegular fontSize={14} stroke="currentColor" strokeWidth={1} aria-hidden="true"/>
-                            {formatArea(spot.district,spot.city)}
-                        </p>
+                        <PinLabel>{formatArea(spot.address,spot.city)}</PinLabel>
                     </div>
                     <p className="flex h-8 shrink-0 items-center rounded-full bg-chip-on-photo px-3 text-body-sm">
                         <span className="tnum font-extrabold">{formatAmount(spot.price)}</span>

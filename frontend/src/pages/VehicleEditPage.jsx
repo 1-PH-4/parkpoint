@@ -21,7 +21,7 @@ function VehicleDraft({vehicle}){
         color:vehicle?.color??"",
         year:vehicle?String(vehicle.year):"",
         photo:vehicle?.photo??null,
-        // A new vehicle without a photo gets its card colour now, so the screen can show it, and the store keeps it.
+        // A new vehicle gets its card colour now and the store keeps it: the list card shows it while the vehicle has no photo.
         card_gradient:vehicle?.card_gradient??pickCardGradient(getVehicleList().map((v)=>v.card_gradient)),
     }))
     // The picked photo is an object URL; one that was never saved is released again (replaced, or the screen is left).

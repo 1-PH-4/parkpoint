@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { ImageRegular } from "@fluentui/react-icons";
 
+import BookmarkButton from "../../components/BookmarkButton";
+import useSavedSpots from "../../hooks/useSavedSpots";
 import { formatDistance } from "../../lib/distance";
 import { formatAmount } from "../../lib/formatPrice";
 import { strings } from "../../lib/strings";
@@ -54,6 +56,7 @@ export default function RecommendedSpots({
                                              animate = false,
                                              onIntroEnd,
                                          }) {
+    const { isSaved, toggle } = useSavedSpots();
     const viewRef = useRef(null);
     const touch = useRef(null);
     const suppressClick = useRef(false);
@@ -158,7 +161,7 @@ export default function RecommendedSpots({
                 {status === "ready" && items.map(({ spot, distance }, position) => (
                     <li
                         key={spot.id}
-                        className="w-full shrink-0"
+                        className="relative w-full shrink-0"
                     >
                         <button
                             type="button"
@@ -177,14 +180,17 @@ export default function RecommendedSpots({
                             />
 
                             <span className="flex min-w-0 flex-1 flex-col gap-1">
-                                <span className="truncate text-heading">
+                                {/* pr-11 keeps a long name clear of the save button in the corner. */}
+                                <span className="truncate pr-11 text-heading">
                                     {spot.name}
                                 </span>
 
-                                {/* "voľné do" is the end of the spot's window on the chosen day; on a day without a window only the distance shows. */}
+                                {/* "voľné do" is the end of the spot's window on the chosen day; on a day without a window only the distance shows. The distance is from the user, so it is missing while the user position is unknown. */}
                                 <span className="text-body-sm text-ink-soft">
-                                    {formatDistance(distance)}
-                                    {freeUntil(spot, date) && " · " + strings.map.freeUntil + " " + freeUntil(spot, date)}
+                                    {[
+                                        distance !== null && formatDistance(distance),
+                                        freeUntil(spot, date) && strings.map.freeUntil + " " + freeUntil(spot, date),
+                                    ].filter(Boolean).join(" · ")}
                                 </span>
 
                                 <span className="flex items-baseline gap-1.5">
@@ -198,6 +204,14 @@ export default function RecommendedSpots({
                                 </span>
                             </span>
                         </button>
+                        {/* The shared saved list, the same button as on the cards of Uložené. A sibling of the card button, not inside it. */}
+                        <BookmarkButton
+                            small
+                            saved={isSaved(spot.id)}
+                            pressed={isSaved(spot.id)}
+                            label={isSaved(spot.id) ? strings.spotDetail.saved : strings.spotDetail.save}
+                            onClick={() => toggle(spot.id)}
+                        />
                     </li>
                 ))}
 

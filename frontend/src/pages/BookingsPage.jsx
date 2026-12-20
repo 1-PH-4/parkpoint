@@ -2,6 +2,7 @@ import { HistoryRegular } from "@fluentui/react-icons";
 import { useSearchParams } from "react-router-dom";
 
 import OfflineBanner from "../components/OfflineBanner";
+import ScreenHeader from "../components/ScreenHeader";
 import Tabs from "../components/Tabs";
 import { CurrentSkeleton, EmptyState, ErrorState, HistorySkeleton } from "../features/bookings/BookingStates";
 import CurrentTab from "../features/bookings/CurrentTab";
@@ -39,12 +40,9 @@ export default function BookingsPage(){
 
     return(
         <div className="flex h-full flex-col bg-surface-muted">
-            <header className="flex-none bg-surface pt-safe-top">
-                <div className="flex flex-col gap-2.5 px-4 pt-1.5">
-                    <h1 className="text-title-main tracking-tight">{t.title}</h1>
-                    <Tabs tabs={tabs} value={tab} onChange={setTab} label={t.tabsLabel} idPrefix={PREFIX}/>
-                </div>
-            </header>
+            <ScreenHeader title={t.title}>
+                <Tabs tabs={tabs} value={tab} onChange={setTab} label={t.tabsLabel} idPrefix={PREFIX}/>
+            </ScreenHeader>
             {!online&&<OfflineBanner>{t.offline}</OfflineBanner>}
             <div className="min-h-0 flex-1 overflow-y-auto">
                 <div role="tabpanel" id={PREFIX+"-panel-"+tab} aria-labelledby={PREFIX+"-tab-"+tab} className={"min-h-full "+(tab==="history"?"bg-surface":"")}>

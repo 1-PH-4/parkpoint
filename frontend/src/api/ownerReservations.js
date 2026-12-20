@@ -12,7 +12,8 @@ export async function getOwnerOverview(signal) {
     if (mockOwnerMode === "error") throw new Error("Mock owner overview request failed");
     const reservations = mockOwnerMode === "empty" ? [] : mockOwnerReservations.map((r) => {
         const spot = mockOwnerSpots.find((s) => s.id === r.spot_id);
-        return { ...r, spot_name: spot.name, district: spot.district, city: spot.city, photos: spot.photos };
+        // The owner knows the spot's street address, so the owner screens show "street, city" (not the district).
+        return { ...r, spot_name: spot.name, address: spot.address, district: spot.district, city: spot.city, photos: spot.photos };
     });
     return { income: mockOwnerIncome, reservations };
 }

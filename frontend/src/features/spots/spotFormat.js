@@ -10,8 +10,9 @@ export function formatHeight(cm){
     return metres+" m"
 }
 
-// "Staré Mesto, Košice"; a village that is its own city (Margecany) is written once.
-export const formatArea=(district,city)=>district===city?district:district+", "+city
+// "Staré Mesto, Košice" (or "Hlavná 41, Košice" for an address): the part, then the real city. A village that is its own city
+// (Margecany) is written once. Without a city (the server does not send one yet) only the part is shown, never a guessed city.
+export const formatArea=(part,city)=>!city||part===city?part:part+", "+city
 
 // 1 auto, 2 autá, 5 áut (Slovak has three forms).
 export function formatCapacity(count){

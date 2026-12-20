@@ -5,6 +5,7 @@ import {
 import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 
+import useKeyboardOpen from "../hooks/useKeyboardOpen";
 import useMode from "../hooks/useMode";
 import { strings } from "../lib/strings";
 import { ActiveAvatar, NavAvatar } from "./Avatar";
@@ -26,18 +27,16 @@ const ownerTabs=[
 // `nav={false}` is for screens opened on top of a tab (detail, edit profile, notifications): they have no bottom navigation.
 export default function AppLayout({nav=true}){
     const {owner}=useMode()
-    // The screen height ignores the on-screen keyboard: while a field has focus a resize is the keyboard opening,
-    // so the layout keeps its height and the bottom navigation stays where it is (the keyboard simply covers it).
+    // The screen height ignores the on-screen keyboard: while a text field has focus a resize is the keyboard opening,
+    // so the layout keeps its height (the keyboard simply covers the bottom) and the bottom navigation is hidden.
+    const keyboardOpen=useKeyboardOpen()
     const [height,setHeight]=useState(()=>window.innerHeight)
     useEffect(()=>{
-        const onResize=()=>{
-            const tag=document.activeElement?.tagName
-            if(tag==='INPUT'||tag==='TEXTAREA') return
-            setHeight(window.innerHeight)
-        }
+        if(keyboardOpen) return
+        const onResize=()=>setHeight(window.innerHeight)
         window.addEventListener('resize',onResize)
         return()=>window.removeEventListener('resize',onResize)
-    },[])
+    },[keyboardOpen])
     return(
         // The one inline style: the height is measured in JavaScript.
         <div style={{height}} className="mx-auto flex w-full max-w-120 flex-col bg-surface">
@@ -45,7 +44,12 @@ export default function AppLayout({nav=true}){
                 {/* No key and no entrance animation: a mode switch changes only what differs between the modes. */}
                 <Outlet/>
             </main>
-            {nav&&<BottomNav items={owner?ownerTabs:customerTabs}/>}
+            {/* invisible (not unmounted) keeps the layout the same, so nothing jumps when the keyboard opens; inert keeps taps and focus out. */}
+            {nav&&(
+                <div inert={keyboardOpen} className={"shrink-0"+(keyboardOpen?" invisible":"")}>
+                    <BottomNav items={owner?ownerTabs:customerTabs}/>
+                </div>
+            )}
         </div>
     )
 }

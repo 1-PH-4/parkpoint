@@ -1,10 +1,10 @@
 import {
-    BookmarkFilled, BookmarkRegular, BuildingMultipleRegular, DialpadRegular, HomeRegular, LocationRegular,
-    LockClosedRegular, PersonRegular, RulerRegular,
+    BuildingMultipleRegular, DialpadRegular, HomeRegular, LocationRegular, PersonRegular, RulerRegular,
 } from "@fluentui/react-icons";
 import { CarProfile } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 
+import BookmarkButton from "../../components/BookmarkButton";
 import Button from "../../components/Button";
 import { formatDistance } from "../../lib/distance";
 import useSavedSpots from "../../hooks/useSavedSpots";
@@ -13,7 +13,7 @@ import StickyBar from "../booking/StickyBar";
 import { strings } from "../../lib/strings";
 import AvailabilityDays from "./AvailabilityDays";
 import PhotoSwiper from "./PhotoSwiper";
-import { formatCapacity, formatHeight } from "./spotFormat";
+import { formatArea, formatCapacity, formatHeight } from "./spotFormat";
 
 const t=strings.spotDetail
 
@@ -46,18 +46,10 @@ export default function SpotDetail({spot,distance}){
                     <div className="relative text-on-ink">
                         <PhotoSwiper spot={spot}/>
                         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-photo-fade"/>
-                        <button
-                            type="button"
-                            aria-label={saved?t.saved:t.save}
-                            aria-pressed={saved}
-                            onClick={()=>toggle(spot.id)}
-                            className={"absolute top-3 right-3 flex size-10 items-center justify-center rounded-full "+"bg-surface "+(saved?"text-accent":"text-ink")+" before:absolute before:-inset-0.5 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"}
-                        >
-                            {saved?<BookmarkFilled fontSize={20} aria-hidden="true"/>:<BookmarkRegular fontSize={20} aria-hidden="true"/>}
-                        </button>
+                        <BookmarkButton saved={saved} pressed={saved} label={saved?t.saved:t.save} onClick={()=>toggle(spot.id)}/>
                         <div className="pointer-events-none absolute inset-x-5 bottom-4 flex flex-col gap-0.5">
                             <h2 className="text-title-lg font-extrabold">{spot.name}</h2>
-                            <p className="text-body-sm text-on-photo-muted">{spot.district+", "+strings.map.city}</p>
+                            <p className="text-body-sm text-on-photo-muted">{formatArea(spot.district,spot.city)}</p>
                         </div>
                     </div>
                     <div className="flex items-center justify-between px-5 py-4">
@@ -88,10 +80,6 @@ export default function SpotDetail({spot,distance}){
                             <ProviderIcon fontSize={20} aria-hidden="true"/>
                         </span>
                         <span className="flex-1 text-subhead">{t.provider[spot.provider_type]}</span>
-                        <span className="flex items-center gap-1.5 text-label-sm text-ink-muted">
-                            <LockClosedRegular fontSize={16} aria-hidden="true"/>
-                            {t.exactLocation}
-                        </span>
                     </div>
                 </section>
             </div>

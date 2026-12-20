@@ -22,6 +22,7 @@ export default function Button({children,onClick,variant="primary",disabled=fals
             type={type}
             onClick={busy?undefined:onClick}
             disabled={disabled}
+            aria-disabled={disabled||undefined}
             aria-busy={busy||undefined}
             className={classes+(busy?" cursor-default active:scale-100":"")}
         >
