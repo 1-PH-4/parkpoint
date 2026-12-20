@@ -6,9 +6,15 @@ from app.mock.spots import MOCK_SPOTS
 
 
 class SpotRepository(Protocol):
+    async def get_next_id(self) -> int: ...
+
     async def get_by_id(self, spot_id: int) -> Spot | None: ...
 
     async def save(self, spot: Spot) -> None: ...
+
+    async def save_owner_spot(self, spot: Spot) -> None: ...
+
+    async def get_owner_spots(self) -> list[Spot]: ...
 
     async def find_candidates(
         self,
@@ -36,12 +42,26 @@ class SpotRepository(Protocol):
 class MemorySpotRepository:
     def __init__(self, spots: tuple[Spot, ...] = MOCK_SPOTS) -> None:
         self._spots = {spot.id: spot for spot in spots}
+        self._owner_spot_ids: set[int] = set()
+
+    async def get_next_id(self) -> int:
+        return max(self._spots, default=0) + 1
 
     async def get_by_id(self, spot_id: int) -> Spot | None:
         return self._spots.get(spot_id)
 
     async def save(self, spot: Spot) -> None:
         self._spots[spot.id] = spot
+
+    async def save_owner_spot(self, spot: Spot) -> None:
+        self._spots[spot.id] = spot
+        self._owner_spot_ids.add(spot.id)
+
+    async def get_owner_spots(self) -> list[Spot]:
+        return [
+            self._spots[spot_id]
+            for spot_id in sorted(self._owner_spot_ids)
+        ]
 
     async def find_candidates(
         self,
