@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { MOCK_NOW } from "../../api/mock/now";
+import { APP_NOW } from "../../api/clock";
 import { localDate } from "../../lib/formatDate";
 
 const DAY=1440
@@ -17,9 +17,9 @@ const toTime=(minutes)=>{
 
 const addDay=(date)=>new Date(Date.parse(date+"T00:00:00Z")+DAY*60000).toISOString().slice(0,10)
 
-// Today and the minute of the day, read from MOCK_NOW (never from the real clock).
-const today=localDate(MOCK_NOW)
-const nowMinutes=toMinutes(new Date(MOCK_NOW).toLocaleTimeString("en-GB",{timeZone:"Europe/Bratislava",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}))
+// Today and the minute of the day, read from APP_NOW (never from the real clock).
+const today=localDate(APP_NOW)
+const nowMinutes=toMinutes(new Date(APP_NOW).toLocaleTimeString("en-GB",{timeZone:"Europe/Bratislava",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}))
 // The next half hour after now (09:11 -> 09:30, 09:30 -> 10:00).
 const nextHalfHour=Math.floor(nowMinutes/30)*30+30
 

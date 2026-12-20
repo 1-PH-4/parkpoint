@@ -99,8 +99,8 @@ def test_weekly_schedule_response_matches_frontend_booking_shape(
     spot = next(item for item in response.json() if item["id"] == 1)
     assert spot["weekly_windows"] == {
         "mon": {"from": "17:00", "to": "18:00"},
-        "tue": {"from": "17:00", "to": "18:00"},
-        "wed": {"from": "17:00", "to": "18:00"},
+        "tue": {"from": "17:00", "to": "19:00"},
+        "wed": {"from": "17:00", "to": "02:00"},
         "thu": None,
         "fri": None,
         "sat": None,

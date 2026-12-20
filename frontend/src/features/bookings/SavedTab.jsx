@@ -1,6 +1,6 @@
 import { BookmarkRegular } from "@fluentui/react-icons";
 
-import { mockSpots } from "../../api/mock/spots";
+import { findSpots } from "../../api/spots";
 import useSavedSpots from "../../hooks/useSavedSpots";
 import { strings } from "../../lib/strings";
 import { EmptyState } from "./BookingStates";
@@ -9,10 +9,10 @@ import SavedCard from "./SavedCard";
 const t=strings.bookings
 
 // Uložené (mockup 3d): the spots saved with the bookmark, the same list the bookmark on the spot detail changes.
-// shortcut: finds the spots in the mock list; becomes an api call with the backend.
+// The lookup lives in api/spots.js (shortcut there).
 export default function SavedTab(){
     const {ids,toggle}=useSavedSpots()
-    const spots=ids.map((id)=>mockSpots.find((spot)=>spot.id===id)).filter(Boolean)
+    const spots=findSpots(ids)
 
     if(spots.length===0) return <EmptyState icon={BookmarkRegular} title={t.emptySaved} hint={t.emptySavedHint}/>
     return(

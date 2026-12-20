@@ -51,6 +51,7 @@ Where does a new file go? If it knows nothing about parking (a button), it goes 
 - Components are small and do one thing. If a file grows past ~150 lines, propose a split.
 - Prefer the simplest solution that works. No clever abstractions, no premature optimization.
 - No API calls or business logic inside JSX components: put them in `api/` and `hooks/`.
+- Only files in `src/api/` import from `src/api/mock/`. Screens get spots by id from `api/spots.js` and the prototype's fixed "now" from `api/clock.js` (`APP_NOW`), so replacing the mocks stays a change inside `src/api/`.
 - Every screen handles four states: loading, error, empty and offline (see `design.md`, Screen patterns and states).
 - Mobile-first. Build for 390px width first, then scale up. Check every screen at 390px.
 - Semantic HTML, visible focus states, text contrast at least 4.5:1, touch targets at least 44px.

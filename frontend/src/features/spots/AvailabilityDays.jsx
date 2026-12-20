@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { WEEKDAYS, weeklyWindow } from "../../api/availability";
-import { MOCK_NOW } from "../../api/mock/now";
+import { APP_NOW } from "../../api/clock";
 import { weekday } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
 
@@ -15,9 +15,9 @@ const chip="relative flex h-9 flex-1 items-center justify-center rounded-sm text
 // reservations are resolved only when the date is chosen there). A window that ends earlier than it starts runs into the next day.
 export default function AvailabilityDays({spot}){
     const windows=KEYS.map((key)=>weeklyWindow(spot,key))
-    // The nearest day with a window, counting from today (MOCK_NOW).
+    // The nearest day with a window, counting from today (APP_NOW).
     const [selected,setSelected]=useState(()=>{
-        const today=weekday(MOCK_NOW)
+        const today=weekday(APP_NOW)
         for(let i=0;i<7;i++){
             const key=WEEKDAYS[(today+i)%7]
             if(weeklyWindow(spot,key)) return key

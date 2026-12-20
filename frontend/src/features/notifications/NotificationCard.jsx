@@ -3,7 +3,7 @@ import {
     DismissCircleRegular, ErrorCircleRegular, InfoRegular, KeyRegular, PaymentRegular,
 } from "@fluentui/react-icons";
 
-import { MOCK_NOW } from "../../api/mock/now";
+import { APP_NOW } from "../../api/clock";
 import { dayDiff, formatShortDate, formatTime } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
 
@@ -25,7 +25,7 @@ const icons={
 
 // Today: the clock time. Yesterday: the word. Older: day and month.
 function timeLabel(iso){
-    const diff=dayDiff(iso,MOCK_NOW)
+    const diff=dayDiff(iso,APP_NOW)
     if(diff>=0) return formatTime(iso)
     if(diff===-1) return strings.dates.yesterday
     return formatShortDate(iso)

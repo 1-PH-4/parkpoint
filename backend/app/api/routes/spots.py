@@ -16,6 +16,7 @@ from app.schemas.spot_creation import (
     OwnerRegistrationCompletion,
     OwnerRegistrationRead,
     OwnerSpotRead,
+    OwnerSpotUpdate,
     SpotCreate,
     SpotStatusUpdate,
 )
@@ -28,6 +29,10 @@ from app.services.owner_registration import (
     OwnerProviderTypeMismatch,
     OwnerRegistrationIncomplete,
     complete_owner_registration,
+)
+from app.services.owner_spot_update import (
+    OwnerSpotUpdateInvalid,
+    update_owner_spot,
 )
 from app.services.spot_availability import (
     AvailabilityConflict,
@@ -61,6 +66,21 @@ async def owner_spots(
 ) -> list[OwnerSpotRead]:
     spots = await repository.get_owner_spots()
     return [OwnerSpotRead.from_domain(spot) for spot in spots]
+
+
+@router.patch("/{spot_id}", response_model=OwnerSpotRead)
+async def edit_owner_spot(
+    spot_id: int,
+    payload: OwnerSpotUpdate,
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+) -> OwnerSpotRead:
+    try:
+        spot = await update_owner_spot(repository, spot_id, payload)
+    except OwnerSpotNotFound:
+        raise HTTPException(status_code=404, detail="Spot not found") from None
+    except OwnerSpotUpdateInvalid as error:
+        raise HTTPException(status_code=422, detail=str(error)) from None
+    return OwnerSpotRead.from_domain(spot)
 
 
 @router.post(

@@ -3,7 +3,7 @@ import { getOwnerSpots } from "./ownerSpots";
 // The draft of the add-a-spot wizard (section 6): one object, written step by step, written into the owner spots store only at
 // "Zverejniť miesto" (createOwnerSpot). Same pattern as ownerSpots.js: a module variable, listeners and a NEW object on every change.
 // shortcut: in memory only, lost on reload; the backend has no draft, so this stays on the device.
-// The exact position (latitude, longitude) lives only here and in the POST body: no store a customer screen reads has it.
+// The draft holds the exact position until publishing; public spot data includes it afterward, while the street address stays private until payment.
 // `weekly_windows` is null until the owner opens Dostupnosť; then { mon..sun: {from,to} or null }.
 export const emptyDraft = {
     latitude: null,

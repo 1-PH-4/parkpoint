@@ -43,6 +43,35 @@ def test_weekly_availability_and_confirmed_capacity(
     assert is_spot_available(spot, datetime.fromisoformat(start), datetime.fromisoformat(end)) is expected
 
 
+def test_mock_spots_match_frontend_fixture_corrections() -> None:
+    spots = {spot.id: spot for spot in MOCK_SPOTS}
+
+    assert (spots[1].spot_type, spots[1].entry_method) == ("outdoor", "free")
+    assert (spots[3].spot_type, spots[3].entry_method) == ("outdoor", "code")
+    assert tuple(window.day for window in spots[6].availability.windows) == (
+        "mon",
+        "sat",
+        "sun",
+    )
+    assert (spots[21].price, spots[21].max_vehicle_height_cm, spots[21].capacity) == (
+        6.7,
+        670,
+        67,
+    )
+    assert {
+        window.day: (window.starts_at.strftime("%H:%M"), window.ends_at.strftime("%H:%M"))
+        for window in spots[2].availability.windows
+    }["sat"] == ("08:00", "20:00")
+    assert {
+        window.day: (window.starts_at.strftime("%H:%M"), window.ends_at.strftime("%H:%M"))
+        for window in spots[4].availability.windows
+    }["wed"] == ("08:00", "12:00")
+    assert {
+        window.day: (window.starts_at.strftime("%H:%M"), window.ends_at.strftime("%H:%M"))
+        for window in spots[8].availability.windows
+    }["sun"] == ("10:00", "22:00")
+
+
 @pytest.mark.parametrize(
     ("start", "end"),
     [
@@ -111,23 +140,16 @@ def test_public_availability_does_not_flatten_different_weekday_windows() -> Non
 
 
 @pytest.mark.anyio
-async def test_search_sorts_by_approximate_distance_then_id_and_applies_limit() -> None:
+async def test_search_sorts_by_exact_distance_then_id_and_applies_limit() -> None:
     center_spot = next(spot for spot in MOCK_SPOTS if spot.id == 1)
-    duplicate_position = replace(
-        center_spot,
-        id=100,
-        latitude=center_spot.latitude + 0.001,
-        longitude=center_spot.longitude + 0.001,
-        approximate_latitude=center_spot.approximate_latitude,
-        approximate_longitude=center_spot.approximate_longitude,
-    )
+    duplicate_position = replace(center_spot, id=100)
     repository = MemorySpotRepository((center_spot, duplicate_position))
 
     results = await search_nearby_spots(
         repository,
         _query(
-            center_latitude=center_spot.approximate_latitude,
-            center_longitude=center_spot.approximate_longitude,
+            center_latitude=center_spot.latitude,
+            center_longitude=center_spot.longitude,
             radius_m=100,
             limit=1,
         ),
@@ -145,8 +167,8 @@ async def test_search_recenters_results_on_requested_address() -> None:
         results = await search_nearby_spots(
             repository,
             _query(
-                center_latitude=spot.approximate_latitude,
-                center_longitude=spot.approximate_longitude,
+                center_latitude=spot.latitude,
+                center_longitude=spot.longitude,
                 radius_m=1_000,
                 limit=1,
             ),

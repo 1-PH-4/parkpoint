@@ -80,7 +80,7 @@ class SpotCreate(BaseModel):
     max_vehicle_height_cm: int | None = Field(default=None, ge=100, le=300)
     capacity: int = Field(ge=1, le=10)
     entry_code: str | None = Field(default=None, min_length=1, max_length=100)
-    description: str = Field(min_length=1, max_length=1000)
+    description: str = Field(min_length=1, max_length=200)
     price: float = Field(gt=0, le=100)
     weekly_windows: dict[Weekday, WeeklyWindowCreate | None] = Field(
         default_factory=dict,
@@ -90,6 +90,8 @@ class SpotCreate(BaseModel):
     def validate_entry_code(self) -> "SpotCreate":
         if self.entry_method == "code" and not self.entry_code:
             raise ValueError("Entry code is required")
+        if self.entry_method != "code" and self.entry_code is not None:
+            raise ValueError("Entry code is only allowed for code access")
         return self
 
 
@@ -97,9 +99,16 @@ class OwnerSpotRead(BaseModel):
     id: int
     name: str
     address: str
+    district: str
     city: str = "Košice"
     price: float
     status: SpotListingStatus = "active"
+    spot_type: SpotType
+    entry_method: EntryMethod
+    max_vehicle_height_cm: int | None
+    capacity: int
+    entry_code: str
+    description: str
     photos: list[str]
 
     @classmethod
@@ -108,7 +117,31 @@ class OwnerSpotRead(BaseModel):
             id=spot.id,
             name=spot.name,
             address=spot.address,
+            district=spot.district,
             price=spot.price,
             status=spot.status,
+            spot_type=spot.spot_type,
+            entry_method=spot.entry_method,
+            max_vehicle_height_cm=spot.max_vehicle_height_cm,
+            capacity=spot.capacity,
+            entry_code=spot.entry_code or "",
+            description=spot.description,
             photos=list(spot.photos),
         )
+
+
+class OwnerSpotUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    photos: list[PhotoReference] | None = Field(default=None, min_length=1, max_length=3)
+    entry_code: str | None = Field(default=None, min_length=1, max_length=100)
+    description: str | None = Field(default=None, min_length=1, max_length=200)
+    price: float | None = Field(default=None, gt=0, le=100)
+
+    @model_validator(mode="after")
+    def require_non_null_update_fields(self) -> "OwnerSpotUpdate":
+        if not self.model_fields_set:
+            raise ValueError("At least one editable field must be provided")
+        if any(getattr(self, field) is None for field in self.model_fields_set):
+            raise ValueError("Update fields cannot be null")
+        return self

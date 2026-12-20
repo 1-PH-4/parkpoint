@@ -479,7 +479,7 @@ export const strings = {
 
     spotDetail: {
         title: "Detail miesta",
-        exactLocation: "Presná poloha po platbe",
+        exactLocation: "Presná adresa po platbe",
         fromYou: "od vás",
         provider: {
             private: "Súkromná osoba",

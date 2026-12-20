@@ -1,13 +1,13 @@
 import { useState } from "react";
 
 import { bookableEnds, bookableStarts, findNearestFreeDate, getDayState, getFreeIntervals } from "../../api/availability";
-import { MOCK_NOW } from "../../api/mock/now";
+import { APP_NOW } from "../../api/clock";
 import { calcPrice } from "../../lib/bookingPrice";
 
 // The term of one booking: date, start and end (minutes since 00:00 of the date; the end may pass 1440).
 // Every change keeps the end after the start and inside one free interval; the free times come from api/availability.
 export default function useBooking(spot){
-    const free=(date)=>getFreeIntervals(spot,date,MOCK_NOW)
+    const free=(date)=>getFreeIntervals(spot,date,APP_NOW)
 
     // A term starting at `from` on `date`, with `duration` minutes if they fit; null when the date has no free start.
     const make=(date,from,duration)=>{
@@ -22,7 +22,7 @@ export default function useBooking(spot){
     }
 
     const [term,setTerm]=useState(()=>{
-        const date=findNearestFreeDate(spot,MOCK_NOW)
+        const date=findNearestFreeDate(spot,APP_NOW)
         return date?make(date,0,60):null
     })
     // Set when the server says someone else took the term while the customer was paying.
@@ -39,7 +39,7 @@ export default function useBooking(spot){
         intervals,
         taken,
         setTaken,
-        dayState:(date)=>getDayState(spot,date,MOCK_NOW),
+        dayState:(date)=>getDayState(spot,date,APP_NOW),
         setDate:(date)=>change(make(date,term.from,term.to-term.from)),
         setFrom:(from)=>change(make(term.date,from,term.to-term.from)),
         setTo:(to)=>change({...term,to}),

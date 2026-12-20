@@ -1,10 +1,10 @@
-import { MOCK_NOW } from "../../api/mock/now";
+import { APP_NOW } from "../../api/clock";
 import { dayWord, formatTermLine } from "../booking/bookingFormat";
 import { formatDateWithYear, formatTime, formatTimeRange, localDate, weekday } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
 
-// Small helpers of the Rezervácie screens. "Now" is MOCK_NOW everywhere, like the rest of the prototype.
-export const NOW=MOCK_NOW
+// Small helpers of the Rezervácie screens. "Now" is APP_NOW everywhere, like the rest of the prototype.
+export const NOW=APP_NOW
 
 const ms=(iso)=>Date.parse(iso)
 const minutesOf=(iso)=>+iso.slice(11,13)*60+ +iso.slice(14,16)

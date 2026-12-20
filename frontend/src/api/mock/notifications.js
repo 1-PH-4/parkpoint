@@ -1,7 +1,7 @@
 // Notifications as the server would send them (title and body are already written by the server), with the texts of the
 // 2.0 mockup (10a customer, 10b owner). They are static: no event of the app creates a new one.
 // The 10:50 one is later than the mock "now" (09:11) on purpose, it stays as in the design frame.
-// Field names are provisional: there is no backend endpoint for notifications yet, the team has to agree on them.
+// Field names match the backend notification API; the static mock still supplies the UI data.
 export const mockCustomerNotifications = [
     {
         id: 1,

@@ -5,8 +5,8 @@ import { bookableEnds, bookableStarts, getFreeIntervals, toTime } from "./availa
 import { calcPrice } from "../lib/bookingPrice";
 import { localDate } from "../lib/formatDate";
 
-// Plays the server for the booking: it re-checks the term, takes the payment and is the only place that knows the exact
-// address, the position and the entry code. The spot list never carries them (design.md: they are secret until payment).
+// Plays the server for the booking: it re-checks the term, takes the payment and releases the exact address and entry code.
+// The exact position is public on the spot listing; the address and code remain private until their release times.
 // shortcut: in-memory and mock only; becomes POST /api/reservations and GET /api/reservations/:id with the backend.
 // Kept in sessionStorage so a reload (for example coming back from Google Maps) does not lose the booking; the real server will.
 const KEY = "pp-mock-reservations";
@@ -28,7 +28,7 @@ function publicView(item) {
     return { ...rest, entry_code: released ? secret_code : null };
 }
 
-// term: {date: "2026-12-14", from: minutes, to: minutes (may pass 1440)}. Throws an Error with `code`: "taken" | "card_declined".
+// term: {date: "2026-12-14", from: minutes, to: minutes (may pass 1440)}. Throws an Error with `code`: "taken" | "card_declined" | "location_unavailable".
 export async function payReservation({ spot, term, vehicle, attemptId }) {
     await wait(mockPaymentMode === "slow" ? 2500 : 700);
 
@@ -41,8 +41,8 @@ export async function payReservation({ spot, term, vehicle, attemptId }) {
     const stillFree = bookableStarts(intervals).includes(term.from) && bookableEnds(intervals, term.from).includes(term.to);
     if (!stillFree) throw Object.assign(new Error("Term taken"), { code: "taken" });
 
-    // A spot without its own entry gets its own listed position (never another spot's address): mock only, the real server knows the exact point.
-    const secret = mockExactLocations[spot.id] ?? { address: spot.district + ", Košice", position: spot.position, entry_code: "0000" };
+    const secret = mockExactLocations[spot.id];
+    if (!secret) throw Object.assign(new Error("Private reservation details are unavailable"), { code: "location_unavailable" });
     const startsAt = term.date + "T" + toTime(term.from) + ":00+01:00";
     const endDate = term.to > 1440 ? addDay(term.date) : term.date;
     const endsAt = endDate + "T" + toTime(term.to) + ":00+01:00";

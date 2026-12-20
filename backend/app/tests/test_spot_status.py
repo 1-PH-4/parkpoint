@@ -18,8 +18,8 @@ async def test_owner_can_pause_and_resume_spot_without_changing_bookings() -> No
     app.dependency_overrides[get_spot_repository] = lambda: repository
 
     params = {
-        "center_latitude": spot.approximate_latitude,
-        "center_longitude": spot.approximate_longitude,
+        "center_latitude": spot.latitude,
+        "center_longitude": spot.longitude,
         "radius_m": 100,
     }
     try:

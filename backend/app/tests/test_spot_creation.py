@@ -2,7 +2,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api.deps import get_spot_repository
-from app.domain.geo import haversine_m
 from app.main import app
 from app.repositories.spots import MemorySpotRepository
 
@@ -109,13 +108,14 @@ def test_spot_creation_uses_registered_provider_type() -> None:
 def test_owner_can_create_spot_and_public_search_hides_private_fields() -> None:
     repository = MemorySpotRepository(())
     app.dependency_overrides[get_spot_repository] = lambda: repository
+    payload = _payload()
     try:
         with TestClient(app) as client:
             registration = client.post(
                 "/api/spots/owner/registration/complete",
                 json=_registration_payload(),
             )
-            response = client.post("/api/spots", json=_payload())
+            response = client.post("/api/spots", json=payload)
             owner_spots = client.get("/api/spots/owner")
             nearby = client.get(
                 "/api/spots/nearby",
@@ -135,26 +135,125 @@ def test_owner_can_create_spot_and_public_search_hides_private_fields() -> None:
         "id": 1,
         "name": "Garage Centre",
         "address": "Trieda SNP 12",
+        "district": "Staré Mesto",
         "city": "Košice",
         "price": 1.25,
         "status": "active",
+        "spot_type": "covered",
+        "entry_method": "code",
+        "max_vehicle_height_cm": 200,
+        "capacity": 1,
+        "entry_code": "1234",
+        "description": "Entry instructions are private.",
         "photos": ["/mock-images/spot-20.jpg"],
     }
     assert owner_spots.status_code == 200
-    assert [spot["id"] for spot in owner_spots.json()] == [1]
+    assert owner_spots.json() == [response.json()]
     assert nearby.status_code == 200
     public_spot = next(item for item in nearby.json() if item["id"] == 1)
-    approximate_longitude, approximate_latitude = public_spot["position"]
-    distance_m = haversine_m(
-        48.719,
-        21.251,
-        approximate_latitude,
-        approximate_longitude,
-    )
-    assert 20 <= distance_m <= 85
+    assert public_spot["position"] == [payload["longitude"], payload["latitude"]]
     assert "address" not in public_spot
     assert "description" not in public_spot
     assert "entry_code" not in public_spot
+
+
+def test_owner_can_update_editable_spot_fields() -> None:
+    repository = MemorySpotRepository(())
+    app.dependency_overrides[get_spot_repository] = lambda: repository
+    try:
+        with TestClient(app) as client:
+            client.post(
+                "/api/spots/owner/registration/complete",
+                json=_registration_payload(),
+            )
+            created = client.post("/api/spots", json=_payload())
+            updated = client.patch(
+                f"/api/spots/{created.json()['id']}",
+                json={
+                    "photos": ["/mock-images/new-cover.jpg"],
+                    "entry_code": "5678",
+                    "description": "Updated entry instructions.",
+                    "price": 2.5,
+                },
+            )
+            public = client.get(
+                "/api/spots/nearby",
+                params={
+                    "center_latitude": 48.719,
+                    "center_longitude": 21.251,
+                    "radius_m": 100,
+                },
+            )
+    finally:
+        app.dependency_overrides.pop(get_spot_repository, None)
+
+    assert created.status_code == 201
+    assert updated.status_code == 200
+    assert updated.json()["entry_code"] == "5678"
+    assert updated.json()["description"] == "Updated entry instructions."
+    assert updated.json()["price"] == 2.5
+    assert updated.json()["photos"] == ["/mock-images/new-cover.jpg"]
+    public_spot = next(item for item in public.json() if item["id"] == 1)
+    assert "entry_code" not in public_spot
+    assert "description" not in public_spot
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {},
+        {"address": "A changed address"},
+        {"entry_code": None},
+        {"description": "x" * 201},
+    ],
+)
+def test_owner_spot_update_rejects_empty_null_and_immutable_fields(
+    payload: dict,
+) -> None:
+    repository = MemorySpotRepository(())
+    app.dependency_overrides[get_spot_repository] = lambda: repository
+    try:
+        with TestClient(app) as client:
+            created = client.post("/api/spots", json=_payload())
+            response = client.patch(
+                f"/api/spots/{created.json()['id']}",
+                json=payload,
+            )
+    finally:
+        app.dependency_overrides.pop(get_spot_repository, None)
+
+    assert response.status_code == 422
+
+
+def test_owner_spot_update_returns_not_found_for_non_owner_spot() -> None:
+    repository = MemorySpotRepository()
+    app.dependency_overrides[get_spot_repository] = lambda: repository
+    try:
+        with TestClient(app) as client:
+            response = client.patch("/api/spots/1", json={"price": 2.0})
+    finally:
+        app.dependency_overrides.pop(get_spot_repository, None)
+
+    assert response.status_code == 404
+
+
+def test_owner_spot_update_rejects_entry_code_for_non_code_access() -> None:
+    payload = _payload()
+    payload["entry_method"] = "barrier"
+    payload.pop("entry_code")
+    repository = MemorySpotRepository(())
+    app.dependency_overrides[get_spot_repository] = lambda: repository
+    try:
+        with TestClient(app) as client:
+            created = client.post("/api/spots", json=payload)
+            response = client.patch(
+                f"/api/spots/{created.json()['id']}",
+                json={"entry_code": "5678"},
+            )
+    finally:
+        app.dependency_overrides.pop(get_spot_repository, None)
+
+    assert response.status_code == 422
 
 
 @pytest.mark.anyio
@@ -240,6 +339,20 @@ def test_create_spot_rejects_missing_entry_code() -> None:
     assert response.status_code == 422
 
 
+def test_create_spot_rejects_entry_code_for_non_code_access() -> None:
+    repository = MemorySpotRepository(())
+    app.dependency_overrides[get_spot_repository] = lambda: repository
+    payload = _payload()
+    payload["entry_method"] = "barrier"
+    try:
+        with TestClient(app) as client:
+            response = client.post("/api/spots", json=payload)
+    finally:
+        app.dependency_overrides.pop(get_spot_repository, None)
+
+    assert response.status_code == 422
+
+
 def test_create_spot_rejects_missing_cover_photo() -> None:
     payload = _payload()
     payload["photos"] = []
@@ -283,6 +396,16 @@ def test_create_spot_rejects_more_than_three_photos() -> None:
 def test_create_spot_rejects_non_half_hour_availability() -> None:
     payload = _payload()
     payload["weekly_windows"]["mon"]["from"] = "08:15"
+
+    with TestClient(app) as client:
+        response = client.post("/api/spots", json=payload)
+
+    assert response.status_code == 422
+
+
+def test_create_spot_rejects_description_over_spec_limit() -> None:
+    payload = _payload()
+    payload["description"] = "x" * 201
 
     with TestClient(app) as client:
         response = client.post("/api/spots", json=payload)

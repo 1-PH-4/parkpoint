@@ -34,7 +34,7 @@ Rules that affect every part of the code:
 
 - Booking is instant, payment happens before entering the spot.
 - Free cancellation is possible only until 60 minutes before the start.
-- The exact location of a spot is secret until payment. The entry code is secret until it is released (5 minutes before the start, or right after payment if paid later). Both are enforced by the server: the API must never send them earlier, and the frontend must never be trusted to hide them.
+- The exact position of a spot is public on the map. The street address and entry code stay secret until the address is released after payment and the code is released (5 minutes before the start, or right after payment if paid later). These rules are enforced by the server; the frontend must never be trusted to hide private fields.
 - Owners can block specific time windows of a spot, but not over confirmed reservations. This is different from pausing the whole listing.
 - There is no two-factor authentication.
 

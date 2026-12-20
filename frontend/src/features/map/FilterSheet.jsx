@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-import { MOCK_NOW } from "../../api/mock/now";
+import { APP_NOW } from "../../api/clock";
 import BottomSheet from "../../components/BottomSheet";
 import Button from "../../components/Button";
 import DatePicker from "../../components/DatePicker";
@@ -20,10 +20,10 @@ const typeOptions=[
 // "Dnes", "Zajtra", otherwise "pia 27. 11."
 function dateText(date){
     const iso=date+"T12:00:00Z"
-    const diff=dayDiff(iso,MOCK_NOW)
+    const diff=dayDiff(iso,APP_NOW)
     if(diff===0) return strings.filters.today
     if(diff===1) return strings.filters.tomorrow
-    return formatDay(iso,MOCK_NOW)
+    return formatDay(iso,APP_NOW)
 }
 
 export default function FilterSheet({filters,onClosing,onClose}){
@@ -95,7 +95,7 @@ export default function FilterSheet({filters,onClosing,onClose}){
                     <PickerField ref={fieldRefs.date} label={text.date} value={dateText(draft.date)} open={open==="date"} onClick={()=>toggle("date")}>
                         {open==="date"&&(
                             <PickerWindow label={text.date} onClose={closeWindow}>
-                                <DatePicker bare value={draft.date} today={localDate(MOCK_NOW)} onChange={(date)=>{setDate(date);closeWindow()}}/>
+                                <DatePicker bare value={draft.date} today={localDate(APP_NOW)} onChange={(date)=>{setDate(date);closeWindow()}}/>
                             </PickerWindow>
                         )}
                     </PickerField>

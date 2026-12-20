@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { addOneOffWindow, blockWindow, removeOneOffWindow, unblockWindow } from "../api/ownerAvailability";
-import { MOCK_NOW } from "../api/mock/now";
+import { APP_NOW } from "../api/clock";
 import DatePicker from "../components/DatePicker";
 import DetailHeader from "../components/DetailHeader";
 import MessageBlock from "../components/MessageBlock";
@@ -34,7 +34,7 @@ export default function OwnerCalendarPage(){
     const spot=useOwnerSpot(id)
     const goBack=useBack("/owner/spots/"+id+"/availability")
     const calendar=useOwnerAvailability(id)
-    const today=localDate(MOCK_NOW)
+    const today=localDate(APP_NOW)
     const [date,setDate]=useState(today)
     const [adding,setAdding]=useState(false)
     const [error,setError]=useState(null)

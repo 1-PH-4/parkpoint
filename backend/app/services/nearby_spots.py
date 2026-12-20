@@ -65,8 +65,8 @@ async def search_nearby_spots(
             haversine_m(
                 query.center_latitude,
                 query.center_longitude,
-                spot.approximate_latitude,
-                spot.approximate_longitude,
+                spot.latitude,
+                spot.longitude,
             ),
             spot.id,
             SpotPublic.from_domain(spot),

@@ -1,6 +1,6 @@
 import { CheckmarkRegular } from "@fluentui/react-icons";
 
-import { MOCK_NOW } from "../../api/mock/now";
+import { APP_NOW } from "../../api/clock";
 import { dayDiff } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
 import NotificationCard from "./NotificationCard";
@@ -10,7 +10,7 @@ const t=strings.notifications
 // Newest first, in three groups by day (by the mock clock). A group with no notifications is not shown.
 function groupByDay(notifications){
     const newestFirst=[...notifications].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))
-    const diff=(n)=>dayDiff(n.created_at,MOCK_NOW)
+    const diff=(n)=>dayDiff(n.created_at,APP_NOW)
     return [
         {title:t.today,items:newestFirst.filter((n)=>diff(n)>=0)},
         {title:t.yesterday,items:newestFirst.filter((n)=>diff(n)===-1)},
