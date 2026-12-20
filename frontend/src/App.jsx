@@ -25,7 +25,11 @@ import OwnerSpotCodePage from "./pages/OwnerSpotCodePage";
 import OwnerSpotEditPage from "./pages/OwnerSpotEditPage";
 import OwnerSpotPhotosPage from "./pages/OwnerSpotPhotosPage";
 import OwnerSpotPricePage from "./pages/OwnerSpotPricePage";
+import AddPaymentMethodPage from "./pages/AddPaymentMethodPage";
+import PaymentMethodsPage from "./pages/PaymentMethodsPage";
 import ProfilePage from "./pages/ProfilePage";
+import VehicleEditPage from "./pages/VehicleEditPage";
+import VehiclesPage from "./pages/VehiclesPage";
 import SpotDetailPage from "./pages/SpotDetailPage";
 
 // The mode is read from the path: everything under /owner is owner mode (hooks/useMode).
@@ -69,6 +73,11 @@ export default function App(){
                         <Route index element={<BookingForm/>}/>
                         <Route path="summary" element={<BookingSummary/>}/>
                     </Route>
+                    <Route path="profile/vehicles" element={<VehiclesPage/>}/>
+                    <Route path="profile/vehicles/new" element={<VehicleEditPage/>}/>
+                    <Route path="profile/vehicles/:id/edit" element={<VehicleEditPage/>}/>
+                    <Route path="profile/payment-methods" element={<PaymentMethodsPage/>}/>
+                    <Route path="profile/payment-methods/new" element={<AddPaymentMethodPage/>}/>
                     <Route path="profile/edit" element={<EditProfilePage/>}/>
                     <Route path="owner/profile/edit" element={<EditProfilePage/>}/>
                     <Route path="notifications" element={<NotificationsPage/>}/>

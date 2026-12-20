@@ -1,11 +1,13 @@
-// Notifications as the server would send them (title and body are already written by the server).
+// Notifications as the server would send them (title and body are already written by the server), with the texts of the
+// 2.0 mockup (10a customer, 10b owner). They are static: no event of the app creates a new one.
 // The 10:50 one is later than the mock "now" (09:11) on purpose, it stays as in the design frame.
+// Field names are provisional: there is no backend endpoint for notifications yet, the team has to agree on them.
 export const mockCustomerNotifications = [
     {
         id: 1,
         kind: "booking_ending",
         title: "Rezervácia končí o 10 minút",
-        body: "Parkovisko Štúrova, do 11:00.",
+        body: "Parkovisko na KVP, do 11:00.",
         created_at: "2026-12-14T10:50:00+01:00",
         is_read: false,
     },
@@ -21,15 +23,15 @@ export const mockCustomerNotifications = [
         id: 3,
         kind: "booking_starting",
         title: "Parkovanie začína o 08:00",
-        body: "Parkovisko Štúrova.",
+        body: "Parkovisko na KVP.",
         created_at: "2026-12-14T07:30:00+01:00",
         is_read: false,
     },
     {
         id: 4,
         kind: "booking_paid",
-        title: "Rezervované za 2,70 €",
-        body: "Parkovisko Štúrova, 08:00 – 11:00.",
+        title: "Rezervované za 2,40 €",
+        body: "Parkovisko na KVP, 08:00 – 11:00.",
         created_at: "2026-12-14T07:21:00+01:00",
         is_read: false,
     },
@@ -53,8 +55,8 @@ export const mockCustomerNotifications = [
         id: 7,
         kind: "booking_cancelled",
         title: "Rezervácia bola zrušená",
-        body: "Kuzmányho, vrátené 1,90 €.",
-        created_at: "2026-12-11T12:00:00+01:00",
+        body: "Garáž v Krásnej, vrátené 2,20 €.",
+        created_at: "2026-11-23T12:00:00+01:00",
         is_read: true,
     },
     {
@@ -62,7 +64,7 @@ export const mockCustomerNotifications = [
         kind: "terms_changed",
         title: "Nové podmienky",
         body: "Prečítajte si zmeny.",
-        created_at: "2026-12-08T10:00:00+01:00",
+        created_at: "2026-11-20T10:00:00+01:00",
         is_read: true,
     },
 ];
@@ -72,7 +74,7 @@ export const mockOwnerNotifications = [
         id: 101,
         kind: "new_booking",
         title: "Nová rezervácia",
-        body: "Mlynská, 19:00 – 22:00.",
+        body: "Parkovisko na KVP, 19:00 – 22:00.",
         created_at: "2026-12-14T09:05:00+01:00",
         is_read: false,
     },
@@ -80,7 +82,7 @@ export const mockOwnerNotifications = [
         id: 102,
         kind: "listing_published",
         title: "Ponuka je zverejnená",
-        body: "Garáž Hlavná.",
+        body: "Dvor na Juhu.",
         created_at: "2026-12-14T08:40:00+01:00",
         is_read: true,
     },
@@ -88,7 +90,7 @@ export const mockOwnerNotifications = [
         id: 103,
         kind: "booking_cancelled",
         title: "Rezervácia bola zrušená",
-        body: "Mlynská, 27. 11. 09:00 – 11:00.",
+        body: "Parkovisko na KVP, 27. 11. 09:00 – 11:00.",
         created_at: "2026-12-13T14:10:00+01:00",
         is_read: true,
     },
@@ -97,7 +99,7 @@ export const mockOwnerNotifications = [
         kind: "stripe_unfinished",
         title: "Dokončite overenie Stripe",
         body: "Inak vám nemôžeme vyplácať.",
-        created_at: "2026-12-11T11:00:00+01:00",
+        created_at: "2026-11-23T11:00:00+01:00",
         is_read: true,
     },
     {
@@ -105,7 +107,10 @@ export const mockOwnerNotifications = [
         kind: "registration_unfinished",
         title: "Dokončite registráciu",
         body: "Zaberie pár minút.",
-        created_at: "2026-12-08T11:00:00+01:00",
+        created_at: "2026-11-20T11:00:00+01:00",
         is_read: true,
     },
 ];
+
+// Development scenario: "ready" or "empty" (the empty state of 11b).
+export const mockNotificationsMode = "ready";

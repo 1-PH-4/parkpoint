@@ -1,8 +1,8 @@
 import { ErrorCircleRegular, LockClosedRegular, ShieldCheckmarkRegular } from "@fluentui/react-icons";
-import { mockPaymentCard } from "../../api/mock/paymentCard";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Navigate, useNavigate, useOutletContext } from "react-router-dom";
 
+import { getDefaultPaymentMethod, getPaymentMethodList, subscribePaymentMethods } from "../../api/paymentMethods";
 import { payReservation } from "../../api/reservations";
 import Button from "../../components/Button";
 import DetailHeader from "../../components/DetailHeader";
@@ -13,6 +13,7 @@ import useBack from "../../hooks/useBack";
 import { strings } from "../../lib/strings";
 import { dayWord, formatHours, formatWindow } from "./bookingFormat";
 import ConfirmedSheet from "./ConfirmedSheet";
+import { PaymentRow, PaymentSheet } from "./PaymentChoice";
 import StickyBar from "./StickyBar";
 
 const t=strings.summary
@@ -37,6 +38,12 @@ export default function BookingSummary(){
     const [reservation,setReservation]=useState(null)
     // One id per summary screen: paying again after a failure can never create a second reservation.
     // (randomUUID needs https or localhost; the fallback keeps a phone on the dev server working.)
+        // What the user pays with: a saved card, or Google Pay (null). The default card is chosen first; with no card it is Google Pay.
+    // shortcut: no real Google Pay sheet; the real app gets a token from Google Pay and passes it to Stripe.
+    const methods=useSyncExternalStore(subscribePaymentMethods,getPaymentMethodList)
+    const [chosenId,setChosenId]=useState(undefined) // undefined = not chosen yet, null = Google Pay
+    const [sheet,setSheet]=useState(false)
+    const selectedMethod=chosenId===undefined?(getDefaultPaymentMethod()??null):(methods.find((m)=>m.id===chosenId)??null)
     const [attemptId]=useState(()=>globalThis.crypto?.randomUUID?.()??Date.now()+"-"+Math.random())
 
     if(!term||!vehicle) return <Navigate to={"/spots/"+spot.id+"/book"} replace/>
@@ -92,14 +99,15 @@ export default function BookingSummary(){
                     <span className="text-caption font-medium text-ink-muted">{t.vat+" "+formatPrice(price.vat)}</span>
                 </section>
 
+                <PaymentRow method={selectedMethod} disabled={processing} onOpen={()=>setSheet(true)}/>
+
                 {phase==="failed"?(
                     <>
                         <div role="alert" className="mx-4 flex items-start gap-3 rounded-md bg-danger-surface p-4">
                             <ErrorCircleRegular fontSize={20} aria-hidden="true" className="shrink-0 text-danger"/>
                             <span className="text-body-sm">{t.failed}</span>
                         </div>
-                        {/* shortcut: "Zmeniť kartu" leads to Platobné metódy, which is not built yet, so it does nothing. */}
-                        <Button variant="text" className="-mt-3 self-start">{t.changeCard}</Button>
+                        <Button variant="text" className="-mt-3 self-start" onClick={()=>setSheet(true)}>{t.changeCard}</Button>
                     </>
                 ):(
                     <div className="mx-4 flex items-center gap-2.5 text-label">
@@ -107,18 +115,13 @@ export default function BookingSummary(){
                         <span>{t.freeCancel}</span>
                     </div>
                 )}
-
-                {/* The card is fake and cannot be changed yet (Platobné metódy is another screen), so the row is not a link. */}
-                <div className="flex items-center gap-3 border-y border-border bg-surface px-4 py-3">
-                    <img src={mockPaymentCard.logo} alt={mockPaymentCard.brand} className="h-4 w-auto shrink-0"/>
-                    <span className="tnum flex-1 text-subhead">···· {mockPaymentCard.last4}</span>
-                </div>
             </main>
             <StickyBar amount={price.total}>
                 <Button busy={processing} busyLabel={t.processing} disabled={!online} onClick={pay}>
                     {phase==="failed"?t.payAgain:t.pay}
                 </Button>
             </StickyBar>
+            {sheet&&<PaymentSheet methods={methods} selected={selectedMethod} onSelect={(m)=>setChosenId(m?m.id:null)} onClose={()=>setSheet(false)}/>}
             {phase==="done"&&<ConfirmedSheet reservation={reservation}/>}
         </div>
     )

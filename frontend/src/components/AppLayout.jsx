@@ -7,7 +7,7 @@ import { Outlet } from "react-router-dom";
 
 import useMode from "../hooks/useMode";
 import { strings } from "../lib/strings";
-import Avatar, { ActiveAvatar } from "./Avatar";
+import { ActiveAvatar, NavAvatar } from "./Avatar";
 import BottomNav from "./BottomNav";
 
 // Tabs of each mode, left to right. The main tab is always in the centre.
@@ -15,12 +15,12 @@ import BottomNav from "./BottomNav";
 const customerTabs=[
     {to:"/bookings",label:strings.nav.bookings,icon:CalendarCheckmarkRegular,activeIcon:CalendarCheckmarkFilled},
     {to:"/map",label:strings.nav.map,icon:MapRegular,activeIcon:MapFilled},
-    {to:"/profile",label:strings.nav.profile,icon:Avatar,activeIcon:ActiveAvatar},
+    {to:"/profile",label:strings.nav.profile,icon:NavAvatar,activeIcon:ActiveAvatar},
 ]
 const ownerTabs=[
     {to:"/owner/spots",label:strings.nav.spots,icon:LocationRegular,activeIcon:LocationFilled},
     {to:"/owner",label:strings.nav.overview,icon:DataBarVerticalRegular,activeIcon:DataBarVerticalFilled},
-    {to:"/owner/profile",label:strings.nav.profile,icon:Avatar,activeIcon:ActiveAvatar},
+    {to:"/owner/profile",label:strings.nav.profile,icon:NavAvatar,activeIcon:ActiveAvatar},
 ]
 
 // `nav={false}` is for screens opened on top of a tab (detail, edit profile, notifications): they have no bottom navigation.

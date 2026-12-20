@@ -82,6 +82,26 @@ There is exactly one orange and no darker or lighter variant: no pressed orange,
 
 **Disabled** is a `surface-muted` fill with `ink-subtle` text and no pressed state.
 
+### Card gradients
+
+The cards of Moje vozidlá and Platobné karty carry a 135° gradient from the first to the second colour. White text on the lightest stop has at least 4.5:1 on every one (teal 5.47 and emerald 5.48 are the lowest). The colour is chosen once when an item is added (a random one that no item in the list has yet, any of the ten when all are used) and is stored with the item as its key, so it never changes. `card-black` and `card-charcoal` are the two payment cards drawn in the mockup (Visa 4242, Mastercard 8817); they are not in the random pool. `card-sheen` is the pale circle in the corner of a payment card. The chip on a payment card reuses `border` to `ink-on-dark` and is only close to the drawn colours.
+
+| Key | From | To |
+|---|---|---|
+| `indigo` | #3730a3 | #1e1b4b |
+| `teal` | #0f766e | #134e4a |
+| `forest` | #166534 | #052e16 |
+| `burgundy` | #9f1239 | #4c0519 |
+| `ocean` | #0369a1 | #082f49 |
+| `plum` | #7e22ce | #3b0764 |
+| `slate` | #475569 | #0f172a |
+| `umber` | #92400e | #451a03 |
+| `emerald` | #047857 | #022c22 |
+| `magenta` | #a21caf | #4a044e |
+| `card-black` | #2a2a2a | #0a0a0a |
+| `card-charcoal` | #404040 | #262626 |
+| `card-sheen` | rgba(255,255,255,0.06) | (a flat fill) |
+
 ## Typography
 
 One self-hosted family, **Inter**, with the `latin-ext` subset so `ľ š č ť ž ô ä` render. Weights 500, 600, 700, 800; the UI is deliberately heavy, body text is never lighter than 500 and Inter 400 is not loaded. Weight 800 is used for titles of main screens, hero figures, names on photos, the bottom navigation and the entry code; everything else stays at 700 or below. A second family for numerals was tried three times (Geist, Poppins, Helvetica Neue) and dropped each time: amounts looked pasted in. Changing the family later is one `--font-sans` token. `font-display: swap`, self-hosted woff2 for the Capacitor wrapper.
@@ -141,7 +161,7 @@ Elevation is one soft shadow family, applied sparingly. Surfaces are still separ
 - **Slide switch:** the thumb carries `shadow-switch-thumb` (`0 1px 3px` at 10 % plus `0 3px 8px` at 8 %); the *on* track (orange) carries `shadow-switch-on` (`0 2px 4px` at 18 % plus `0 8px 18px` at 16 %). The *off* track (`surface-sunken`) carries `shadow-card`: the one deliberate exception to "no shadow on a track", because it is a tactile control and not a segmented track.
 - **Never a shadow:** below the primary, text and destructive buttons, the orange selected segment and selected chip, the segmented track, badges, locked and disabled fields, the bottom navigation and the header, the booked pin, and anything on the map layer itself. The spot pins are the exception: they carry the soft pin shadow (`drop-shadow-pin`, a filter on the drawing, `0 1px 1.5px` at 12 % plus `0 4px 6px` at 10 %). Controls and cards floating *over* the map are not part of that layer and use `shadow-map`.
 
-Other non-flat things: the map pins and the user-position halo, the booked pin's ground mark, the prediction layer, the sheet scrim and one gradient family, `photo-fade`, which exists only to make white text readable on a photo (spot sheet, detail, summary, photo-first cards). No other gradient, no blur, no glass, no neumorphism. The payment card is the one dark gradient surface (`ink` to #2b2b2b).
+Other non-flat things: the map pins and the user-position halo, the booked pin's ground mark, the prediction layer, the sheet scrim and one gradient family, `photo-fade`, which exists only to make white text readable on a photo (spot sheet, detail, summary, photo-first cards). No other gradient, no blur, no glass, no neumorphism. The cards of Moje vozidlá and Platobné karty are the gradient surfaces (see Card gradients).
 
 **Control edges.** At rest a control has a 1px `border-control` edge (the floating map controls, that is the search field, the Predikcia pill and the locate button, use the lighter `border` instead), a `surface` fill and `shadow-card`. At 1.48:1 the edge alone does not clear the 3:1 bar for control boundaries; the team accepts this for the lighter look, and the label, value or icon inside and the shadow carry the control. Do not make resting edges lighter than this.
 
@@ -218,6 +238,35 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
   --color-scrim: rgba(23, 23, 23, 0.40);
   --color-on-photo-muted: rgba(255, 255, 255, 0.78);
   --color-handle-on-photo: rgba(255, 255, 255, 0.70);
+  /* Card backgrounds of Moje vozidlá and Platobné karty (2.0 mockup, sections 8 and 9): from / to of a 135deg gradient.
+     White text on the lightest stop has a contrast of at least 5.4 (see lib/cardGradient.js). */
+  --color-card-indigo-from: #3730a3;
+  --color-card-indigo-to: #1e1b4b;
+  --color-card-teal-from: #0f766e;
+  --color-card-teal-to: #134e4a;
+  --color-card-forest-from: #166534;
+  --color-card-forest-to: #052e16;
+  --color-card-burgundy-from: #9f1239;
+  --color-card-burgundy-to: #4c0519;
+  --color-card-ocean-from: #0369a1;
+  --color-card-ocean-to: #082f49;
+  --color-card-plum-from: #7e22ce;
+  --color-card-plum-to: #3b0764;
+  --color-card-slate-from: #475569;
+  --color-card-slate-to: #0f172a;
+  --color-card-umber-from: #92400e;
+  --color-card-umber-to: #451a03;
+  --color-card-emerald-from: #047857;
+  --color-card-emerald-to: #022c22;
+  --color-card-magenta-from: #a21caf;
+  --color-card-magenta-to: #4a044e;
+  /* The two payment cards of the mockup keep their drawn colours: Visa 4242 (black) and Mastercard 8817 (charcoal). */
+  --color-card-black-from: #2a2a2a;
+  --color-card-black-to: #0a0a0a;
+  --color-card-charcoal-from: #404040;
+  --color-card-charcoal-to: #262626;
+  /* The pale circle in the corner of a payment card. */
+  --color-card-sheen: rgba(255, 255, 255, 0.06);
 
   --text-*: initial;
   --text-display: 30px;   --text-display--line-height: 36px;   --text-display--font-weight: 800;
@@ -307,6 +356,43 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
   background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.55) 70%, rgba(0, 0, 0, 0.88) 100%);
 }
 
+@utility bg-card-indigo {
+  background-image: linear-gradient(135deg, var(--color-card-indigo-from), var(--color-card-indigo-to));
+}
+@utility bg-card-teal {
+  background-image: linear-gradient(135deg, var(--color-card-teal-from), var(--color-card-teal-to));
+}
+@utility bg-card-forest {
+  background-image: linear-gradient(135deg, var(--color-card-forest-from), var(--color-card-forest-to));
+}
+@utility bg-card-burgundy {
+  background-image: linear-gradient(135deg, var(--color-card-burgundy-from), var(--color-card-burgundy-to));
+}
+@utility bg-card-ocean {
+  background-image: linear-gradient(135deg, var(--color-card-ocean-from), var(--color-card-ocean-to));
+}
+@utility bg-card-plum {
+  background-image: linear-gradient(135deg, var(--color-card-plum-from), var(--color-card-plum-to));
+}
+@utility bg-card-slate {
+  background-image: linear-gradient(135deg, var(--color-card-slate-from), var(--color-card-slate-to));
+}
+@utility bg-card-umber {
+  background-image: linear-gradient(135deg, var(--color-card-umber-from), var(--color-card-umber-to));
+}
+@utility bg-card-emerald {
+  background-image: linear-gradient(135deg, var(--color-card-emerald-from), var(--color-card-emerald-to));
+}
+@utility bg-card-magenta {
+  background-image: linear-gradient(135deg, var(--color-card-magenta-from), var(--color-card-magenta-to));
+}
+
+@utility bg-card-black {
+  background-image: linear-gradient(135deg, var(--color-card-black-from), var(--color-card-black-to));
+}
+@utility bg-card-charcoal {
+  background-image: linear-gradient(135deg, var(--color-card-charcoal-from), var(--color-card-charcoal-to));
+}
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
@@ -403,7 +489,7 @@ Global rules. A control edge is 1px `border-control` with `shadow-card`, 2px `bo
 
 **Photo-first card.** The card of Moje miesta and of the vehicles: a 208px photo with `radius-photo`, `photo-fade` from transparent to 0.70, the name in `num-photo` white at the bottom left, a price pill (`chip-on-photo`, white `label`) and a status badge (a `success-on-dark` dot and the word on a `chip-on-photo` pill) at the top left, and a 40px dark round ⋮ button at the top right. On a vehicle the plate (`plate`, white) sits on the photo. The whole card opens the detail; ⋮ opens the actions.
 
-**Payment card.** A dark card (`ink` to #2b2b2b gradient, `radius-photo`) with a white chip that holds the brand logo, a chip-and-contactless decoration, a translucent white circle in the corner, the masked number in `heading` white, the expiry in `ink-on-dark`. The row menu is the only tap target.
+**Payment card.** A card with a gradient from Card gradients (`radius-photo`): the two drawn cards are `card-black` and `card-charcoal`, a card added later gets a random unused one of the ten. A white chip holds the brand logo (Visa or Mastercard), then a chip-and-contactless decoration, a translucent white circle (`card-sheen`) in the corner, the masked number in `heading` white and the expiry in `ink-on-dark`. The colour never depends on the brand. The row menu is the only tap target. The screen is called "Platobné karty" in the prototype; the mockup says "Platobné metódy" (see Open question 36).
 
 **Wizard (Pridať miesto).** Six steps, 6a to 6e plus the pin adjust. A top bar with back, five 4px segments (`accent` done, `border` to come, 4px gap) and a 44px X. Step heading in `title-wizard`, an optional `body` line in `ink-soft`, content at `gutter`, a sticky bottom bar with the single primary button. Option rows are a grouped list: title in `subhead`, one hint line in `ink-soft`, a 22px radio at the right. **Radio:** a 22px ring, 2px `border-strong` when off; on, the ring is `accent` with a 10px `accent` dot. **Type tile:** a `surface` tile with a glyph and a word; selected is a 2px `accent` edge, an `accent-tint` fill and an `accent` glyph (the payment-method tile in Pridať platobnú metódu keeps the 2px `ink` edge with a `Check`, as in Selected option). **Stepper row:** an 80px pill with two 56px round buttons (`surface-muted`, `Minus` and `Plus` 22) around a `num-hero` value and its unit in `body`; in a list a 40px stepper (touch area extended to 44, Open question 27) is used. The suggested price is a callout: 24px radius, 1.5px `accent` edge, `accent-tint` fill, `body-sm` `ink` text with the figure in bold.
 
@@ -551,6 +637,10 @@ A day without a window shows "V tento deň nie je žiadne okno." and the text bu
 
 The form shows Dátum, Od and Do, with the helper "Zobrazené sú len voľné časy.". "Dátum" opens the Picker window with the date picker and the caption "Bodka označuje dni s voľným časom.". Od and Do each open a bottom sheet ("Začiatok", "Koniec") with the spot or start time as its subtitle and the primary "Potvrdiť"; they hold the time grid and, when part of the day is taken, one line saying which ("Od 11:00 do 13:00 je miesto obsadené."). The end times stop where the next booking starts. If someone else books the term before payment, Od and Do take the error edge with "Tento termín si medzitým rezervoval niekto iný. Vyberte iný čas.".
 
+### Súhrn: Platba (prototype addition, not in the mockup)
+
+Under the price breakdown a "Platba" block (`subhead`) holds one row: a 56 x 36px `surface` tile with a 1px `border` edge and the logo of the chosen way to pay (Visa, Mastercard or Google Pay), its name ("Visa ···· 4242" or "Google Pay") in `subhead`, and "Zmeniť" with a `ChevronRight` in `ink-muted`. The row is a 1px `border` card with `radius-lg` and no shadow. The default card is chosen first; with no saved card, Google Pay is chosen. A tap opens the sheet "Spôsob platby" (a drag handle, no X): one 64px row per saved card (logo tile, name, "Platná do MM/RR") and one for Google Pay, a 24px ring on the right that is a filled `CheckmarkCircle` on the chosen one; choosing closes the sheet. After a failed payment the text button "Zmeniť spôsob platby" opens the same sheet. The sheet has no "add a card": leaving the booking for Platobné karty would lose the chosen term and vehicle.
+
 ### Hľadanie adresy
 
 Tapping the search field on Mapa opens its own screen with the same search row and bottom navigation. The field is a flat `surface-search` pill with no edge and no shadow (the orange caret shows the focus), `CaretLeft` replaces the magnifier, there is no filter button, and the map is replaced by the recent searches under "Nedávne" (`label` in `ink-muted`, padding 12px 16px 4px). A row is 64px with a 40px `surface-sunken` circle holding the clock icon 20 in `ink-muted` at the left, `gap` 14px, the title in `body-strong` over the subtitle in `body-sm` `ink-muted`, a divider under every row but the last, and an arrow 20 in `ink-muted` at the right. While typing, matching addresses replace the history. No result: "Adresu sme nenašli. Skontrolujte jej zápis.". Empty history: "Zatiaľ ste nič nehľadali. Vyhľadané adresy sa zobrazia tu.".
@@ -645,6 +735,8 @@ Appearance-relevant gaps. None of them invents behaviour.
 33. **Confirm sheet buttons versus the stacked rule.** The Bottom sheet rule stacks two actions full width. The confirm sheet (11j, 11k) puts "Zrušiť" and the `danger` confirm side by side at the right, as the owner of the design decided. Either extend the stacked rule with this exception (done in the text above) or move the confirm sheet to the stacked layout. Opened 20. 12. 2026.
 34. **Orange circle behind a reserved day.** The availability calendar rings a day that has a confirmed reservation with `accent` at 20% opacity. It is transparent orange and carries no text, which stretches "one orange" and "nothing is transparent outside the listed exceptions". Confirm or move the marker to a `border-strong` ring. Opened 20. 12. 2026.
 35. **Rows and capsules under 44px.** The weekly-schedule capsule is 40px in the code (44px in 5d) so that fixed 64px rows fit; it is covered by Open question 27. The `danger` confirm label is 19px (`button`), the cancel label 16px at 600. Opened 20. 12. 2026.
+
+36. **Platobné karty and Google Pay.** The prototype calls the screen "Platobné karty" and keeps only cards (Visa or Mastercard by the first digits; any other number gets Visa), while the mockup says "Platobné metódy" and draws a Google Pay tile in the add screen. In the prototype Google Pay exists only as a choice in the checkout sheet "Spôsob platby", with no real Google Pay window. With Stripe, Google Pay is a button at checkout that returns a token which the app passes to Stripe; it is not a saved payment method. Decide how it is wired through Stripe, and whether the screen keeps the name "Platobné karty". The tokens for the card gradients are in Card gradients. Opened 20. 12. 2026.
 
 ## Before shipping a screen
 

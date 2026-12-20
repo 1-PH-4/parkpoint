@@ -70,6 +70,9 @@ export const strings = {
         yesterday: "Včera",
         older: "Staršie",
         unread: "Neprečítané",
+        // The empty state (11b style); the mockup draws no empty list of notifications.
+        empty: "Žiadne notifikácie",
+        emptyHint: "Nové upozornenia nájdete tu.",
     },
 
     editProfile: {
@@ -80,6 +83,14 @@ export const strings = {
         email: "E-mail",
         phone: "Telefón",
         save: "Uložiť zmeny",
+        // The text of the 11i error block, with this screen's own noun.
+        saveError: "Profil sa nepodarilo uložiť. Skontrolujte pripojenie.",
+        errors: {
+            firstName: "Zadajte meno.",
+            lastName: "Zadajte priezvisko.",
+            email: "Zadajte e-mail v tvare meno@domena.sk.",
+            phone: "Zadajte telefón v tvare +421 900 123 456.",
+        },
     },
 
     photo: {
@@ -332,8 +343,7 @@ export const strings = {
     profile: {
         title: "Môj profil",
         vehicles: "Moje vozidlá",
-        payments: "Platobné metódy",
-        notifications: "Notifikácie",
+        payments: "Platobné karty",
         settings: "Nastavenia a bezpečnosť",
         cases: "Zoznam prípadov",
         help: "Pomoc a reklamácia",
@@ -345,6 +355,86 @@ export const strings = {
         business: "Obchodné údaje",
         declaration: "Vyhlásenie poskytovateľa",
         tax: "Daňové nastavenia",
+    },
+
+    // Moje vozidlá (section 8, mockups 8a to 8c).
+    vehicles: {
+        title: "Moje vozidlá",
+        add: "Pridať vozidlo",
+        editTitle: "Upraviť vozidlo",
+        options: "Možnosti vozidla",
+        defaultPill: "Predvolené",
+        menu: {
+            edit: "Upraviť vozidlo",
+            makeDefault: "Nastaviť ako predvolené",
+            delete: "Odstrániť vozidlo",
+        },
+        changePhoto: "Zmeniť fotku",
+        brand: "Značka",
+        model: "Model",
+        plate: "EČV",
+        color: "Farba",
+        year: "Rok výroby",
+        save: "Uložiť vozidlo",
+        errors: {
+            brand: "Zadajte značku.",
+            model: "Zadajte model.",
+            plate: "Zadajte celú ŠPZ, napríklad KE 123 AB.",
+            year: "Zadajte rok výroby od {min} do {max}.",
+        },
+        saveError: "Vozidlo sa nepodarilo uložiť. Skontrolujte pripojenie.",
+        // The question before a vehicle is removed (the mockup draws no sheet for vehicles; the wording follows 11j).
+        confirmTitle: "Odstrániť vozidlo?",
+        confirmText: "Vozidlo {name} sa odstráni zo zoznamu.",
+        confirmCancel: "Zrušiť",
+        confirmYes: "Odstrániť",
+        empty: "Zatiaľ nemáte žiadne vozidlo",
+        emptyHint: "Pridajte vozidlo, aby ste ho pri rezervácii vybrali jedným ťuknutím.",
+        error: "Vozidlá sa nepodarilo načítať. Vaše údaje sú v poriadku.",
+        offline: "Chýba pripojenie k internetu.",
+        notFound: "Vozidlo sa nepodarilo nájsť.",
+    },
+
+    // Platobné karty (section 9, mockups 9a to 9c).
+    payments: {
+        title: "Platobné karty",
+        add: "Pridať platobnú kartu",
+        options: "Možnosti platobnej karty",
+        defaultPill: "Predvolená",
+        validUntil: "Platná do",
+        brands: {
+            visa: "Visa",
+            mastercard: "Mastercard",
+            googlepay: "Google Pay",
+        },
+        menu: {
+            makeDefault: "Nastaviť ako predvolenú",
+            delete: "Odstrániť kartu",
+        },
+        confirmTitle: "Odstrániť platobnú kartu?",
+        confirmText: "Karta {name} sa odstráni zo zoznamu.",
+        confirmCancel: "Zrušiť",
+        confirmYes: "Odstrániť",
+        empty: "Zatiaľ nemáte žiadnu platobnú kartu",
+        emptyHint: "Pridajte kartu, aby ste mohli platiť jedným ťuknutím.",
+        error: "Platobné karty sa nepodarilo načítať. Vaše údaje sú v poriadku.",
+        offline: "Chýba pripojenie k internetu.",
+        // The add-a-card screen (9c).
+        detailsTitle: "Údaje o karte",
+        number: "Číslo karty",
+        numberPlaceholder: "1234 1234 1234 1234",
+        expiry: "Platnosť do",
+        expiryPlaceholder: "MM/RR",
+        cvv: "CVV",
+        cvvPlaceholder: "123",
+        name: "Meno na karte",
+        namePlaceholder: "Napríklad Ján Novák",
+        save: "Pridať kartu",
+        saveError: "Kartu sa nepodarilo uložiť. Skontrolujte pripojenie.",
+        errors: {
+            number: "Zadajte platné číslo karty.",
+            expiry: "Zadajte platnosť v tvare MM/RR, ktorá ešte neskončila.",
+        },
     },
 
     map: {
@@ -462,7 +552,11 @@ export const strings = {
         payAgain: "Zaplatiť znova",
         processing: "Spracúvame platbu",
         failed: "Platba neprebehla, banka kartu zamietla. Nič sme vám nestiahli.",
-        changeCard: "Zmeniť kartu",
+        changeCard: "Zmeniť spôsob platby",
+        payTitle: "Platba",
+        changeMethod: "Zmeniť",
+        sheetTitle: "Spôsob platby",
+        noMethod: "Kartu pridáte v profile, alebo zaplaťte cez Google Pay.",
         card: "Platobná karta",
     },
 

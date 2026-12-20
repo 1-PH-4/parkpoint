@@ -1,4 +1,4 @@
-import { ImageRegular, LocationRegular, MoreVerticalRegular } from "@fluentui/react-icons";
+import { DeleteRegular, EditRegular, ImageRegular, LocationRegular, MoreVerticalRegular } from "@fluentui/react-icons";
 import { useNavigate } from "react-router-dom";
 
 import { formatAmount } from "../../lib/formatPrice";
@@ -47,7 +47,16 @@ export default function ListingCard({spot,menuOpen,onMenu,onCloseMenu,onDelete})
                     <MoreVerticalRegular fontSize={20} aria-hidden="true"/>
                 </button>
             </article>
-            {menuOpen&&<ListingMenu onEdit={edit} onDelete={onDelete} onClose={onCloseMenu}/>}
+            {menuOpen&&(
+                <ListingMenu
+                    label={t.spotOptions}
+                    onClose={onCloseMenu}
+                    items={[
+                        {key:"edit",label:t.menu.edit,icon:EditRegular,onClick:edit},
+                        {key:"delete",label:t.menu.delete,icon:DeleteRegular,onClick:onDelete,danger:true},
+                    ]}
+                />
+            )}
         </div>
     )
 }
