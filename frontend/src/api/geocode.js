@@ -3,7 +3,7 @@ import { mockStreets } from "./mock/streets";
 // VITE_ variables are public in the browser: the key must be restricted to our domains in the Mapy.com account (frontend/CLAUDE.md).
 const MAPY_API_KEY=import.meta.env.VITE_MAPY_API_KEY
 
-// The mock lookup: the nearest street of a small table of Košice streets (so its city is always Košice). The fallback of reverseGeocode below.
+// The mock lookup: the nearest street of a small table of Košice streets. It has no real city, so the city is empty (formatArea then shows only the part, never a guessed city). The fallback of reverseGeocode below.
 export function lookupAddress(position){
     let best=mockStreets[0]
     let bestDistance=Infinity
@@ -15,7 +15,7 @@ export function lookupAddress(position){
             bestDistance=distance
         }
     }
-    return {address:best.address,district:best.district,city:"Košice"}
+    return {address:best.address,district:best.district,city:""}
 }
 
 // "Košice - Staré Mesto" -> "Staré Mesto": the district is shown without the city in front (the city is written next to it).

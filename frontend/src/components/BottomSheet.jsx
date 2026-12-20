@@ -18,12 +18,13 @@ const CLOSE_MS=160
 // the screen underneath at once); `onClose` is called after the closing animation has finished (the parent removes the sheet).
 // `onDismiss` replaces closing for the scrim tap, Escape and a drag down: the parent decides what they do
 // (an open picker window closes instead of the sheet).
+// `locked` ignores the scrim tap, Escape and the drag (a request is running); the `close` function still works, so the screen can close the sheet itself.
 // `children` can be a function that receives `close`, for a button inside the sheet that must close it with the animation.
 // `titleAction` (with `handle` and `title`) puts a node at the right of a left-aligned title; it can also be a function that receives `close`.
 // `bleed` (with `handle`, no title) lays the handle over the first child, which then reaches the top edge, and removes the body padding:
 // the spot sheet starts with a full-width photo. `overlay` is drawn above the scrim and under the sheet and takes no taps
 // (the selected pin of the spot sheet stays bright there).
-export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,overlay,titleAction,onDismiss,onClosing,onClose,children}){
+export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,overlay,titleAction,onDismiss,onClosing,onClose,locked=false,children}){
     const dialogRef=useRef(null)
     const dragStart=useRef(null)
     const onCloseRef=useRef(onClose)
@@ -75,7 +76,10 @@ export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,ov
     },[phase,reduceMotion])
 
     const close=()=>setPhase("closing")
-    const dismiss=()=>onDismiss?onDismiss():close()
+    const dismiss=()=>{
+        if(locked) return
+        onDismiss?onDismiss():close()
+    }
 
     // Escape closes; Tab and Shift+Tab loop inside the sheet (focus trap).
     const handleKeyDown=(event)=>{
@@ -100,6 +104,7 @@ export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,ov
 
     // Pointer events cover finger and mouse. setPointerCapture keeps the events coming to the header even if the finger leaves it.
     const startDrag=(event)=>{
+        if(locked) return
         event.currentTarget.setPointerCapture(event.pointerId)
         dragStart.current={y:event.clientY,time:event.timeStamp}
         setDragging(true)
@@ -115,7 +120,7 @@ export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,ov
         dragStart.current=null
         setDragging(false)
         // Closing continues from where the finger let go, because the transform changes from dragY to 100%.
-        if(distance>CLOSE_RATIO*dialogRef.current.offsetHeight||(distance>0&&speed>FLICK_SPEED)){
+        if(!locked&&(distance>CLOSE_RATIO*dialogRef.current.offsetHeight||(distance>0&&speed>FLICK_SPEED))){
             if(onDismiss){
                 setDragY(0)
                 onDismiss()
