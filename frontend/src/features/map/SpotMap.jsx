@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 
-import { MOCK_NOW } from "../../api/mock/now";
+import { APP_NOW } from "../../api/clock";
 import { distanceMeters } from "../../lib/distance";
 import { strings } from "../../lib/strings";
 import FilterSheet from "./FilterSheet";
@@ -140,13 +140,13 @@ export default function SpotMap(){
                 </div>
                 <MapControls onLocate={locate} locating={location.status==="locating"} map={mapState.instance} ready={mapState.status==="ready"}>
                     {!sheetOpen&&spots.status==="error"&&<RecommendedError onRetry={spots.retry}/>}
-                    {/* Stays mounted while a sheet is open (only hidden), so the row keeps the card it was on: its position lives in the component's state, and unmounting would reset it to the first card. invisible also removes it from taps, focus and screen readers. */}
+                    {/* Stays mounted while a sheet is open (only hidden), so the row keeps the card it was on: its position lives in the component's state, and unmounting would reset it to the first card. invisible also removes it from taps and the accessibility tree. */}
                     {!filterEmpty&&(spots.status==="ready"||spots.status==="loading")&&(
                         <div className={sheetOpen?"invisible":""}>
                             <RecommendedSpots
                                 status={spots.status==="loading"?"loading":recommendationStatus}
                                 items={nearest}
-                                date={filters.applied?.date??MOCK_NOW.slice(0,10)}
+                                date={filters.applied?.date??APP_NOW.slice(0,10)}
                                 onSelect={selectSpot}
                                 animate={rowIntro}
                                 onIntroEnd={()=>setRowIntro(false)}

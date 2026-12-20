@@ -4,7 +4,7 @@ import { mockExactLocations } from "./mock/exactLocations";
 import { mockSpots } from "./mock/spots";
 import { findNearestFreeDate } from "./availability";
 
-// Plays the server for the Rezervácie tab. It joins the public data of the spot and releases the entry code only when the
+// Plays the server for the Rezervácie tab. It joins the public spot data with the exact address and releases the entry code only when the
 // rule allows it (design.md: 5 minutes before the start, or right after payment when it was paid late). Same rule as
 // publicView in reservations.js. The frontend never decides this.
 // shortcut: reads the mock list; becomes GET /api/reservations with the backend.
@@ -31,6 +31,7 @@ export async function getBookings(signal) {
 }
 
 // Cancels an upcoming reservation. The server decides: free cancellation only until 60 minutes before the start.
+// shortcut: mock only; becomes POST /api/reservations/{id}/cancel (404 -> "not_found", 409 -> "too_late").
 // Throws an Error with `code`: "not_found" | "too_late".
 export async function cancelBooking(id) {
     await new Promise((resolve) => setTimeout(resolve, 500));

@@ -9,6 +9,15 @@ const toMinutes=(time)=>{
     return +hours*60+ +minutes
 }
 
+function availabilityForSpot(spot){
+    if(!spot.weekly_windows) return spot.availability
+    return {
+        windows:Object.entries(spot.weekly_windows)
+            .filter(([,window])=>window)
+            .map(([day,window])=>({day,...window})),
+    }
+}
+
 // A spot is free for the request when the whole interval fits inside ONE availability window.
 // Minutes are counted from midnight of the requested date, so a window that started the day before begins at -1440.
 function fitsWindow(availability,date,from,to){
@@ -42,13 +51,14 @@ export function filterSpots(spots,filters){
     return spots.filter((spot)=>{
         if(spot.spot_type!==filters.type) return false
         if(Number.isFinite(max)&&spot.price>max) return false
-        return fitsWindow(spot.availability,filters.date,from,to)
+        return fitsWindow(availabilityForSpot(spot),filters.date,from,to)
     })
 }
 
 // The end of the spot's availability window on the given day ("2026-12-14" -> "18:00"), or null when the spot has no window that day.
 // Used for "voľné do" on the recommended cards. Only a window that starts on that day counts.
-export function freeUntil(availability,date){
+export function freeUntil(spot,date){
+    const availability=availabilityForSpot(spot)
     const weekday=DAYS[new Date(date+"T00:00:00Z").getUTCDay()]
     const window=Array.isArray(availability.windows)
         ? availability.windows.find((item)=>item.day===weekday)

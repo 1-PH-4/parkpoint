@@ -61,7 +61,7 @@ class SpotPublic(BaseModel):
         return cls(
             id=spot.id,
             name=spot.name,
-            position=(spot.approximate_longitude, spot.approximate_latitude),
+            position=(spot.longitude, spot.latitude),
             price=spot.price,
             district=spot.district,
             spot_type=spot.spot_type,

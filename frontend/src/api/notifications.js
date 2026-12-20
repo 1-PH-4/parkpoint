@@ -1,7 +1,7 @@
 import { mockCustomerNotifications, mockNotificationsMode, mockOwnerNotifications } from "./mock/notifications";
 
 // The notifications of both modes. The read state is kept here, so the list, the bell and every other screen agree.
-// shortcut: in memory and mock only, lost on reload; becomes GET /api/notifications and PATCH ...{is_read} with the backend.
+// The customer API shape is {id, kind, title, body, created_at, is_read}; this store remains mock-backed for now.
 // Same pattern as the other stores: a module variable, a set of listeners, a NEW array on every change.
 // The mode is "customer" or "owner": each has its own list, and "mark all" touches only the list of the mode it is pressed in.
 let lists={

@@ -30,8 +30,8 @@ function FactRow({icon:Icon,label,value}){
     )
 }
 
-// Detail of a spot before payment (mockup 2a): it has a district and no street address or exact position,
-// and the server does not send them yet either. `distance` is in metres, or null while the user position is unknown.
+// Detail of a spot before payment (mockup 2a): its map pin has exact coordinates, but it does not show the street address.
+// `distance` is in metres, or null while the user position is unknown.
 export default function SpotDetail({spot,distance}){
     const navigate=useNavigate()
     // The bookmark is the shared saved list: the same spots appear in Rezervácie, Uložené.

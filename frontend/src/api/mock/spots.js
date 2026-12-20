@@ -1,12 +1,12 @@
 // Local demo data. `city` is the real municipality (the backend must send it next to `district`; a district is not a city). Positions use [longitude, latitude].
+// Local demo data. Positions use exact [longitude, latitude] coordinates.
 // Availability: the same time window on every listed day; if "to" is earlier than "from", it runs past midnight.
-// weekly_windows (mock only, optional): one window per weekday that overrides the shared one in the booking screens (api/availability.js).
-// Keep it consistent with `availability`, which the map filter and the recommended row still read.
+// weekly_windows (mock only, optional): per-day windows overriding shared availability in booking, map filters and recommendations.
 export const mockSpots = [
     {
         id: 1,
         name: "Parkovanie pri Hlavnej",
-        position: [21.251247102, 48.719040547],
+        position: [21.2514, 48.7189],
         price: 2.5,
         district: "Staré Mesto",
         city: "Košice",
@@ -14,7 +14,7 @@ export const mockSpots = [
         entry_method: "free",
         max_vehicle_height_cm: 200,
         capacity: 2,
-        provider_type: "business",
+        provider_type: "private",
         availability: { days: ["mon", "tue", "wed"], from: "17:00", to: "18:00" },
         weekly_windows: { mon: { from: "17:00", to: "18:00" }, tue: { from: "17:00", to: "19:00" }, wed: { from: "17:00", to: "02:00" } },
         photos: ["/mock-images/kosice-1.jpeg", "/mock-images/kosice-2.jpeg", "/mock-images/kosice-3.jpeg"],
@@ -22,7 +22,7 @@ export const mockSpots = [
     {
         id: 2,
         name: "Podzemná garáž Terasa",
-        position: [21.240005, 48.712271],
+        position: [21.2402, 48.7124],
         price: 1.8,
         district: "Terasa",
         city: "Košice",
@@ -38,7 +38,7 @@ export const mockSpots = [
     {
         id: 3,
         name: "Parkovisko na KVP",
-        position: [21.226457, 48.705538],
+        position: [21.2266, 48.7058],
         price: 0.8,
         district: "KVP",
         city: "Košice",
@@ -54,7 +54,7 @@ export const mockSpots = [
     {
         id: 4,
         name: "Dvor na Juhu",
-        position: [21.263235, 48.698324],
+        position: [21.2633, 48.6984],
         price: 1.2,
         district: "Juh",
         city: "Košice",
@@ -70,7 +70,7 @@ export const mockSpots = [
     {
         id: 5,
         name: "Garáž Nad jazerom",
-        position: [21.281518, 48.707405],
+        position: [21.2816, 48.7075],
         price: 1.5,
         district: "Nad jazerom",
         city: "Košice",
@@ -101,7 +101,7 @@ export const mockSpots = [
     {
         id: 7,
         name: "Garáž na Západe",
-        position: [21.228723, 48.719919],
+        position: [21.2287, 48.7199],
         price: 1.0,
         district: "Západ",
         city: "Košice",
@@ -116,7 +116,7 @@ export const mockSpots = [
     {
         id: 8,
         name: "Parkovisko na Furči",
-        position: [21.268885, 48.75346],
+        position: [21.2689, 48.7535],
         price: 0.9,
         district: "Furča",
         city: "Košice",
@@ -147,7 +147,7 @@ export const mockSpots = [
     {
         id: 10,
         name: "Garáž v Krásnej",
-        position: [21.318791, 48.672498],
+        position: [21.3188, 48.6725],
         price: 1.1,
         district: "Krásna",
         city: "Košice",
@@ -162,7 +162,7 @@ export const mockSpots = [
     {
         id: 11,
         name: "Parkovisko u Marečka",
-        position: [21.007444415, 48.894694183],
+        position: [21.0074, 48.8947],
         price: 0.7,
         district: "Margecany",
         city: "Margecany",
@@ -177,7 +177,7 @@ export const mockSpots = [
     {
         id: 12,
         name: "Dvor v Boliarove",
-        position: [21.43024, 48.8002],
+        position: [21.4302, 48.8002],
         price: 0.5,
         district: "Boliarov",
         city: "Košice",
@@ -192,7 +192,7 @@ export const mockSpots = [
     {
         id: 13,
         name: "Prístrešok v Buneticiach",
-        position: [21.394133982, 48.860195282],
+        position: [21.3941, 48.8602],
         price: 0.6,
         district: "Bunetice",
         city: "Košice",
@@ -207,7 +207,7 @@ export const mockSpots = [
     {
         id: 14,
         name: "Garáž na Severe",
-        position: [21.250848, 48.734419],
+        position: [21.2508, 48.7344],
         price: 2.0,
         district: "Sever",
         city: "Košice",
@@ -252,7 +252,7 @@ export const mockSpots = [
     {
         id: 17,
         name: "Dvor v Šebastovciach",
-        position: [21.292064, 48.68262],
+        position: [21.2921, 48.6826],
         price: 0.8,
         district: "Šebastovce",
         city: "Košice",
@@ -297,7 +297,7 @@ export const mockSpots = [
     {
         id: 20,
         name: "Prístrešok v Kavečanoch",
-        position: [21.224955, 48.763907],
+        position: [21.225, 48.7639],
         price: 1.0,
         district: "Kavečany",
         city: "Košice",

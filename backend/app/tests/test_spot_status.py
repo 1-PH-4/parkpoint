@@ -18,8 +18,8 @@ async def test_owner_can_pause_and_resume_spot_without_changing_bookings() -> No
     app.dependency_overrides[get_spot_repository] = lambda: repository
 
     params = {
-        "center_latitude": spot.approximate_latitude,
-        "center_longitude": spot.approximate_longitude,
+        "center_latitude": spot.latitude,
+        "center_longitude": spot.longitude,
         "radius_m": 100,
     }
     try:
@@ -73,7 +73,7 @@ def test_spot_status_cannot_be_changed_for_a_non_owner_listing() -> None:
     try:
         with TestClient(app) as client:
             response = client.put(
-                "/api/spots/1/status",
+                "/api/spots/2/status",
                 json={"status": "paused"},
             )
     finally:

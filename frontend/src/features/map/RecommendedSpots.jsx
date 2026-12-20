@@ -189,7 +189,7 @@ export default function RecommendedSpots({
                                 <span className="text-body-sm text-ink-soft">
                                     {[
                                         distance !== null && formatDistance(distance),
-                                        freeUntil(spot.availability, date) && strings.map.freeUntil + " " + freeUntil(spot.availability, date),
+                                        freeUntil(spot, date) && strings.map.freeUntil + " " + freeUntil(spot, date),
                                     ].filter(Boolean).join(" · ")}
                                 </span>
 

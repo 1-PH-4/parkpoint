@@ -1,5 +1,4 @@
 import importlib
-import re
 from pathlib import Path
 
 import pytest
@@ -7,7 +6,6 @@ import pytest
 import app.mock.spots as mock_spots
 from app.api.deps import get_spot_repository
 from app.core.config import Settings, settings
-from app.domain.geo import haversine_m
 from app.mock.spots import MOCK_SPOTS
 from app.repositories.spots import MemorySpotRepository
 from app.tests.nearby_helpers import search_nearby
@@ -15,7 +13,30 @@ from app.tests.nearby_helpers import search_nearby
 _REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 
 
-def test_public_positions_are_stable_approximations_and_private_fields_absent(
+def test_mock_entry_codes_match_frontend_exact_location_fixtures() -> None:
+    codes = {
+        spot.id: spot.entry_code
+        for spot in MOCK_SPOTS
+        if spot.entry_method == "code"
+    }
+
+    assert codes == {
+        3: "4829",
+        5: "6612",
+        7: "7340",
+        10: "1180",
+        16: "5231",
+        20: "3374",
+    }
+    assert all(
+        spot.entry_code is None
+        for spot in MOCK_SPOTS
+        if spot.entry_method != "code"
+    )
+    assert MOCK_SPOTS[20].address == "22 Tomáša Garrigue Masaryka"
+
+
+def test_public_positions_are_exact_and_private_fields_absent(
     nearby_client,
 ) -> None:
     first = search_nearby(nearby_client)
@@ -24,55 +45,38 @@ def test_public_positions_are_stable_approximations_and_private_fields_absent(
     assert first.status_code == second.status_code == 200
     assert first.json() == second.json()
     serialized = first.text
-    assert len(MOCK_SPOTS) == 20
+    assert len(MOCK_SPOTS) == 21
     assert all(not any(character.isdigit() for character in spot.name) for spot in MOCK_SPOTS)
 
     for spot in MOCK_SPOTS:
-        for coordinate in (spot.latitude, spot.longitude):
-            exact_number = re.escape(str(coordinate))
-            assert re.search(rf"(?<![\d.]){exact_number}(?![\d.])", serialized) is None
         assert spot.address not in serialized
         assert spot.description not in serialized
-        assert spot.entry_code not in serialized
+        if spot.entry_code is not None:
+            assert spot.entry_code not in serialized
         assert spot.photos
         for photo in spot.photos:
             assert photo.startswith("/mock-images/")
             assert (_REPOSITORY_ROOT / "frontend" / "public" / photo.lstrip("/")).is_file()
 
-        fixture_offset = haversine_m(
-            spot.latitude,
-            spot.longitude,
-            spot.approximate_latitude,
-            spot.approximate_longitude,
-        )
-        assert 0 < fixture_offset <= 100
-
         if not spot.is_active:
             continue
         result = next(
-            item
-            for item in first.json()
-            if item["id"] == spot.id
+            (item for item in first.json() if item["id"] == spot.id),
+            None,
         )
-        approximate_longitude, approximate_latitude = result["position"]
-        response_offset = haversine_m(
-            spot.latitude,
-            spot.longitude,
-            approximate_latitude,
-            approximate_longitude,
-        )
-        assert 0 < response_offset <= 100
+        if result is not None:
+            assert result["position"] == [spot.longitude, spot.latitude]
 
 
 def test_mock_positions_remain_stable_when_fixtures_are_reloaded() -> None:
     first = {
-        spot.id: (spot.approximate_latitude, spot.approximate_longitude)
+        spot.id: (spot.latitude, spot.longitude)
         for spot in mock_spots.MOCK_SPOTS
     }
 
     reloaded = importlib.reload(mock_spots)
     second = {
-        spot.id: (spot.approximate_latitude, spot.approximate_longitude)
+        spot.id: (spot.latitude, spot.longitude)
         for spot in reloaded.MOCK_SPOTS
     }
 

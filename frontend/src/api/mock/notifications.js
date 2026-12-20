@@ -1,7 +1,9 @@
-// Notifications as the server would send them (title and body are already written by the server), with the texts of the
-// 2.0 mockup (10a customer, 10b owner). They are static: no event of the app creates a new one.
+// Notifications with the Slovak texts of the 2.0 mockup (10a customer, 10b owner). They are static: no event of the app creates a new one.
+// The backend API never returns Slovak: it sends `kind` with English title and body, so when the store switches to
+// GET /api/notifications the frontend builds the Slovak title and body from `kind` (strings.js). Backend kinds today:
+// code_released, code_changed, booking_cancelled, all of them in NotificationCard's icon map.
 // The 10:50 one is later than the mock "now" (09:11) on purpose, it stays as in the design frame.
-// Field names are provisional: there is no backend endpoint for notifications yet, the team has to agree on them.
+// Field names match the backend notification API; the static mock still supplies the UI data.
 export const mockCustomerNotifications = [
     {
         id: 1,

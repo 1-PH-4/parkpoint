@@ -46,6 +46,31 @@ export function localDate(iso){
     return t.year+"-"+String(t.month).padStart(2,"0")+"-"+String(t.day).padStart(2,"0")
 }
 
+// Minutes since midnight in Košice: "2026-12-14T07:00:00Z" -> 480. Works for any offset in the string (UTC or local),
+// never by cutting the string, so backend times in UTC and in the local offset read the same.
+export function minutesOfDay(iso){
+    const t=read(iso)
+    return +t.hour*60+ +t.minute
+}
+
+const offsetName=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Bratislava",timeZoneName:"longOffset"})
+// "+01:00" in winter, "+02:00" in summer, at the given instant.
+function offsetAt(ms){
+    const name=offsetName.formatToParts(new Date(ms)).find((x)=>x.type==="timeZoneName").value // "GMT+01:00"
+    return name==="GMT"?"+00:00":name.slice(3)
+}
+
+// A Košice calendar day and clock time as an ISO string with the right offset for that day:
+// ("2026-12-14", 480) -> "2026-12-14T08:00:00+01:00", ("2026-07-14", 480) -> "2026-07-14T08:00:00+02:00".
+// `minutes` is 0..1439; the caller moves to the next day for times past midnight.
+export function localIso(date,minutes){
+    const wall=date+"T"+String(Math.floor(minutes/60)).padStart(2,"0")+":"+String(minutes%60).padStart(2,"0")+":00"
+    for(const offset of ["+01:00","+02:00"]){
+        if(offsetAt(Date.parse(wall+offset))===offset) return wall+offset
+    }
+    return wall+offsetAt(Date.parse(wall+"Z")) // the skipped hour of the spring change: take the offset after it
+}
+
 // Day of the week in Košice, 0 = Sunday.
 export function weekday(iso){
     const t=read(iso)

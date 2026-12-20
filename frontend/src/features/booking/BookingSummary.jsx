@@ -34,7 +34,7 @@ export default function BookingSummary(){
     const vehicle=vehicles.selected
     const navigate=useNavigate()
     const goBack=useBack("/spots/"+spot.id+"/book")
-    const [phase,setPhase]=useState("idle") // "idle" | "processing" | "failed" | "done"
+    const [phase,setPhase]=useState("idle") // "idle" | "processing" | "failed" | "unavailable" | "done"
     const [reservation,setReservation]=useState(null)
     // One id per summary screen: paying again after a failure can never create a second reservation.
     // (randomUUID needs https or localhost; the fallback keeps a phone on the dev server working.)
@@ -57,6 +57,9 @@ export default function BookingSummary(){
             if(error.code==="taken"){
                 booking.setTaken(true)
                 navigate("/spots/"+spot.id+"/book",{replace:true})
+            }else if(error.code==="location_unavailable"){
+                // The server has no private details (address) for this spot: no charge, and another card would not help.
+                setPhase("unavailable")
             }else setPhase("failed")
         }
     }
@@ -101,7 +104,12 @@ export default function BookingSummary(){
 
                 <PaymentRow method={selectedMethod} disabled={processing} onOpen={()=>setSheet(true)}/>
 
-                {phase==="failed"?(
+                {phase==="unavailable"?(
+                    <div role="alert" className="mx-4 flex items-start gap-3 rounded-md bg-danger-surface p-4">
+                        <ErrorCircleRegular fontSize={20} aria-hidden="true" className="shrink-0 text-danger"/>
+                        <span className="text-body-sm">{t.unavailable}</span>
+                    </div>
+                ):phase==="failed"?(
                     <>
                         <div role="alert" className="mx-4 flex items-start gap-3 rounded-md bg-danger-surface p-4">
                             <ErrorCircleRegular fontSize={20} aria-hidden="true" className="shrink-0 text-danger"/>
@@ -117,7 +125,7 @@ export default function BookingSummary(){
                 )}
             </main>
             <StickyBar amount={price.total}>
-                <Button busy={processing} busyLabel={t.processing} disabled={!online} onClick={pay}>
+                <Button busy={processing} busyLabel={t.processing} disabled={!online||phase==="unavailable"} onClick={pay}>
                     {phase==="failed"?t.payAgain:t.pay}
                 </Button>
             </StickyBar>
