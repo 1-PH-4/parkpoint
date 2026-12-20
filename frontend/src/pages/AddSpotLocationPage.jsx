@@ -138,7 +138,7 @@ export default function AddSpotLocationPage(){
                         :(
                             <span className="flex min-w-0 flex-1 flex-col">
                                 <span className="truncate text-subhead font-bold">{place.address}</span>
-                                <span className="truncate text-body-sm text-ink-muted">{place.city||place.district}</span>
+                                <span className="truncate text-body-sm text-ink-muted">{formatArea(place.district,place.city)}</span>
                             </span>
                         )}
                 </div>
