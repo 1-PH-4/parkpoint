@@ -3,11 +3,11 @@ import { strings } from "../../lib/strings";
 const t=strings.owner
 
 // Status of a listing as the pill on a photo (11i, "Listing · on a photo card"): a coloured dot plus a word, never colour alone.
-// active = green, paused = grey, incomplete ("Čaká na doplnenie") = red.
+// active = green, paused = grey, pending ("Čaká na doplnenie") = red.
 const statuses={
     active:{label:t.statusActive,dot:"bg-success-on-dark"},
     paused:{label:t.statusPaused,dot:"bg-ink-placeholder"},
-    incomplete:{label:t.statusIncomplete,dot:"bg-danger"},
+    pending:{label:t.statusIncomplete,dot:"bg-danger"},
 }
 
 export default function SpotStatusBadge({status,className=""}){

@@ -1,7 +1,8 @@
+from dataclasses import replace
 from typing import Protocol
 
 from app.domain.geo import haversine_m
-from app.domain.spot import Spot, SpotType
+from app.domain.spot import ProviderType, Spot, SpotType
 from app.mock.spots import MOCK_SPOTS
 
 
@@ -15,6 +16,12 @@ class SpotRepository(Protocol):
     async def save_owner_spot(self, spot: Spot) -> None: ...
 
     async def get_owner_spots(self) -> list[Spot]: ...
+
+    async def is_owner_registration_complete(self) -> bool: ...
+
+    async def get_owner_provider_type(self) -> ProviderType | None: ...
+
+    async def complete_owner_registration(self, provider_type: ProviderType) -> None: ...
 
     async def find_candidates(
         self,
@@ -43,6 +50,7 @@ class MemorySpotRepository:
     def __init__(self, spots: tuple[Spot, ...] = MOCK_SPOTS) -> None:
         self._spots = {spot.id: spot for spot in spots}
         self._owner_spot_ids: set[int] = set()
+        self._owner_provider_type: ProviderType | None = None
 
     async def get_next_id(self) -> int:
         return max(self._spots, default=0) + 1
@@ -62,6 +70,20 @@ class MemorySpotRepository:
             self._spots[spot_id]
             for spot_id in sorted(self._owner_spot_ids)
         ]
+
+    async def is_owner_registration_complete(self) -> bool:
+        return self._owner_provider_type is not None
+
+    async def get_owner_provider_type(self) -> ProviderType | None:
+        return self._owner_provider_type
+
+    async def complete_owner_registration(self, provider_type: ProviderType) -> None:
+        self._owner_provider_type = provider_type
+        for spot_id in self._owner_spot_ids:
+            self._spots[spot_id] = replace(
+                self._spots[spot_id],
+                provider_type=provider_type,
+            )
 
     async def find_candidates(
         self,

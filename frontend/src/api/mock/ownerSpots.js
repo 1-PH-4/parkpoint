@@ -1,4 +1,4 @@
-// The owner's own listings. status: "active", "paused" or "incomplete".
+// The owner's own listings. status: "active", "paused" or "pending".
 // They are two spots of spots.js (ids 1 and 6) with everything copied from there: id, name, district, price, type, entry,
 // height, capacity and photos; the address is the exact one from exactLocations.js (the owner knows their own address, and
 // `address` is shown only to the owner). The owner calendar (ownerAvailability.js), the owner reservations and the customer
