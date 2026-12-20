@@ -257,3 +257,14 @@ Dialóg vyvolaný z detailu konkrétnej rezervácie v Moje miesta. Opis situáci
 10. **Nedostupné miesto v detaile.** Aký text sa zobrazí, ak miesto momentálne nie je dostupné.
 11. **Okná cez polnoc a výnimky.** Či sa okno pokračujúce do ďalšieho dňa môže prekrývať s oknom nasledujúceho dňa a či sa dá pridať jednorazové okno na deň so zablokovaným pravidelným oknom.
 12. **História hľadania.** Kde sa ukladá (v zariadení alebo na serveri), koľko adries uchováva a či sa dá vymazať.
+
+### Návrhy z prototypu, čakajú na schválenie
+
+Body 13 až 18 vznikli pri stavbe prototypu obrazoviek majiteľa. Nie sú záväzné, kým ich tím neschváli; do špecifikácie sa preto zatiaľ nezapísali ako pravidlá. Prototyp ich dodržiava, aby bolo vidno, ako by vyzerali.
+
+13. **Návrh: zmena rozvrhu sa kvôli rezervácii nikdy neodmietne.** Špecifikácia (časť 32) hovorí „pri uložení skontrolovať kolízie s rezerváciami“. Návrh: týždenný rozvrh sa dá vždy zmeniť, potvrdená rezervácia zostáva v platnosti a nové rezervácie v odstránenom okne už nie sú možné. Majiteľ to vidí vo vyskakovacom okne (potvrdzovacom liste) hneď po klepnutí na vypnutie dňa. Dotknuté je aj API (dnes odpovedá chybou 409).
+14. **Návrh: pravidelné okno prepíše jednorazové okná.** Ak nové pravidelné okno koliduje s jednorazovými oknami v tom istom dni, jednorazové okná sa nahradia. Majiteľ je vopred upozornený oknom s uvedením dátumov. Dnes špecifikácia hovorí len, že jednorazové okno sa pridáva na deň bez pravidelného okna (časť 32a).
+15. **Návrh: správanie týždenného rozvrhu.** Vypnutie dňa okno zmaže; zapnutie dňa vytvorí predvolené okno 09:00 – 17:00 a hneď otvorí „Pravidelné okno“ na úpravu. Všetky zmeny sú len koncept do tlačidla „Uložiť rozvrh“, ktoré rozvrh uloží a obrazovku zavrie. Koncept sa zobrazuje aj v kalendári, ak sa majiteľ z rozvrhu prepne do kalendára a vráti späť.
+16. **Návrh: obrazovky úpravy miesta.** „Uložiť“ ukladá a zavrie obrazovku bez hlásenia o úspechu (pri chybe zostane a ukáže chybu). Názov miesta sa po zverejnení nemení. Fotografie majú vždy tri miesta, fotografiu možno nahradiť, nie samostatne vymazať (titulná je povinná). Karta miesta v zozname Moje miesta po klepnutí nič neotvára, akcie sú len v menu troch bodiek. To je v rozpore s časťou 9 („pri rozkliknutí konkrétneho miesta prehľad jeho rezervácií“); treba rozhodnúť, kde sa tento prehľad otvorí.
+17. **Návrh: cena sa dá napísať.** Majiteľ môže cenu zadať aj číslom (čiarka alebo bodka), tlačidlá − a + menia cenu po 0,10 €. Návrh limitov: najmenej 0,10 € a najviac 20,00 € za hodinu. Špecifikácia (časť 31) hovorí len o odporúčanej cene ±20 %, minimum a maximum treba určiť.
+18. **Návrh: značky v zobrazeniach majiteľa.** V kalendári dostupnosti má deň s potvrdenou rezerváciou priesvitný oranžový kruh. Na Prehľade sa „Dnešné nadchádzajúce“ zobrazujú ako zbalený rad kariet s počtom pri nadpise, ktorý sa dá rozbaliť.
