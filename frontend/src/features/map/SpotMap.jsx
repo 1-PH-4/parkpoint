@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 
-import { MOCK_NOW } from "../../api/mock/now";
+import { APP_NOW } from "../../api/clock";
 import { distanceMeters } from "../../lib/distance";
 import { strings } from "../../lib/strings";
 import FilterSheet from "./FilterSheet";
@@ -143,7 +143,7 @@ export default function SpotMap(){
                         <RecommendedSpots
                             status={spots.status==="loading"?"loading":recommendationStatus}
                             items={nearest}
-                            date={filters.applied?.date??MOCK_NOW.slice(0,10)}
+                            date={filters.applied?.date??APP_NOW.slice(0,10)}
                             onSelect={selectSpot}
                             animate={rowIntro}
                             onIntroEnd={()=>setRowIntro(false)}

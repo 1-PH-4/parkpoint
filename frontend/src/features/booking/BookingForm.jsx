@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 
 import { bookableEnds, bookableStarts, getBusyRanges, toTime } from "../../api/availability";
-import { MOCK_NOW } from "../../api/mock/now";
+import { APP_NOW } from "../../api/clock";
 import Button from "../../components/Button";
 import DatePicker from "../../components/DatePicker";
 import DetailHeader from "../../components/DetailHeader";
@@ -67,7 +67,7 @@ export default function BookingForm(){
                                 <DatePicker
                                     bare
                                     value={term.date}
-                                    today={localDate(MOCK_NOW)}
+                                    today={localDate(APP_NOW)}
                                     dayState={booking.dayState}
                                     onChange={(date)=>{booking.setDate(date);closeDate()}}
                                 />

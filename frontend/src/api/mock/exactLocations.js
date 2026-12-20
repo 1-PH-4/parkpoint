@@ -1,6 +1,6 @@
-// Mock of what only the server knows: the exact address, position and entry code of every spot.
-// Only api/reservations.js and api/bookings.js may import this file (they play the server and release these after payment).
-// Spot objects and spot screens never carry these fields. Positions are [longitude, latitude].
+// Mock of private reservation details. Exact positions are also public in the spot listing; addresses and entry codes stay
+// private until payment and code-release time. Only api/reservations.js and api/bookings.js may import this file.
+// Positions are [longitude, latitude] and match the public positions in spots.js.
 // entry_code is a string where the spot's entry_method is "code" and an explicit null for every other way in (free, barrier, key or chip, doorman, visitor registration): such a spot has no code to release.
 export const mockExactLocations = {
     1: { address: "Hlavná 41, Košice", position: [21.2514, 48.7189], entry_code: null }, // free
@@ -23,5 +23,5 @@ export const mockExactLocations = {
     18: { address: "Pereš 9, Košice", position: [21.213, 48.729], entry_code: null }, // visitor_registration
     19: { address: "Nová Ves 31, Košice", position: [21.284, 48.744], entry_code: null }, // barrier
     20: { address: "Kavečany 12, Košice", position: [21.225, 48.7639], entry_code: "3374" }, // code
+    21: { address: "22 Tomáša Garrigue Masaryka", position: [21.708976259, 48.627532077], entry_code: null }, // barrier
 };
-// Spots without an entry here use their own listed position (see api/reservations.js), so every mock spot can be booked.

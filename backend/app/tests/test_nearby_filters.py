@@ -31,19 +31,19 @@ def test_nearby_results_match_frontend_mock_shape_and_hide_paused_spots(
     assert all(spot["photos"] for spot in items)
     assert isinstance(items[0]["price"], float)
     assert len(items[0]["position"]) == 2
-    assert len(items) == 19
+    assert len(items) == 20
     spot_one = next(spot for spot in items if spot["id"] == 1)
     assert spot_one["availability"]["windows"] == [
         {"day": "mon", "from": "17:00", "to": "18:00"},
-        {"day": "tue", "from": "17:00", "to": "18:00"},
-        {"day": "wed", "from": "17:00", "to": "18:00"},
+        {"day": "tue", "from": "17:00", "to": "19:00"},
+        {"day": "wed", "from": "17:00", "to": "02:00"},
     ]
 
 
 def test_radius_filter_sorting_by_search_center_and_limit(nearby_client) -> None:
     spot = MOCK_SPOTS[0]
-    center_latitude = spot.approximate_latitude
-    center_longitude = spot.approximate_longitude
+    center_latitude = spot.latitude
+    center_longitude = spot.longitude
 
     response = search_nearby(
         nearby_client,
@@ -60,8 +60,8 @@ def test_radius_filter_sorting_by_search_center_and_limit(nearby_client) -> None
         haversine_m(
             center_latitude,
             center_longitude,
-            MOCK_SPOTS[item["id"] - 1].approximate_latitude,
-            MOCK_SPOTS[item["id"] - 1].approximate_longitude,
+            MOCK_SPOTS[item["id"] - 1].latitude,
+            MOCK_SPOTS[item["id"] - 1].longitude,
         )
         for item in items
     ]
@@ -113,6 +113,7 @@ def test_term_filter_uses_local_weekly_availability(nearby_client) -> None:
         13,
         14,
         16,
+        21,
     }
 
 

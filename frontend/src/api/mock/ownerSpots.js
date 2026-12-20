@@ -3,9 +3,8 @@
 // height, capacity and photos; the address is the exact one from exactLocations.js (the owner knows their own address, and
 // `address` is shown only to the owner). The owner calendar (ownerAvailability.js), the owner reservations and the customer
 // calendar (spotCalendar.js) use the same ids.
-// Provisional field names (not agreed with the backend yet): city, spot_type, entry_method, max_vehicle_height_cm, capacity,
-// entry_code, description. entry_code is the owner's own secret: shown only on owner screens, never to a customer; both spots
-// have none, because neither is entered with a code.
+// This mirrors the owner-only API response. entry_code is the owner's own secret: shown only on owner screens, never to a
+// customer; both spots have none, because neither is entered with a code.
 export const mockOwnerSpots = [
     {
         id: 1,

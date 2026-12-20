@@ -479,7 +479,7 @@ export const strings = {
 
     spotDetail: {
         title: "Detail miesta",
-        exactLocation: "Presná poloha po platbe",
+        exactLocation: "Presná adresa po platbe",
         fromYou: "od vás",
         provider: {
             private: "Súkromná osoba",
@@ -552,6 +552,7 @@ export const strings = {
         payAgain: "Zaplatiť znova",
         processing: "Spracúvame platbu",
         failed: "Platba neprebehla, banka kartu zamietla. Nič sme vám nestiahli.",
+        unavailable: "Toto miesto sa teraz nedá rezervovať. Nič sme vám nestiahli.",
         changeCard: "Zmeniť spôsob platby",
         payTitle: "Platba",
         changeMethod: "Zmeniť",

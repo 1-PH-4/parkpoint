@@ -5,7 +5,7 @@ import { setSpotAvailability, WEEK_KEYS } from "./ownerAvailability";
 import { simulateSave } from "./ownerSave";
 
 // Store 1 of 3: the owner's spots (list, status, price, photos, entry code, description).
-// shortcut: in memory and mock only, lost on reload; becomes GET/PUT /api/... with the backend.
+// Mock-only persistence; the backend contract returns these details and updates editable fields with PATCH /api/spots/{id}.
 // Same pattern as savedSpots.js: a module variable, a set of listeners, and a NEW array on every change
 // (React notices a changed object, never a changed inside), so useSyncExternalStore re-renders every screen that reads it.
 let spots=mockOwnerSpots
@@ -87,7 +87,7 @@ function checkBody(body){
         ["free","barrier","code","key_or_chip","doorman","visitor_registration"].includes(body.entry_method)&&
         (body.max_vehicle_height_cm===null||(Number.isInteger(body.max_vehicle_height_cm)&&body.max_vehicle_height_cm>=100&&body.max_vehicle_height_cm<=300))&&
         Number.isInteger(body.capacity)&&body.capacity>=1&&body.capacity<=10&&
-        inRange(body.description,1,1000)&&
+        inRange(body.description,1,200)&&
         (body.entry_method!=="code"||inRange(body.entry_code,1,100))&&
         body.price>0&&body.price<=100&&
         windows.every((w)=>validTime(w.from)&&validTime(w.to)&&w.from!==w.to)

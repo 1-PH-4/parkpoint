@@ -41,6 +41,10 @@ class ConfirmedBooking:
     starts_at: datetime
     ends_at: datetime
     status: str = "confirmed"
+    reservation_id: int | None = None
+    customer_id: int | None = None
+    entry_code: str | None = None
+    entry_code_released: bool = False
 
 
 @dataclass(frozen=True)
@@ -49,8 +53,6 @@ class Spot:
     name: str
     latitude: float
     longitude: float
-    approximate_latitude: float
-    approximate_longitude: float
     address: str
     description: str
     entry_code: str | None

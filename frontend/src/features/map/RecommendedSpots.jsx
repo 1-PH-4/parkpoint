@@ -184,7 +184,7 @@ export default function RecommendedSpots({
                                 {/* "voľné do" is the end of the spot's window on the chosen day; on a day without a window only the distance shows. */}
                                 <span className="text-body-sm text-ink-soft">
                                     {formatDistance(distance)}
-                                    {freeUntil(spot.availability, date) && " · " + strings.map.freeUntil + " " + freeUntil(spot.availability, date)}
+                                    {freeUntil(spot, date) && " · " + strings.map.freeUntil + " " + freeUntil(spot, date)}
                                 </span>
 
                                 <span className="flex items-baseline gap-1.5">

@@ -4,7 +4,7 @@ import { getOwnerOverview } from "../../api/ownerReservations";
 import { dayDiff } from "../../lib/formatDate";
 import { NOW } from "../bookings/bookingTimes";
 
-// "Now" is MOCK_NOW everywhere, like the Rezervácie screens (bookingTimes.js).
+// "Now" is APP_NOW (api/clock.js) everywhere, like the Rezervácie screens (bookingTimes.js).
 const ms=(iso)=>Date.parse(iso)
 export const isInProgress=(r)=>ms(r.starts_at)<=ms(NOW)&&ms(NOW)<ms(r.ends_at)
 export const isUpcomingToday=(r)=>ms(r.starts_at)>ms(NOW)&&dayDiff(r.starts_at,NOW)===0

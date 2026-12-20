@@ -1,6 +1,6 @@
 import { Navigate, useParams } from "react-router-dom";
 
-import { mockSpots } from "../api/mock/spots";
+import { findSpot } from "../api/spots";
 import DetailHeader from "../components/DetailHeader";
 import useBack from "../hooks/useBack";
 import { distanceMeters } from "../lib/distance";
@@ -9,11 +9,11 @@ import { getLocationSnapshot } from "../features/map/locationStore";
 import SpotDetail from "../features/spots/SpotDetail";
 
 // Detail of the spot with the id from the URL. No bottom navigation, it opens on top of the map.
-// shortcut: finds the spot in the mock list; becomes an api call with the backend.
+// The lookup lives in api/spots.js (shortcut there).
 export default function SpotDetailPage(){
     const {id}=useParams()
     const goBack=useBack("/map")
-    const spot=mockSpots.find((s)=>String(s.id)===id)
+    const spot=findSpot(id)
     if(!spot) return <Navigate to="/map" replace/>
 
     // The snapshot is only read, so this page never asks for the location itself; the distance shows
