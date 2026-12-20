@@ -12,6 +12,7 @@ from app.schemas.availability import (
 )
 from app.schemas.nearby import NearbySpotQuery
 from app.schemas.spot import SpotPublic
+from app.schemas.spot_creation import OwnerSpotRead, SpotCreate
 from app.services.nearby_spots import search_nearby_spots
 from app.services.one_off_windows import (
     add_one_off_window,
@@ -24,9 +25,27 @@ from app.services.spot_availability import (
     get_availability_calendar,
     unblock_weekly_window,
 )
+from app.services.spot_creation import create_spot
 from app.services.weekly_schedule import replace_weekly_schedule
 
 router = APIRouter(prefix="/api/spots", tags=["spots"])
+
+
+@router.post("", response_model=OwnerSpotRead, status_code=status.HTTP_201_CREATED)
+async def add_spot(
+    payload: SpotCreate,
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+) -> OwnerSpotRead:
+    spot = await create_spot(repository, payload)
+    return OwnerSpotRead.from_domain(spot)
+
+
+@router.get("/owner", response_model=list[OwnerSpotRead])
+async def owner_spots(
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+) -> list[OwnerSpotRead]:
+    spots = await repository.get_owner_spots()
+    return [OwnerSpotRead.from_domain(spot) for spot in spots]
 
 
 @router.get("/nearby", response_model=list[SpotPublic])
