@@ -1,10 +1,15 @@
 from datetime import UTC, datetime
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.domain.reservation import Reservation
 from app.domain.spot import Spot
+
+# Times in responses carry the Europe/Bratislava offset ("2026-12-15T08:00:00+01:00", "+02:00" in summer), so the
+# date and clock time in the string are what the customer sees in Košice. Input may use any offset.
+LOCAL_TIMEZONE = ZoneInfo("Europe/Bratislava")
 
 
 class ReservationCreate(BaseModel):
@@ -75,8 +80,8 @@ class ReservationRead(BaseModel):
             district=spot.district,
             address=spot.address,
             position=(spot.longitude, spot.latitude),
-            starts_at=reservation.starts_at,
-            ends_at=reservation.ends_at,
+            starts_at=reservation.starts_at.astimezone(LOCAL_TIMEZONE),
+            ends_at=reservation.ends_at.astimezone(LOCAL_TIMEZONE),
             status=_status(reservation, current_time),
             amount=reservation.amount,
             vehicle_plate=reservation.vehicle_plate,

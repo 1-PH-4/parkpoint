@@ -6,6 +6,7 @@ from app.api.deps import get_spot_repository
 from app.repositories.spots import SpotRepository
 from app.schemas.reservation import ReservationCreate, ReservationRead
 from app.services.reservations import (
+    ReservationAlreadyCancelled,
     ReservationAttemptConflict,
     ReservationCancelTooLate,
     ReservationConflict,
@@ -64,7 +65,7 @@ async def customer_reservation(
 @router.post(
     "/{reservation_id}/cancel",
     response_model=ReservationRead,
-    description="Cancels a reservation free of charge until 60 minutes before its start; the mock refund is the whole amount.",
+    description="Cancels a reservation free of charge until 60 minutes before its start (409 after that or when already cancelled); the mock refund is the whole amount.",
 )
 async def cancel_customer_reservation(
     reservation_id: int,
@@ -77,5 +78,5 @@ async def cancel_customer_reservation(
             status_code=404,
             detail="Reservation not found",
         ) from None
-    except ReservationCancelTooLate as error:
+    except (ReservationCancelTooLate, ReservationAlreadyCancelled) as error:
         raise HTTPException(status_code=409, detail=str(error)) from None

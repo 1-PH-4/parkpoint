@@ -1,9 +1,9 @@
 import { MOCK_NOW } from "./mock/now";
 import { mockExactLocations } from "./mock/exactLocations";
 import { mockPaymentMode } from "./mock/payment";
-import { bookableEnds, bookableStarts, getFreeIntervals, toTime } from "./availability";
+import { bookableEnds, bookableStarts, getFreeIntervals } from "./availability";
 import { calcPrice } from "../lib/bookingPrice";
-import { localDate } from "../lib/formatDate";
+import { localDate, localIso } from "../lib/formatDate";
 
 // Plays the server for the booking: it re-checks the term, takes the payment and releases the exact address and entry code.
 // The exact position is public on the spot listing; the address and code remain private until their release times.
@@ -43,9 +43,10 @@ export async function payReservation({ spot, term, vehicle, attemptId }) {
 
     const secret = mockExactLocations[spot.id];
     if (!secret) throw Object.assign(new Error("Private reservation details are unavailable"), { code: "location_unavailable" });
-    const startsAt = term.date + "T" + toTime(term.from) + ":00+01:00";
+    // The offset of Europe/Bratislava on that day (+01:00 in winter, +02:00 in summer), never a fixed one.
+    const startsAt = localIso(term.date, term.from);
     const endDate = term.to > 1440 ? addDay(term.date) : term.date;
-    const endsAt = endDate + "T" + toTime(term.to) + ":00+01:00";
+    const endsAt = localIso(endDate, term.to % 1440);
     const minutesToStart = (Date.parse(startsAt) - Date.parse(MOCK_NOW)) / 60000;
 
     const item = {

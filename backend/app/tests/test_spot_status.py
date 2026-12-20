@@ -73,7 +73,7 @@ def test_spot_status_cannot_be_changed_for_a_non_owner_listing() -> None:
     try:
         with TestClient(app) as client:
             response = client.put(
-                "/api/spots/1/status",
+                "/api/spots/2/status",
                 json={"status": "paused"},
             )
     finally:

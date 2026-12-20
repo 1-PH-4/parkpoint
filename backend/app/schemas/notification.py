@@ -3,6 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict
 
 from app.domain.notification import Notification
+from app.schemas.reservation import LOCAL_TIMEZONE
 
 
 class NotificationRead(BaseModel):
@@ -20,7 +21,7 @@ class NotificationRead(BaseModel):
             kind=notification.kind,
             title=notification.title,
             body=notification.body,
-            created_at=notification.created_at,
+            created_at=notification.created_at.astimezone(LOCAL_TIMEZONE),
             is_read=notification.is_read,
         )
 

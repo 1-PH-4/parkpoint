@@ -20,6 +20,7 @@ from app.db.session import get_db
 from app.repositories.spots import MemorySpotRepository
 
 logger = logging.getLogger(__name__)
+CODE_RELEASE_INTERVAL_SECONDS = 10
 
 
 async def _release_due_codes(repository: MemorySpotRepository) -> None:
@@ -29,7 +30,7 @@ async def _release_due_codes(repository: MemorySpotRepository) -> None:
         except Exception:
             # Without this, one bad reservation would stop every later code release without a trace.
             logger.exception("Releasing due entry codes failed")
-        await asyncio.sleep(10)
+        await asyncio.sleep(CODE_RELEASE_INTERVAL_SECONDS)
 
 
 @asynccontextmanager

@@ -116,7 +116,8 @@ class OwnerSpotRead(BaseModel):
         return cls(
             id=spot.id,
             name=spot.name,
-            address=spot.address,
+            # The owner screens show the street and the city separately (frontend mock ownerSpots.js).
+            address=spot.address.removesuffix(", Košice"),
             district=spot.district,
             price=spot.price,
             status=spot.status,

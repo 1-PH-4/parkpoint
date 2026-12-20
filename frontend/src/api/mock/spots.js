@@ -12,7 +12,7 @@ export const mockSpots = [
         entry_method: "free",
         max_vehicle_height_cm: 200,
         capacity: 2,
-        provider_type: "business",
+        provider_type: "private",
         availability: { days: ["mon", "tue", "wed"], from: "17:00", to: "18:00" },
         weekly_windows: { mon: { from: "17:00", to: "18:00" }, tue: { from: "17:00", to: "19:00" }, wed: { from: "17:00", to: "02:00" } },
         photos: ["/mock-images/kosice-1.jpeg", "/mock-images/kosice-2.jpeg", "/mock-images/kosice-3.jpeg"],

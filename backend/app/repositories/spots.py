@@ -1,3 +1,4 @@
+import logging
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Protocol
@@ -6,9 +7,12 @@ from app.domain.geo import haversine_m
 from app.domain.notification import Notification
 from app.domain.reservation import Reservation
 from app.domain.spot import ConfirmedBooking, ProviderType, Spot, SpotType
-from app.mock.spots import MOCK_SPOTS
+from app.mock.spots import MOCK_OWNER_SPOT_IDS, MOCK_SPOTS
 
 DEMO_CUSTOMER_ID = 1
+CODE_RELEASE_LEAD = timedelta(minutes=5)
+
+logger = logging.getLogger(__name__)
 
 
 class SpotRepository(Protocol):
@@ -101,9 +105,16 @@ class SpotRepository(Protocol):
 
 
 class MemorySpotRepository:
-    def __init__(self, spots: tuple[Spot, ...] = MOCK_SPOTS) -> None:
+    def __init__(
+        self,
+        spots: tuple[Spot, ...] = MOCK_SPOTS,
+        owner_spot_ids: tuple[int, ...] = MOCK_OWNER_SPOT_IDS,
+    ) -> None:
         self._spots = {spot.id: spot for spot in spots}
-        self._owner_spot_ids: set[int] = set()
+        # The demo owner's listings, the same ids as frontend/src/api/mock/ownerSpots.js.
+        self._owner_spot_ids: set[int] = {
+            spot_id for spot_id in owner_spot_ids if spot_id in self._spots
+        }
         self._owner_provider_type: ProviderType | None = None
         self._notifications: dict[int, tuple[int, Notification]] = {}
         self._next_notification_id = 1
@@ -292,16 +303,20 @@ class MemorySpotRepository:
                 now >= reservation.ends_at
             ) or (
                 not reservation.paid_late
-                and now < reservation.starts_at - timedelta(minutes=5)
+                and now < reservation.starts_at - CODE_RELEASE_LEAD
             ):
                 continue
+            # A broken record is logged and skipped: one bad reservation must not fail every
+            # GET /api/reservations and /api/notifications, which all run this release first.
             spot = self._spots.get(reservation.spot_id)
             if spot is None:
-                raise RuntimeError("Reservation spot is missing")
+                logger.error("Reservation %s: spot is missing", reservation.id)
+                continue
             if spot.entry_method != "code":
                 continue
             if spot.entry_code is None:
-                raise RuntimeError("Code-entry spot has no entry code")
+                logger.error("Reservation %s: code-entry spot has no code", reservation.id)
+                continue
 
             updated_reservation = replace(
                 reservation,
@@ -319,7 +334,8 @@ class MemorySpotRepository:
                 for booking in spot.confirmed_bookings
             )
             if updated_bookings == spot.confirmed_bookings:
-                raise RuntimeError("Reservation booking record is missing")
+                logger.error("Reservation %s: booking record is missing", reservation.id)
+                continue
             self._reservations[reservation.id] = updated_reservation
             self._spots[spot.id] = replace(
                 spot,

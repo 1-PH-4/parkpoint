@@ -1,3 +1,4 @@
+import math
 from datetime import UTC, datetime, timedelta
 
 from app.domain.reservation import Reservation
@@ -27,7 +28,20 @@ class ReservationCancelTooLate(Exception):
     pass
 
 
+class ReservationAlreadyCancelled(Exception):
+    pass
+
+
 FREE_CANCELLATION = timedelta(minutes=60)
+# Mock ParkPoint fee, the same rate as FEE_RATE in frontend/src/lib/bookingPrice.js. The real rate is an open
+# business decision (specification, open point 2). VAT is already inside the total.
+PARKPOINT_FEE_RATE = 0.12
+
+
+def _round_money(value: float) -> float:
+    # Half up, like Math.round(value * 100) / 100 in bookingPrice.js. Python's round() rounds half to even
+    # (round(0.625, 2) == 0.62), which would make the backend price differ from the one the customer saw.
+    return math.floor(value * 100 + 0.5) / 100
 
 
 def _read(
@@ -82,9 +96,9 @@ async def create_reservation(
         raise ReservationConflict("Selected reservation time is not available")
 
     hours = (payload.ends_at - payload.starts_at).total_seconds() / 3600
-    base = round(spot.price * hours, 2)
-    fee = round(base * 0.12, 2)
-    amount = round(base + fee, 2)
+    base = _round_money(spot.price * hours)
+    fee = _round_money(base * PARKPOINT_FEE_RATE)
+    amount = _round_money(base + fee)
     paid_late = payload.starts_at - current_time <= FREE_CANCELLATION
     reservation = await repository.add_reservation(
         spot_id=spot.id,
@@ -159,8 +173,10 @@ async def cancel_reservation(
         reservation_id,
         DEMO_CUSTOMER_ID,
     )
-    if reservation is None or reservation.state != "confirmed":
+    if reservation is None:
         raise ReservationNotFound
+    if reservation.state == "cancelled":
+        raise ReservationAlreadyCancelled("Reservation is already cancelled")
     if current_time > reservation.starts_at - FREE_CANCELLATION:
         raise ReservationCancelTooLate(
             "Free cancellation ended 60 minutes before the start"

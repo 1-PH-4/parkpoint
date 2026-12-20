@@ -230,7 +230,7 @@ def test_owner_spot_update_returns_not_found_for_non_owner_spot() -> None:
     app.dependency_overrides[get_spot_repository] = lambda: repository
     try:
         with TestClient(app) as client:
-            response = client.patch("/api/spots/1", json={"price": 2.0})
+            response = client.patch("/api/spots/2", json={"price": 2.0})
     finally:
         app.dependency_overrides.pop(get_spot_repository, None)
 

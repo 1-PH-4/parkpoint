@@ -1,6 +1,6 @@
 import { APP_NOW } from "../../api/clock";
 import { toTime } from "../../api/availability";
-import { dayDiff } from "../../lib/formatDate";
+import { dayDiff, localIso } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
 
 const d=strings.dates
@@ -8,7 +8,7 @@ const d=strings.dates
 // "2026-12-14" -> "14. 12."
 const shortDate=(date)=>+date.slice(8,10)+". "+ +date.slice(5,7)+"."
 const weekdayIndex=(date)=>new Date(date+"T00:00:00Z").getUTCDay() // 0 = Sunday
-const diff=(date)=>dayDiff(date+"T12:00:00+01:00",APP_NOW)
+const diff=(date)=>dayDiff(localIso(date,720),APP_NOW)
 
 // "Dnes", "Zajtra", otherwise the weekday name ("Streda").
 export function dayWord(date){

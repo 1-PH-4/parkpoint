@@ -56,6 +56,7 @@ Where does a new file go? If it knows nothing about parking (a button), it goes 
 - Mobile-first. Build for 390px width first, then scale up. Check every screen at 390px.
 - Semantic HTML, visible focus states, text contrast at least 4.5:1, touch targets at least 44px.
 - UI text (Slovak) lives in one dictionary file, `src/lib/strings.js`, never inline in components.
+- Times from the API carry the Europe/Bratislava offset. Read them only through `lib/formatDate` (`localDate`, `formatTime`, `minutesOfDay`), never by cutting the string, and build times you send with `localIso`, never with a fixed `+01:00`.
 - Prices are numbers in code and formatted in one helper (`lib/formatPrice`) as Slovak currency, e.g. `0,80 €` (use `Intl.NumberFormat('sk-SK', ...)`).
 - Do not store anything important in localStorage.
 - CI runs `npm ci` and `npm run build` on every pull request, so `package-lock.json` must be committed in sync with `package.json`, and the build must pass.

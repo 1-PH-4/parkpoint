@@ -37,6 +37,13 @@ _MOCK_ADDRESSES = {
     20: "Kavečany 12, Košice",
     21: "22 Tomáša Garrigue Masaryka",
 }
+# The demo owner's listings and their descriptions, copied from frontend/src/api/mock/ownerSpots.js.
+# Both are "private": the provider type belongs to the owner's account, so all of one owner's listings share it.
+MOCK_OWNER_SPOT_IDS = (1, 6)
+_MOCK_DESCRIPTIONS = {
+    1: "Miesto je hneď pri hlavnej ulici, vjazd je voľný a značené miesta sú vpravo.",
+    6: "Vjazd je cez závoru, miesto je prvé vľavo za vjazdom.",
+}
 
 
 def _booking(start: str, end: str) -> ConfirmedBooking:
@@ -74,7 +81,10 @@ def _spot(
         latitude=latitude,
         longitude=longitude,
         address=_MOCK_ADDRESSES[spot_id],
-        description=f"Private location details for listing {spot_id}.",
+        description=_MOCK_DESCRIPTIONS.get(
+            spot_id,
+            f"Private location details for listing {spot_id}.",
+        ),
         entry_code=entry_code if entry_method == "code" else None,
         price=price,
         district=district,
@@ -112,7 +122,7 @@ _CAPACITY_BOOKING = _booking("2026-12-14T07:00:00", "2026-12-14T09:00:00")
 MOCK_SPOTS = (
     _spot(
         1, "Parkovanie pri Hlavnej", "Staré Mesto", 48.7189, 21.2514,
-        2.5, "outdoor", "free", 200, 2, "business", ("mon", "tue", "wed"),
+        2.5, "outdoor", "free", 200, 2, "private", ("mon", "tue", "wed"),
         "17:00", "18:00", ("kosice-1.jpeg", "kosice-2.jpeg", "kosice-3.jpeg"),
         bookings=(_MONDAY_BOOKING,),
         weekly_windows=(

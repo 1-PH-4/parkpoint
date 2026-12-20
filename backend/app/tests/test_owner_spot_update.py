@@ -200,3 +200,30 @@ async def test_code_change_skips_finished_reservations() -> None:
     assert updated.entry_code == "2222"
     assert updated.confirmed_bookings[0].entry_code == "1111"
     assert await repository.get_notifications(DEMO_CUSTOMER_ID) == []
+
+
+def test_demo_owner_listings_match_the_frontend_owner_mock() -> None:
+    repository = MemorySpotRepository()
+    app.dependency_overrides[get_spot_repository] = lambda: repository
+    try:
+        with TestClient(app) as client:
+            response = client.get("/api/spots/owner")
+    finally:
+        app.dependency_overrides.pop(get_spot_repository, None)
+
+    assert response.status_code == 200
+    listings = response.json()
+    assert [item["id"] for item in listings] == [1, 6]
+    assert listings[0]["address"] == "Hlavná 41"
+    assert listings[0]["city"] == "Košice"
+    assert listings[0]["entry_code"] == ""
+    assert listings[1]["description"] == "Vjazd je cez závoru, miesto je prvé vľavo za vjazdom."
+    assert listings[1]["photos"] == ["/mock-images/spot-06.jpg", "/mock-images/spot-06-2.jpg"]
+
+
+def test_demo_owner_listings_share_one_provider_type() -> None:
+    from app.mock.spots import MOCK_OWNER_SPOT_IDS
+
+    types = {spot.provider_type for spot in MOCK_SPOTS if spot.id in MOCK_OWNER_SPOT_IDS}
+
+    assert types == {"private"}

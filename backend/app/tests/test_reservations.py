@@ -12,9 +12,9 @@ from app.repositories.spots import DEMO_CUSTOMER_ID, MemorySpotRepository
 from app.schemas.reservation import ReservationCreate
 from app.services.nearby_spots import is_spot_available
 from app.services.reservations import (
+    ReservationAlreadyCancelled,
     ReservationAttemptConflict,
     ReservationCancelTooLate,
-    ReservationNotFound,
     cancel_reservation,
     create_reservation,
 )
@@ -200,7 +200,7 @@ async def test_cancelled_reservation_cannot_be_cancelled_again() -> None:
     )
     await cancel_reservation(repository, created.id, now=starts_at - timedelta(hours=2))
 
-    with pytest.raises(ReservationNotFound):
+    with pytest.raises(ReservationAlreadyCancelled):
         await cancel_reservation(
             repository, created.id, now=starts_at - timedelta(hours=2)
         )
@@ -231,7 +231,7 @@ def test_cancel_route_cancels_a_future_reservation() -> None:
 
     assert cancelled.status_code == 200
     assert cancelled.json()["status"] == "cancelled"
-    assert again.status_code == 404
+    assert again.status_code == 409
 
 
 @pytest.mark.anyio
@@ -247,3 +247,65 @@ async def test_finished_reservation_never_gets_a_code() -> None:
     stored = await repository.get_reservation(created.id, DEMO_CUSTOMER_ID)
     assert stored.entry_code_released is False
     assert await repository.get_notifications(DEMO_CUSTOMER_ID) == []
+
+
+@pytest.mark.anyio
+async def test_amount_rounds_half_up_like_the_frontend_price() -> None:
+    # 1.25 EUR/h for 30 minutes: base 0.625 -> 0.63 (half up, as Math.round in bookingPrice.js), fee 0.08, total 0.71.
+    spot = replace(MOCK_SPOTS[4], price=1.25, confirmed_bookings=())
+    repository = MemorySpotRepository((spot,))
+    starts_at = datetime(2026, 12, 22, 18, tzinfo=UTC)
+    payload = ReservationCreate(
+        spot_id=spot.id,
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(minutes=30),
+        vehicle_plate="KE 123 AB",
+        attempt_id="rounding",
+    )
+
+    created = await create_reservation(repository, payload, now=starts_at - timedelta(hours=3))
+
+    assert created.amount == 0.71
+
+
+def test_reservation_times_use_the_bratislava_offset_in_winter_and_summer() -> None:
+    repository = MemorySpotRepository((replace(MOCK_SPOTS[2], confirmed_bookings=()),))
+    app.dependency_overrides[get_spot_repository] = lambda: repository
+    winter = _payload()
+    summer = {
+        **_payload(),
+        "starts_at": "2098-07-15T08:00:00+02:00",
+        "ends_at": "2098-07-15T09:00:00+02:00",
+        "attempt_id": "summer",
+    }
+    try:
+        with TestClient(app) as client:
+            winter_response = client.post("/api/reservations", json=winter)
+            summer_response = client.post("/api/reservations", json=summer)
+    finally:
+        app.dependency_overrides.pop(get_spot_repository, None)
+
+    assert winter_response.json()["starts_at"] == "2098-12-15T08:00:00+01:00"
+    assert summer_response.json()["starts_at"] == "2098-07-15T08:00:00+02:00"
+
+
+def test_broken_reservation_record_does_not_fail_the_reservation_list() -> None:
+    repository = MemorySpotRepository((replace(MOCK_SPOTS[2], confirmed_bookings=()),))
+    app.dependency_overrides[get_spot_repository] = lambda: repository
+    try:
+        with TestClient(app) as client:
+            created = client.post("/api/reservations", json=_payload())
+            # Break the spot so the code can no longer be released for this reservation.
+            spot = asyncio.run(repository.get_by_id(3))
+            asyncio.run(repository.save(replace(spot, entry_code=None)))
+            reservation = asyncio.run(
+                repository.get_reservation(created.json()["id"], DEMO_CUSTOMER_ID)
+            )
+            repository._reservations[reservation.id] = replace(reservation, paid_late=True)
+            listed = client.get("/api/reservations")
+            notifications = client.get("/api/notifications")
+    finally:
+        app.dependency_overrides.pop(get_spot_repository, None)
+
+    assert listed.status_code == 200
+    assert notifications.status_code == 200
