@@ -45,7 +45,7 @@ export async function payReservation({ spot, term, vehicle, attemptId }) {
     if (!secret) throw Object.assign(new Error("Private reservation details are unavailable"), { code: "location_unavailable" });
     // The offset of Europe/Bratislava on that day (+01:00 in winter, +02:00 in summer), never a fixed one.
     const startsAt = localIso(term.date, term.from);
-    const endDate = term.to > 1440 ? addDay(term.date) : term.date;
+    const endDate = term.to >= 1440 ? addDay(term.date) : term.date; // 24:00 is 00:00 of the next day
     const endsAt = localIso(endDate, term.to % 1440);
     const minutesToStart = (Date.parse(startsAt) - Date.parse(MOCK_NOW)) / 60000;
 
