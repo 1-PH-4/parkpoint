@@ -289,6 +289,21 @@ export const mockSpots = [
         availability: { days: ["mon", "tue", "wed", "thu", "fri"], from: "07:00", to: "15:00" },
         photos: ["/mock-images/spot-20.jpg"],
     },
+    {
+        id: 21,
+        name: "Tu to všetko začalo",
+        position: [21.708976259, 48.627532077],
+        price: 6.7,
+        district: "Trebišov",
+        spot_type: "outdoor",
+        entry_method: "barrier",
+        max_vehicle_height_cm: 670,
+        capacity: 67,
+        provider_type: "business",
+        availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "06:00", to: "22:00" },
+        weekly_windows: { mon: { from: "06:00", to: "22:00" }, tue: { from: "06:00", to: "22:00" }, wed: { from: "06:00", to: "22:00" }, thu: { from: "06:00", to: "22:00" }, fri: { from: "06:00", to: "22:00" }, sat: { from: "08:00", to: "20:00" }, sun: { from: "08:00", to: "20:00" } },
+        photos: ["/mock-images/corkov_dom.jpeg"],
+    },
 ];
 
 // Development scenarios: "success", "empty", "error".
