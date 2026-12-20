@@ -5,6 +5,7 @@ import DetailHeader from "../../components/DetailHeader";
 import MessageBlock from "../../components/MessageBlock";
 import { ErrorState } from "../bookings/BookingStates";
 import { strings } from "../../lib/strings";
+import { conflictMessage } from "./conflictMessage";
 
 const t=strings.owner
 
@@ -26,8 +27,8 @@ export default function EditShell({title,onBack,onSave,saveLabel=t.saveLabel,sav
         try{
             await onSave()
             setResult({kind:"success",key})
-        }catch{
-            setResult({kind:"error",key})
+        }catch(error){
+            setResult({kind:"error",key,text:conflictMessage(error)??t.saveError})
         }
         setBusy(false)
     }
@@ -39,7 +40,7 @@ export default function EditShell({title,onBack,onSave,saveLabel=t.saveLabel,sav
             {!missing&&(
                 <div className="flex flex-none flex-col gap-3 border-t border-border bg-surface p-4">
                     {shown==="success"&&<MessageBlock kind="success">{t.saved}</MessageBlock>}
-                    {shown==="error"&&<MessageBlock kind="error">{t.saveError}</MessageBlock>}
+                    {shown==="error"&&<MessageBlock kind="error">{result.text}</MessageBlock>}
                     <Button disabled={saveDisabled} busy={busy} busyLabel={saveLabel} onClick={save}>{saveLabel}</Button>
                 </div>
             )}

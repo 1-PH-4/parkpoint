@@ -2,24 +2,29 @@ import { CalendarRegular, ChevronRightRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
-import { saveSchedule, WEEK_KEYS } from "../api/ownerSchedule";
+import { replaceWeeklySchedule, WEEK_KEYS } from "../api/ownerAvailability";
 import Switch from "../components/Switch";
 import EditShell from "../features/owner/EditShell";
 import WindowSheet from "../features/owner/WindowSheet";
 import useBack from "../hooks/useBack";
-import useOwnerSchedule from "../hooks/useOwnerSchedule";
+import useOwnerAvailability from "../hooks/useOwnerAvailability";
 import useOwnerSpot from "../hooks/useOwnerSpot";
 import { strings } from "../lib/strings";
 
 const t=strings.owner.availabilityScreen
 const days=strings.dates.dayNames // Monday first, the same order as WEEK_KEYS
 
-// The weekly schedule is a draft: the switches and the window sheet change this copy, and "Uložiť rozvrh" writes it into the store.
-// A day has one window. A window that ends earlier than it starts (17:00 – 02:00) continues into the next day and is shown as it is.
+// The store has a window or null per weekday. The draft has {enabled,from,to} for every day, so a day that is switched off
+// keeps its times while the owner edits, and switching it on again brings them back.
+const toDraft=(weekly)=>Object.fromEntries(WEEK_KEYS.map((key)=>[key,weekly[key]?{enabled:true,...weekly[key]}:{enabled:false,from:"09:00",to:"17:00"}]))
+
+// The weekly schedule is a draft: the switches and the window sheet change this copy, and "Uložiť rozvrh" sends it to the store
+// as a list of {day,from,to}. A day has one window. A window that ends earlier than it starts (17:00 – 02:00) continues into the next day.
+// The store can refuse the save (a confirmed reservation, a one-off window): EditShell then shows the reason in the error block.
 function ScheduleForm({spot}){
     const goBack=useBack("/owner/spots/"+spot.id+"/edit")
-    const saved=useOwnerSchedule(spot.id)
-    const [week,setWeek]=useState(saved)
+    const saved=useOwnerAvailability(spot.id)
+    const [week,setWeek]=useState(()=>toDraft(saved.weekly_windows))
     const [editing,setEditing]=useState(null) // a key of WEEK_KEYS, or null
 
     const setDay=(key,patch)=>setWeek((current)=>({...current,[key]:{...current[key],...patch}}))
@@ -31,7 +36,7 @@ function ScheduleForm({spot}){
             onBack={goBack}
             saveLabel={t.save}
             draftKey={JSON.stringify(week)}
-            onSave={()=>saveSchedule(spot.id,week)}
+            onSave={()=>replaceWeeklySchedule(spot.id,WEEK_KEYS.filter((key)=>week[key].enabled).map((key)=>({day:key,from:week[key].from,to:week[key].to})))}
             sheet={editing&&(
                 <WindowSheet
                     title={strings.owner.windowSheet.regularTitle}

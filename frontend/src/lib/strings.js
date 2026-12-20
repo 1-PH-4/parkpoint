@@ -245,6 +245,24 @@ export const strings = {
             remove: "Odstrániť",
             reservedRefused: "Okno s potvrdenou rezerváciou sa nedá zablokovať ani odstrániť.",
         },
+        // One line for each reason the server gives when it refuses a change of availability (the server sends English; this is what the owner reads).
+        conflicts: {
+            invalid_window: "Časy okna musia byť po 30 minútach a začiatok sa musí líšiť od konca.",
+            past_date: "Dátum v minulosti sa nedá upraviť.",
+            already_blocked: "Toto okno je už zablokované.",
+            not_blocked: "Toto okno nie je zablokované.",
+            no_weekly_window: "V tento deň nie je pravidelné okno.",
+            no_one_off: "Jednorazové okno už neexistuje.",
+            one_off_exists: "V tento deň už jednorazové okno je.",
+            one_off_on_blocked_date: "V tento deň je zablokované pravidelné okno. Najprv ho aktivujte.",
+            one_off_on_weekly_day: "Jednorazové okno sa dá pridať len na deň bez pravidelného okna.",
+            one_off_overlaps_weekly: "Jednorazové okno sa prekrýva s pravidelným oknom.",
+            one_off_overlaps_one_off: "Jednorazové okná sa nesmú prekrývať.",
+            one_off_overlaps_reservation: "Jednorazové okno sa nesmie prekrývať s potvrdenou rezerváciou.",
+            schedule_affects_reservation: "Rozvrh sa nedá zmeniť, zasiahol by potvrdenú rezerváciu.",
+            schedule_one_off_weekday: "Najprv odstráňte jednorazové okná v dňoch, ktoré dostávajú pravidelné okno.",
+            schedule_overlaps_one_off: "Rozvrh sa prekrýva s jednorazovým oknom.",
+        },
     },
 
     mode: {

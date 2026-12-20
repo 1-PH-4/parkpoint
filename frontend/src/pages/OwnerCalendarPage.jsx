@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 
-import { addOneOffWindow, blockWindow, removeOneOffWindow, unblockWindow } from "../api/ownerCalendar";
+import { addOneOffWindow, blockWindow, removeOneOffWindow, unblockWindow } from "../api/ownerAvailability";
 import { MOCK_NOW } from "../api/mock/now";
 import DatePicker from "../components/DatePicker";
 import DetailHeader from "../components/DetailHeader";
 import MessageBlock from "../components/MessageBlock";
 import { ErrorState } from "../features/bookings/BookingStates";
+import { conflictMessage } from "../features/owner/conflictMessage";
 import DayItems from "../features/owner/DayItems";
+import { getDayItems, hasBookableWindow } from "../features/owner/dayWindows";
 import WindowSheet from "../features/owner/WindowSheet";
 import useBack from "../hooks/useBack";
-import useOwnerCalendar from "../hooks/useOwnerCalendar";
+import useOwnerAvailability from "../hooks/useOwnerAvailability";
 import useOwnerSpot from "../hooks/useOwnerSpot";
 import { localDate } from "../lib/formatDate";
 import { strings } from "../lib/strings";
@@ -26,24 +28,26 @@ function dateParts(date){
 
 // Dostupnosť, the calendar (5e): the month, the selected day under it, and the one-off window sheet (13b).
 // Every action applies at once (no sticky bar). The store refuses to block a window that holds a confirmed booking; the screen
-// does not even offer the action there, and shows the 11i error block if the store refuses anyway.
+// does not even offer the action there, and shows the 11i error block, with the reason, if the store refuses anyway.
 export default function OwnerCalendarPage(){
     const {id}=useParams()
     const spot=useOwnerSpot(id)
     const goBack=useBack("/owner/spots/"+id+"/availability")
-    const {dayItems,hasWindow}=useOwnerCalendar(id)
+    const calendar=useOwnerAvailability(id)
     const today=localDate(MOCK_NOW)
     const [date,setDate]=useState(today)
     const [adding,setAdding]=useState(false)
     const [error,setError]=useState(null)
 
-    const run=(action)=>{
+    // Every change is a call to the store; a refused one gives the Slovak line for its reason, anything else is a real bug and goes on.
+    const run=async(action)=>{
         try{
-            action()
+            await action()
             setError(null)
         }catch(e){
-            if(e.code!=="reserved") throw e
-            setError(t.reservedRefused)
+            const message=conflictMessage(e)
+            if(!message) throw e
+            setError(message)
         }
     }
     const pick=(next)=>{
@@ -59,15 +63,15 @@ export default function OwnerCalendarPage(){
                 {!spot?<ErrorState message={strings.owner.edit.notFound}/>:(
                     <div className="flex flex-col gap-6 p-4">
                         <div className="rounded-lg bg-surface">
-                            <DatePicker value={date} today={today} marked={hasWindow} onChange={pick}/>
+                            <DatePicker value={date} today={today} marked={(day)=>hasBookableWindow(calendar,day)} onChange={pick}/>
                         </div>
                         <section className="flex flex-col gap-3">
                             <h2 className="text-heading">{short}</h2>
                             <DayItems
-                                day={dayItems(date)}
+                                day={getDayItems(calendar,id,date)}
                                 onBlock={()=>run(()=>blockWindow(id,date))}
                                 onActivate={()=>run(()=>unblockWindow(id,date))}
-                                onRemove={(item)=>run(()=>removeOneOffWindow(id,item))}
+                                onRemove={(item)=>run(()=>removeOneOffWindow(id,item.date))}
                                 onAdd={()=>setAdding(true)}
                             />
                             {error&&<MessageBlock kind="error">{error}</MessageBlock>}
