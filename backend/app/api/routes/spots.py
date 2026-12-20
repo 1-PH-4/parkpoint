@@ -12,11 +12,22 @@ from app.schemas.availability import (
 )
 from app.schemas.nearby import NearbySpotQuery
 from app.schemas.spot import SpotPublic
-from app.schemas.spot_creation import OwnerSpotRead, SpotCreate
+from app.schemas.spot_creation import (
+    OwnerRegistrationCompletion,
+    OwnerRegistrationRead,
+    OwnerSpotRead,
+    SpotCreate,
+    SpotStatusUpdate,
+)
 from app.services.nearby_spots import search_nearby_spots
 from app.services.one_off_windows import (
     add_one_off_window,
     remove_one_off_window,
+)
+from app.services.owner_registration import (
+    OwnerProviderTypeMismatch,
+    OwnerRegistrationIncomplete,
+    complete_owner_registration,
 )
 from app.services.spot_availability import (
     AvailabilityConflict,
@@ -26,6 +37,10 @@ from app.services.spot_availability import (
     unblock_weekly_window,
 )
 from app.services.spot_creation import create_spot
+from app.services.spot_status import (
+    OwnerSpotNotFound,
+    update_spot_status,
+)
 from app.services.weekly_schedule import replace_weekly_schedule
 
 router = APIRouter(prefix="/api/spots", tags=["spots"])
@@ -46,6 +61,48 @@ async def owner_spots(
 ) -> list[OwnerSpotRead]:
     spots = await repository.get_owner_spots()
     return [OwnerSpotRead.from_domain(spot) for spot in spots]
+
+
+@router.post(
+    "/owner/registration/complete",
+    response_model=OwnerRegistrationRead,
+    description="Completes the fixed demo owner's registration after all mock steps are marked complete; no real identity or payout checks are performed.",
+)
+async def finish_owner_registration(
+    completion: OwnerRegistrationCompletion,
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+) -> OwnerRegistrationRead:
+    try:
+        await complete_owner_registration(repository, completion)
+    except OwnerRegistrationIncomplete:
+        raise HTTPException(
+            status_code=409,
+            detail="All owner registration steps must be completed before publishing spots",
+        ) from None
+    except OwnerProviderTypeMismatch:
+        raise HTTPException(
+            status_code=409,
+            detail="Owner provider type cannot be changed after registration is complete",
+        ) from None
+    return OwnerRegistrationRead(status="complete")
+
+
+@router.put("/{spot_id}/status", response_model=OwnerSpotRead)
+async def set_spot_status(
+    spot_id: int,
+    payload: SpotStatusUpdate,
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+) -> OwnerSpotRead:
+    try:
+        spot = await update_spot_status(repository, spot_id, payload.status)
+    except OwnerSpotNotFound:
+        raise HTTPException(status_code=404, detail="Spot not found") from None
+    except OwnerRegistrationIncomplete:
+        raise HTTPException(
+            status_code=409,
+            detail="Owner registration must be completed before publishing spots",
+        ) from None
+    return OwnerSpotRead.from_domain(spot)
 
 
 @router.get("/nearby", response_model=list[SpotPublic])

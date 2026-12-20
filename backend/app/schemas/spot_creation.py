@@ -1,12 +1,14 @@
 from datetime import time
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
 
 from app.domain.spot import (
     EntryMethod,
+    OwnerEditableSpotStatus,
     ProviderType,
     Spot,
+    SpotListingStatus,
     SpotType,
     Weekday,
 )
@@ -35,6 +37,35 @@ class WeeklyWindowCreate(BaseModel):
 PhotoReference = Annotated[str, Field(min_length=1, max_length=1_500_000)]
 
 
+class SpotStatusUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: OwnerEditableSpotStatus
+
+
+class OwnerRegistrationCompletion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    provider_type: ProviderType
+    provider_details_complete: bool
+    phone_complete: bool
+    mock_payout_setup_complete: bool
+    provider_declaration_accepted: bool
+
+    @property
+    def steps_complete(self) -> bool:
+        return (
+            self.provider_details_complete
+            and self.phone_complete
+            and self.mock_payout_setup_complete
+            and self.provider_declaration_accepted
+        )
+
+
+class OwnerRegistrationRead(BaseModel):
+    status: Literal["complete"]
+
+
 class SpotCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -48,7 +79,6 @@ class SpotCreate(BaseModel):
     entry_method: EntryMethod
     max_vehicle_height_cm: int | None = Field(default=None, ge=100, le=300)
     capacity: int = Field(ge=1, le=10)
-    provider_type: ProviderType
     entry_code: str | None = Field(default=None, min_length=1, max_length=100)
     description: str = Field(min_length=1, max_length=1000)
     price: float = Field(gt=0, le=100)
@@ -69,7 +99,7 @@ class OwnerSpotRead(BaseModel):
     address: str
     city: str = "Košice"
     price: float
-    status: str = "active"
+    status: SpotListingStatus = "active"
     photos: list[str]
 
     @classmethod
@@ -79,5 +109,6 @@ class OwnerSpotRead(BaseModel):
             name=spot.name,
             address=spot.address,
             price=spot.price,
+            status=spot.status,
             photos=list(spot.photos),
         )

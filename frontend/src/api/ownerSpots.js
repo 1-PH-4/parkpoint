@@ -64,8 +64,6 @@ export function toSpotCreateBody(draft){
         entry_method:draft.entry_method,
         max_vehicle_height_cm:draft.max_vehicle_height_cm,
         capacity:draft.capacity,
-        // open: where does this come from (owner profile?)
-        provider_type:"private",
         description:draft.description.trim(),
         price:draft.price,
         weekly_windows:Object.fromEntries(WEEK_KEYS.map((key)=>[key,draft.weekly_windows?.[key]?{from:draft.weekly_windows[key].from,to:draft.weekly_windows[key].to}:null])),
@@ -99,8 +97,7 @@ function checkBody(body){
 // "Zverejniť miesto": the add-a-spot endpoint. Builds the body, checks it, and adds the new spot to the owner store in the shape
 // of mockOwnerSpots (plus its weekly schedule to the availability store). Returns the new spot.
 // The id is above every id of the customer mock spots and of the owner store, so it never collides with either.
-// Status: no weekly window gives "incomplete" (badge "Čaká na doplnenie"), at least one gives "active".
-// open: the backend answers "active" always today; it has to be changed to match.
+// This mock assumes registration is complete; missing weekly availability does not change listing status.
 export async function createOwnerSpot(draft){
     const body=toSpotCreateBody(draft)
     checkBody(body)
@@ -113,7 +110,7 @@ export async function createOwnerSpot(draft){
         district:body.district,
         city:"Košice",
         price:body.price,
-        status:Object.values(body.weekly_windows).some(Boolean)?"active":"incomplete",
+        status:"active",
         spot_type:body.spot_type,
         entry_method:body.entry_method,
         max_vehicle_height_cm:body.max_vehicle_height_cm,
