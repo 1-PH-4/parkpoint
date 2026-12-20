@@ -1,7 +1,7 @@
 import { CalendarLtrRegular } from "@fluentui/react-icons";
 
 import OfflineBanner from "../components/OfflineBanner";
-import OwnerChip from "../components/OwnerChip";
+import ScreenHeader from "../components/ScreenHeader";
 import { EmptyState, ErrorState } from "../features/bookings/BookingStates";
 import { useOnline } from "../features/map/useMapData";
 import IncomeCard from "../features/owner/IncomeCard";
@@ -67,12 +67,7 @@ export default function OwnerOverviewPage(){
 
     return(
         <div className="flex h-full flex-col bg-surface-muted">
-            <header className="flex-none bg-surface pt-safe-top">
-                <div className="flex items-center justify-between gap-3 px-4 pt-1.5 pb-3">
-                    <h1 className="min-w-0 truncate text-title-main tracking-tight">{t.overviewTitle}</h1>
-                    <OwnerChip/>
-                </div>
-            </header>
+            <ScreenHeader title={t.overviewTitle} owner/>
             {!online&&<OfflineBanner>{t.offline}</OfflineBanner>}
             <div className="min-h-0 flex-1 overflow-y-auto">{body}</div>
         </div>

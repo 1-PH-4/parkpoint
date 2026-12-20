@@ -108,7 +108,7 @@ export async function createOwnerSpot(draft){
         name:body.name,
         address:body.address,
         district:body.district,
-        city:"Košice",
+        city:draft.city,
         price:body.price,
         status:"active",
         spot_type:body.spot_type,

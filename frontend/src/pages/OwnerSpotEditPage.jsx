@@ -1,9 +1,10 @@
-import { ChevronRightRegular, ImageRegular, LockClosedRegular } from "@fluentui/react-icons";
+import { ChevronRightRegular, LockClosedRegular } from "@fluentui/react-icons";
 import { Link, useParams } from "react-router-dom";
 
 import DetailHeader from "../components/DetailHeader";
 import { ErrorState } from "../features/bookings/BookingStates";
 import SpotStatusBadge from "../features/owner/SpotStatusBadge";
+import PhotoSwiper from "../features/spots/PhotoSwiper";
 import { formatArea, formatHeight } from "../features/spots/spotFormat";
 import useBack from "../hooks/useBack";
 import useOwnerSpot from "../hooks/useOwnerSpot";
@@ -46,17 +47,17 @@ export default function OwnerSpotEditPage(){
     if(!spot) body=<ErrorState message={t.notFound}/>
     else{
         const base="/owner/spots/"+spot.id
-        const url=spot.photos[0]
         const count=spot.photos.length
         body=(
             <div className="flex flex-col gap-2.5 pb-4">
-                <div className="relative h-50 flex-none overflow-hidden bg-surface-sunken text-on-ink">
-                    {url?<img src={url} alt={t.coverAlt} className="size-full object-cover"/>:<ImageRegular fontSize={32} aria-hidden="true" className="absolute inset-0 m-auto text-border-strong"/>}
-                    <div aria-hidden="true" className="absolute inset-0 bg-photo-fade-card"/>
-                    <SpotStatusBadge status={spot.status} className="absolute top-3 left-3"/>
-                    <div className="absolute inset-x-5 bottom-3.5 flex flex-col">
+                {/* The photos swipe (PhotoSwiper, with its dots); the fade, the status and the name are drawn over them and take no touches. */}
+                <div className="relative flex-none overflow-hidden bg-surface-sunken text-on-ink">
+                    <PhotoSwiper spot={spot} height="h-50"/>
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-photo-fade-card"/>
+                    <SpotStatusBadge status={spot.status} className="pointer-events-none absolute top-3 left-3"/>
+                    <div className="pointer-events-none absolute inset-x-5 bottom-3.5 flex flex-col">
                         <h2 className="text-title-section">{spot.name}</h2>
-                        <p className="text-body-sm text-on-photo-muted">{formatArea(spot.district,spot.city)}</p>
+                        <p className="text-body-sm text-on-photo-muted">{formatArea(spot.address,spot.city)}</p>
                     </div>
                 </div>
                 <p className="px-5 pt-2 text-label-sm text-ink-soft">{t.hint}</p>
@@ -68,7 +69,7 @@ export default function OwnerSpotEditPage(){
                 </div>
                 <p className="px-5 pt-2.5 text-label-sm text-ink-soft">{t.lockedNote}</p>
                 <div className="border-y border-border bg-surface px-5">
-                    <LockedRow label={t.location} value={spot.district}/>
+                    <LockedRow label={t.location} value={formatArea(spot.address,spot.city)}/>
                     <LockedRow label={t.type} value={strings.spotDetail.types[spot.spot_type]}/>
                     <LockedRow label={t.entry} value={strings.spotDetail.entryMethods[spot.entry_method]}/>
                     <LockedRow label={t.maxHeight} value={formatHeight(spot.max_vehicle_height_cm)}/>

@@ -14,6 +14,7 @@ import SpotPin from "../features/map/SpotPin";
 import useGeolocation from "../features/map/useGeolocation";
 import { useOnline } from "../features/map/useMapData";
 import useRecentSearches from "../features/map/useRecentSearches";
+import { formatArea } from "../features/spots/spotFormat";
 import useSpotDraft from "../hooks/useSpotDraft";
 import { MAP_CENTER } from "../lib/mapDefaults";
 import { strings } from "../lib/strings";
@@ -71,9 +72,10 @@ export default function AddSpotLocationPage(){
             .catch(()=>{}) // only an abort reaches here: a newer centre replaced this one
         return()=>controller.abort()
     },[centre])
+    const loading=looked.for!==centre
     // Close to the searched place the address is what the owner typed and picked; moving away goes back to the lookup.
     const atPicked=picked&&Math.abs(centre[0]-picked.position[0])<0.0006&&Math.abs(centre[1]-picked.position[1])<0.0005
-    const place={address:atPicked?picked.name:looked.address,district:looked.district}
+    const place={address:atPicked?picked.name:looked.address,district:looked.district,city:looked.city}
     const selectPlace=(found)=>{
         addRecent(found)
         setPicked(found)
@@ -81,7 +83,7 @@ export default function AddSpotLocationPage(){
         setSearchOpen(false)
     }
     const confirm=()=>{
-        updateSpotDraft({longitude:centre[0],latitude:centre[1],address:place.address,district:place.district})
+        updateSpotDraft({longitude:centre[0],latitude:centre[1],address:place.address,district:place.district,city:place.city})
         go("details")
     }
 
@@ -103,7 +105,9 @@ export default function AddSpotLocationPage(){
                         </button>
                         <button type="button" onClick={()=>setSearchOpen(true)} aria-label={strings.map.searchLabel} className="pointer-events-auto flex h-12.5 min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-surface px-4 text-left text-body shadow-map focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
                             <SearchRegular fontSize={20} aria-hidden="true" className="flex-none stroke-current stroke-1"/>
-                            <span aria-live="polite" className="truncate">{place.address+", "+t.city}</span>
+                            {loading
+                                ?<span aria-hidden="true" className="h-3.5 w-44 rounded-sm bg-border motion-safe:animate-skeleton"/>
+                                :<span aria-live="polite" className="truncate">{formatArea(place.address,place.city)}</span>}
                         </button>
                     </div>
                     {!online&&<div className="pointer-events-auto"><MapMessage status="offline">{strings.map.offline}</MapMessage></div>}
@@ -121,14 +125,24 @@ export default function AddSpotLocationPage(){
                     <h1 className="text-title-wizard">{t.title}</h1>
                     <p className="text-body text-ink-muted">{t.hint}</p>
                 </div>
-                <div className="flex items-center gap-3 rounded-md bg-surface-muted px-3.5 py-3">
+                <div aria-busy={loading} className="flex items-center gap-3 rounded-md bg-surface-muted px-3.5 py-3">
                     <LocationRegular fontSize={22} aria-hidden="true" className="flex-none"/>
-                    <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="truncate text-subhead font-bold">{place.address}</span>
-                        <span className="truncate text-body-sm text-ink-muted">{place.district+", "+t.city}</span>
-                    </span>
+                    {loading
+                        ?(
+                            // Bars with the same line heights as the two lines of text, so the row does not change size when the address arrives.
+                            <span aria-hidden="true" className="flex min-w-0 flex-1 flex-col">
+                                <span className="flex h-5.5 items-center"><span className="h-3.5 w-40 rounded-sm bg-border motion-safe:animate-skeleton"/></span>
+                                <span className="flex h-5 items-center"><span className="h-3 w-28 rounded-sm bg-border motion-safe:animate-skeleton"/></span>
+                            </span>
+                        )
+                        :(
+                            <span className="flex min-w-0 flex-1 flex-col">
+                                <span className="truncate text-subhead font-bold">{place.address}</span>
+                                <span className="truncate text-body-sm text-ink-muted">{place.city}</span>
+                            </span>
+                        )}
                 </div>
-                <Button disabled={looked.for!==centre} onClick={confirm}>{t.confirm}</Button>
+                <Button disabled={loading} onClick={confirm}>{t.confirm}</Button>
             </div>
             {searchOpen&&<SearchScreen online={online} recent={recent} onClearRecent={clearRecent} onSelect={selectPlace} onClose={()=>setSearchOpen(false)}/>}
         </div>

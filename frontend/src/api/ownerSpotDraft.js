@@ -10,6 +10,7 @@ export const emptyDraft = {
     longitude: null,
     address: "",
     district: "",
+    city: "", // from the geocoding; the POST body does not send it yet (the backend has no city field for a new spot)
     name: "",
     spot_type: null,
     max_vehicle_height_cm: 200,

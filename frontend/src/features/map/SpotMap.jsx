@@ -44,14 +44,15 @@ export default function SpotMap(){
     const visible=useMemo(()=>filterSpots(spots.spots,filters.applied),[spots.spots,filters.applied])
     const filterEmpty=spots.status==="ready"&&filters.applied!==null&&visible.length===0
 
-    // A selected address takes priority; otherwise recommendations use the device position.
+    // A selected address takes priority for the ORDER (the spots nearest to it come first); otherwise the device position orders them.
+    // The distance on every card and sheet is always from the user (null while the user position is unknown), never from the searched place.
     const nearest=useMemo(()=>{
         if(!recommendationPosition) return []
         return visible
-            .map((spot)=>({spot,distance:distanceMeters(recommendationPosition,spot.position)}))
-            .sort((a,b)=>a.distance-b.distance)
+            .map((spot)=>({spot,rank:distanceMeters(recommendationPosition,spot.position),distance:userPosition?distanceMeters(userPosition,spot.position):null}))
+            .sort((a,b)=>a.rank-b.rank)
             .slice(0,9)
-    },[visible,recommendationPosition])
+    },[visible,recommendationPosition,userPosition])
 
     const [searchOpen,setSearchOpen]=useState(false)
     const [filtersOpen,setFiltersOpen]=useState(false)
@@ -139,15 +140,18 @@ export default function SpotMap(){
                 </div>
                 <MapControls onLocate={locate} locating={location.status==="locating"} map={mapState.instance} ready={mapState.status==="ready"}>
                     {!sheetOpen&&spots.status==="error"&&<RecommendedError onRetry={spots.retry}/>}
-                    {!sheetOpen&&!filterEmpty&&(spots.status==="ready"||spots.status==="loading")&&(
-                        <RecommendedSpots
-                            status={spots.status==="loading"?"loading":recommendationStatus}
-                            items={nearest}
-                            date={filters.applied?.date??MOCK_NOW.slice(0,10)}
-                            onSelect={selectSpot}
-                            animate={rowIntro}
-                            onIntroEnd={()=>setRowIntro(false)}
-                        />
+                    {/* Stays mounted while a sheet is open (only hidden), so the row keeps the card it was on: its position lives in the component's state, and unmounting would reset it to the first card. invisible also removes it from taps, focus and screen readers. */}
+                    {!filterEmpty&&(spots.status==="ready"||spots.status==="loading")&&(
+                        <div className={sheetOpen?"invisible":""}>
+                            <RecommendedSpots
+                                status={spots.status==="loading"?"loading":recommendationStatus}
+                                items={nearest}
+                                date={filters.applied?.date??MOCK_NOW.slice(0,10)}
+                                onSelect={selectSpot}
+                                animate={rowIntro}
+                                onIntroEnd={()=>setRowIntro(false)}
+                            />
+                        </div>
                     )}
                 </MapControls>
             </div>
@@ -170,7 +174,7 @@ export default function SpotMap(){
                     pin={selectedPoint&&(
                         <div className="absolute" style={{left:selectedPoint.x-20,top:selectedPoint.y-48}}><SpotPin/></div>
                     )}
-                    distance={recommendationPosition?distanceMeters(recommendationPosition,selectedSpot.position):null}
+                    distance={userPosition?distanceMeters(userPosition,selectedSpot.position):null}
                     onClosing={()=>setSpotClosing(true)}
                     onClose={()=>{setSelectedSpotId(null);setSpotClosing(false)}}
                 />

@@ -1,14 +1,12 @@
 import { useState } from "react";
 
 import { deleteOwnerSpot } from "../../api/ownerSpots";
-import BottomSheet from "../../components/BottomSheet";
-import Button from "../../components/Button";
-import MessageBlock from "../../components/MessageBlock";
+import ConfirmSheet from "../../components/ConfirmSheet";
 import { strings } from "../../lib/strings";
 
 const t=strings.owner.deleteSheet
 
-// The destructive confirmation sheet (11h: red "Odstrániť" as the last step). Nothing is deleted before it is pressed.
+// The destructive confirmation (the shared ConfirmSheet). Nothing is deleted before "Odstrániť" is pressed.
 // On success the spot leaves the store, so the list under the sheet updates by itself; the sheet closes with its animation.
 export default function DeleteSpotSheet({spot,onClose}){
     const [busy,setBusy]=useState(false)
@@ -27,17 +25,8 @@ export default function DeleteSpotSheet({spot,onClose}){
     }
 
     return(
-        <BottomSheet title={t.title} onClose={onClose}>
-            {(close)=>(
-                <div className="flex flex-col gap-4 pt-2">
-                    <p className="text-body">{t.text.replace("{name}",spot.name)}</p>
-                    {error&&<MessageBlock kind="error">{t.error}</MessageBlock>}
-                    <div className="flex flex-col gap-1">
-                        <Button variant="danger" busy={busy} busyLabel={t.confirm} onClick={()=>confirm(close)}>{t.confirm}</Button>
-                        <Button variant="text" onClick={close}>{t.keep}</Button>
-                    </div>
-                </div>
-            )}
-        </BottomSheet>
+        <ConfirmSheet title={t.title} cancelLabel={t.keep} confirmLabel={t.confirm} busy={busy} error={error?t.error:undefined} onConfirm={confirm} onAnswer={onClose}>
+            <p>{t.text.replace("{name}",spot.name)}</p>
+        </ConfirmSheet>
     )
 }

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { directionsUrl } from "../../lib/mapsLink";
 import { formatTime } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
+import { formatArea } from "../spots/spotFormat";
 import { NOW } from "./bookingTimes";
 import { notch, RING } from "./ticketShape";
 
@@ -32,7 +33,7 @@ export default function ActiveTicket({booking}){
                 <div className="flex flex-col gap-4 px-5 pb-4.5">
                     <div>
                         <h2 className="text-title-section tracking-name">{booking.spot_name}</h2>
-                        <p className="text-body-sm text-ink-on-dark">{booking.district+", "+strings.map.city}</p>
+                        <p className="text-body-sm text-ink-on-dark">{formatArea(booking.district,booking.city)}</p>
                     </div>
                     <div className="flex items-center justify-between">
                         <div>

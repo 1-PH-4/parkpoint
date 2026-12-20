@@ -2,30 +2,25 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeftRegular, ChevronRightRegular } from "@fluentui/react-icons";
 
 // Slide switch from design.md (Components, Slide switch). `checked` is the state the app is in now;
-// `onCommit` is called after the user has slid (or tapped) it to the other side and the thumb has arrived.
+// `onCommit` is called as soon as the user has slid (or tapped) it to the other side; the thumb finishes its move on its own.
 const THUMB_PX=48
 const TAP_PX=12       // moved less than this = a tap
 const COMMIT_RATIO=0.7  // dragged past 70% of the way = commit
 const FLICK_SPEED=0.5   // px per ms, the same value as the bottom sheet
-// Must match the duration classes below (duration-120).
-const COMMIT_MS=120
 
 export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel}){
     const restProgress=checked?1:0
     const travelRef=useRef(null)
     const gesture=useRef(null)
-    const timer=useRef(null)
     const onCommitRef=useRef(onCommit)
     // null = at rest; a number 0..1 = where the thumb is during a drag or while it travels to the other side.
     const [progress,setProgress]=useState(null)
     // "drag": no transition (1:1 with the finger), "commit": 120ms ease-out, "back": 160ms ease-in.
     const [phase,setPhase]=useState("back")
-    const [reduceMotion]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches)
 
     useEffect(()=>{
         onCommitRef.current=onCommit
     })
-    useEffect(()=>()=>clearTimeout(timer.current),[])
     // The thumb stays on the far side until the parent really flips `checked`; only then is it released to rest.
     // Resetting it right after onCommit made it jump back for a frame while the router was still changing screen.
     // Setting state while rendering (guarded by the comparison) is React's way to react to a prop change without an extra render.
@@ -37,11 +32,12 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
 
     const shown=progress??restProgress
 
-    // Slide to the other side, wait for the thumb to arrive, then tell the parent.
+    // Slide to the other side and tell the parent at once: the screen must not wait for the animation. The thumb keeps
+    // sliding by its own transition (the switch stays mounted when the screen changes) and lands on the new side.
     const commit=()=>{
         setPhase("commit")
         setProgress(1-restProgress)
-        timer.current=setTimeout(()=>onCommitRef.current(),reduceMotion?0:COMMIT_MS)
+        onCommitRef.current()
     }
     const snapBack=()=>{
         setPhase("back")

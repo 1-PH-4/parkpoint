@@ -52,10 +52,10 @@ export const strings = {
             freeUntil: "Bezplatné zrušenie do {time}",
             freeWas: "Bezplatné storno bolo možné do {time}.",
             cancelSheet: {
-                title: "Zrušiť rezerváciu",
+                title: "Zrušiť rezerváciu?",
                 until: "Bezplatné zrušenie je možné do {time}.",
                 refund: "Vrátime vám celú sumu {amount} do 14 dní.",
-                confirm: "Stornovať rezerváciu",
+                confirm: "Stornovať",
                 keep: "Ponechať",
                 error: "Rezerváciu sa nepodarilo zrušiť. Nič sa nezmenilo.",
                 tooLate: "Lehota na bezplatné zrušenie už uplynula.",
@@ -171,14 +171,13 @@ export const strings = {
             title: "Vymazať miesto?",
             text: "Miesto {name} sa odstráni z vašej ponuky.",
             confirm: "Odstrániť",
-            keep: "Späť",
+            keep: "Zrušiť",
             error: "Miesto sa nepodarilo odstrániť. Skúste to znova.",
         },
         edit: {
             title: "Upraviť miesto",
             hint: "Ťuknite na časť, ktorú chcete upraviť.",
             notFound: "Miesto sa nepodarilo nájsť.",
-            coverAlt: "Titulná fotka",
             photos: "Fotky",
             photosCount: {one: "fotka", few: "fotky", other: "fotiek"},
             codeAndDescription: "Kód a popis",
@@ -204,7 +203,6 @@ export const strings = {
                 title: "Kde sa nachádza vaše miesto?",
                 hint: "Posuňte mapu tak, aby pin ukazoval presne na vjazd.",
                 confirm: "Potvrdiť polohu",
-                city: "Košice",
             },
             details: {
                 title: "Aké je vaše miesto?",
@@ -370,6 +368,7 @@ export const strings = {
             delete: "Odstrániť vozidlo",
         },
         changePhoto: "Zmeniť fotku",
+        addPhoto: "Pridať fotku",
         brand: "Značka",
         model: "Model",
         plate: "EČV",
@@ -470,7 +469,6 @@ export const strings = {
         showDetail: "Zobraziť detail",
         recommended: "Odporúčané miesta",
         freeUntil: "voľné do",
-        city: "Košice",
         recommendedError: "Miesta sa nepodarilo načítať",
         recommendedUnavailable: "Odporúčané miesta nie sú dostupné.",
         locationDenied: "Prístup k polohe je zamietnutý. Povoľte ho v nastaveniach prehliadača.",
@@ -479,7 +477,6 @@ export const strings = {
 
     spotDetail: {
         title: "Detail miesta",
-        exactLocation: "Presná poloha po platbe",
         fromYou: "od vás",
         provider: {
             private: "Súkromná osoba",

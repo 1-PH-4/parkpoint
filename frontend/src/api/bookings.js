@@ -15,7 +15,7 @@ function publicView(item) {
     // A spot without a code entry (free, barrier, ...) has nothing to release: entry_code stays null.
     const released = Boolean(exact.entry_code) && item.status === "upcoming" && (item.paid_late || minutesToStart <= 5);
     const { paid_late: _late, ...rest } = item;
-    return { ...rest, spot_name: spot.name, district: spot.district, photos: spot.photos, address: exact.address, position: exact.position, entry_code: released ? exact.entry_code : null };
+    return { ...rest, spot_name: spot.name, district: spot.district, city: spot.city, photos: spot.photos, address: exact.address, position: exact.position, entry_code: released ? exact.entry_code : null };
 }
 
 // A working copy, so a cancellation lasts until the page is reloaded.

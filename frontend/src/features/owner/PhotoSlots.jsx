@@ -26,10 +26,11 @@ export function Photo({url,cover,onReplace,onRemove}){
     )
 }
 
-// An empty slot: dashed edge and a camera (design.md, owner photo slot).
-export function EmptySlot({label,cover,onClick}){
+// An empty slot: dashed edge and a camera (design.md, owner photo slot). `height` (a class) replaces the cover / small height,
+// for a screen whose filled photo has another height (the vehicle photo).
+export function EmptySlot({label,cover,height,onClick}){
     return(
-        <button type="button" onClick={onClick} className={"flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-border-strong text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(cover?"h-50":"h-37.5")}>
+        <button type="button" onClick={onClick} className={"flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-border-strong text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(height??(cover?"h-50":"h-37.5"))}>
             <CameraRegular fontSize={24} aria-hidden="true"/>
             <span className="text-label">{label}</span>
         </button>

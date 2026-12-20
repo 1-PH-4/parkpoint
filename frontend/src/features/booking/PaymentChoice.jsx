@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { CheckmarkCircleFilled, ChevronRightRegular } from "@fluentui/react-icons";
 
 import BottomSheet from "../../components/BottomSheet";
@@ -46,24 +47,37 @@ export function PaymentRow({method,disabled,onOpen}){
 }
 
 // The list of ways to pay: every saved card and Google Pay, one is chosen. Choosing closes the sheet.
+// A tap greys the row at once (`active:` while the finger is down, `tapped` after it lifts) and the choice is applied
+// TAP_MS later, so the grey row is seen before the sheet slides away. A second tap in that time is ignored.
 // shortcut: adding a new card is not offered here: leaving the booking for Platobné karty would lose the chosen term.
+const TAP_MS=120
+
 export function PaymentSheet({methods,selected,onSelect,onClose}){
     const options=[...methods,null] // null is Google Pay
+    const [tapped,setTapped]=useState(null) // key of the tapped row
+    const timer=useRef(null)
+    useEffect(()=>()=>clearTimeout(timer.current),[]) // the sheet was closed another way: nothing is applied later
+    const choose=(method,key,close)=>{
+        if(tapped!==null) return
+        setTapped(key)
+        timer.current=setTimeout(()=>{onSelect(method);close()},TAP_MS)
+    }
     return(
         <BottomSheet handle title={t.sheetTitle} onClose={onClose}>
             {(close)=>(
                 <div className="flex flex-col gap-3 pb-2">
                     <div role="radiogroup" aria-label={t.sheetTitle} className="flex flex-col">
                         {options.map((method)=>{
+                            const key=method?method.id:GOOGLE_PAY
                             const isSelected=method===selected
                             return(
                                 <button
-                                    key={method?method.id:GOOGLE_PAY}
+                                    key={key}
                                     type="button"
                                     role="radio"
                                     aria-checked={isSelected}
-                                    onClick={()=>{onSelect(method);close()}}
-                                    className="flex min-h-16 items-center gap-3 border-b border-border text-left last:border-b-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
+                                    onClick={()=>choose(method,key,close)}
+                                    className={"flex min-h-16 items-center gap-3 border-b border-border text-left last:border-b-0 active:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink "+(tapped===key?"bg-surface-muted":"")}
                                 >
                                     <LogoTile method={method}/>
                                     <span className="flex flex-1 flex-col">
