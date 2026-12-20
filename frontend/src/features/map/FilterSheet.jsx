@@ -5,6 +5,7 @@ import BottomSheet from "../../components/BottomSheet";
 import Button from "../../components/Button";
 import DatePicker from "../../components/DatePicker";
 import Input from "../../components/Input";
+import PickerField from "../../components/PickerField";
 import PickerWindow from "../../components/PickerWindow";
 import SegmentedControl from "../../components/SegmentedControl";
 import TimeWheel from "../../components/TimeWheel";
@@ -15,31 +16,6 @@ const typeOptions=[
     {value:"outdoor",label:strings.filters.outdoor},
     {value:"covered",label:strings.filters.covered},
 ]
-
-// A button that looks like a field; while its picker window is open it takes the selected edge.
-// The window (children) sits inside the same "relative" wrapper, so it is as wide as the field. `ref` is a normal prop in React 19.
-function PickerField({label,value,note,open,onClick,ref,children}){
-    return(
-        <div className="flex min-w-0 flex-col gap-2">
-            <span className="text-label">{label}</span>
-            <div className="relative">
-                <button
-                    ref={ref}
-                    type="button"
-                    onClick={onClick}
-                    aria-label={label+": "+value+(note?" "+note:"")}
-                    aria-haspopup="dialog"
-                    aria-expanded={open}
-                    className={"flex h-12 w-full items-center rounded-md bg-surface text-body shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(open?"border-2 border-border-selected px-3.75":"border border-border-control px-4")}
-                >
-                    {value}
-                    {note&&<span className="ml-auto text-body-sm text-ink-muted">{note}</span>}
-                </button>
-                {children}
-            </div>
-        </div>
-    )
-}
 
 // "Dnes", "Zajtra", otherwise "pia 27. 11."
 function dateText(date){

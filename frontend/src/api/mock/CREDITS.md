@@ -9,6 +9,7 @@ Mock photos are served from `frontend/public/mock-images/`.
 | spot-04.jpg | Pexels | Pexels License | https://www.pexels.com/photo/33841282/ |
 | spot-05.jpg | An Errant Knight | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Interior_of_ground_level_of_parking_garage_at_Jordan_Valley_station,_Apr_16.jpg |
 | spot-06.jpg | Pexels | Pexels License | https://www.pexels.com/photo/5353883/ |
+| spot-06-2.jpg | unknown, added by the team | license not confirmed: check before publishing | none (a PNG from a team member, resized to 1200 px and saved as JPEG) |
 | spot-07.jpg | Pexels | Pexels License | https://www.pexels.com/photo/37703762/ |
 | spot-08.jpg | Pexels | Pexels License | https://www.pexels.com/photo/12786867/ |
 | spot-09.jpg | Pexels | Pexels License | https://www.pexels.com/photo/5071141/ |

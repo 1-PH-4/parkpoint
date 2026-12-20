@@ -1,41 +1,53 @@
-import { CheckmarkCircleRegular, ImageRegular, MoreVerticalRegular } from "@fluentui/react-icons";
+import { ImageRegular, LocationRegular, MoreVerticalRegular } from "@fluentui/react-icons";
+import { useNavigate } from "react-router-dom";
 
 import { formatAmount } from "../../lib/formatPrice";
 import { strings } from "../../lib/strings";
+import { formatArea } from "../spots/spotFormat";
+import ListingMenu from "./ListingMenu";
+import SpotStatusBadge from "./SpotStatusBadge";
 
 const t=strings.owner
 
-// Listing card (design.md): photo across the top, then name, status badge, row menu, address and price.
-// The card does not open anything yet; the row menu will hold the actions.
-export default function ListingCard({spot}){
+// Listing card, photo first (2.0 mockup 5a): the photo fills the card, the status pill sits top left, the row menu button top right,
+// name, area and price at the bottom over a dark fade. The card itself does nothing when tapped: "Upraviť miesto" is in the menu.
+// The menu is drawn outside the card (the card clips its content) and is anchored under the menu button, right edges aligned.
+export default function ListingCard({spot,menuOpen,onMenu,onCloseMenu,onDelete}){
+    const navigate=useNavigate()
     const url=spot.photos[0]
+    const edit=()=>navigate("/owner/spots/"+spot.id+"/edit")
     return(
-        <article className="overflow-hidden rounded-lg border border-border bg-surface shadow-card">
-            <div className="flex h-45 items-center justify-center bg-surface-sunken">
-                {url?<img src={url} alt={spot.name} className="size-full object-cover"/>:<ImageRegular fontSize={32} aria-hidden="true" className="text-border-strong"/>}
-            </div>
-            <div className="flex flex-col gap-1 p-4">
-                <div className="flex items-center gap-3">
-                    <h2 className="min-w-0 flex-1 truncate text-heading">{spot.name}</h2>
-                    {/* Only "active" exists in the mock data so far; the other statuses join when the add-spot flow is built. */}
-                    <span className="flex h-6 shrink-0 items-center gap-1 rounded-xs bg-success-surface px-2 text-caption">
-                        <CheckmarkCircleRegular fontSize={16} aria-hidden="true" className="text-success"/>
-                        {t.statusActive}
-                    </span>
-                    <button
-                        type="button"
-                        aria-label={t.spotOptions}
-                        className="-mx-2.5 -my-2.5 -ml-1 flex size-touch shrink-0 items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                    >
-                        <MoreVerticalRegular fontSize={24} aria-hidden="true"/>
-                    </button>
+        <div className="relative">
+            <article className="relative h-52 overflow-hidden rounded-photo bg-surface-sunken text-on-ink shadow-card">
+                {url?<img src={url} alt="" className="size-full object-cover"/>:<ImageRegular fontSize={32} aria-hidden="true" className="absolute inset-0 m-auto text-border-strong"/>}
+                <div aria-hidden="true" className="absolute inset-0 bg-photo-fade-card"/>
+                <SpotStatusBadge status={spot.status} className="absolute top-3 left-3"/>
+                <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3">
+                    <div className="flex min-w-0 flex-col">
+                        <h2 className="truncate text-num-photo">{spot.name}</h2>
+                        <p className="flex items-center gap-1 text-label-sm text-on-ink">
+                            {/* The Regular pin is a hairline at 14px next to the bold area text; a stroke of the text colour thickens it. */}
+                            <LocationRegular fontSize={14} stroke="currentColor" strokeWidth={1} aria-hidden="true"/>
+                            {formatArea(spot.district,spot.city)}
+                        </p>
+                    </div>
+                    <p className="flex h-8 shrink-0 items-center rounded-full bg-chip-on-photo px-3 text-body-sm">
+                        <span className="tnum font-extrabold">{formatAmount(spot.price)}</span>
+                        <span className="font-semibold">&nbsp;{strings.common.perHour}</span>
+                    </p>
                 </div>
-                <p className="text-body-sm text-ink-muted">{spot.address+", "+spot.city}</p>
-                <p className="mt-0.5 flex items-baseline gap-1.5">
-                    <span className="tnum text-num-md">{formatAmount(spot.price)}</span>
-                    <span className="text-body-sm text-ink-muted">{strings.common.perHour}</span>
-                </p>
-            </div>
-        </article>
+                <button
+                    type="button"
+                    onClick={onMenu}
+                    aria-label={t.spotOptions+" "+spot.name}
+                    aria-haspopup="menu"
+                    aria-expanded={menuOpen}
+                    className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-chip-on-photo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                >
+                    <MoreVerticalRegular fontSize={20} aria-hidden="true"/>
+                </button>
+            </article>
+            {menuOpen&&<ListingMenu onEdit={edit} onDelete={onDelete} onClose={onCloseMenu}/>}
+        </div>
     )
 }
