@@ -69,7 +69,11 @@ class Spot:
     blocked_dates: tuple[date, ...] = ()
     status: SpotListingStatus = "active"
     confirmed_bookings: tuple[ConfirmedBooking, ...] = ()
+    # The municipality, next to the district (a district is not a city).
+    city: str = "Košice"
+    # Soft delete: the owner removed the listing, but past reservations still point to it.
+    deleted: bool = False
 
     @property
     def is_active(self) -> bool:
-        return self.status == "active"
+        return self.status == "active" and not self.deleted

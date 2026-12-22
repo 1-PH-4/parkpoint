@@ -100,7 +100,7 @@ class OwnerSpotRead(BaseModel):
     name: str
     address: str
     district: str
-    city: str = "Košice"
+    city: str
     price: float
     status: SpotListingStatus = "active"
     spot_type: SpotType
@@ -117,8 +117,9 @@ class OwnerSpotRead(BaseModel):
             id=spot.id,
             name=spot.name,
             # The owner screens show the street and the city separately (frontend mock ownerSpots.js).
-            address=spot.address.removesuffix(", Košice"),
+            address=spot.address.removesuffix(f", {spot.city}"),
             district=spot.district,
+            city=spot.city,
             price=spot.price,
             status=spot.status,
             spot_type=spot.spot_type,

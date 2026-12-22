@@ -37,6 +37,8 @@ _MOCK_ADDRESSES = {
     20: "Kavečany 12, Košice",
     21: "22 Tomáša Garrigue Masaryka",
 }
+# Cities other than Košice, the same as `city` in frontend/src/api/mock/spots.js.
+_MOCK_CITIES = {11: "Margecany", 21: "Trebišov"}
 # The demo owner's listings and their descriptions, copied from frontend/src/api/mock/ownerSpots.js.
 # Both are "private": the provider type belongs to the owner's account, so all of one owner's listings share it.
 MOCK_OWNER_SPOT_IDS = (1, 6)
@@ -81,6 +83,7 @@ def _spot(
         latitude=latitude,
         longitude=longitude,
         address=_MOCK_ADDRESSES[spot_id],
+        city=_MOCK_CITIES.get(spot_id, "Košice"),
         description=_MOCK_DESCRIPTIONS.get(
             spot_id,
             f"Private location details for listing {spot_id}.",

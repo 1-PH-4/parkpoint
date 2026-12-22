@@ -27,7 +27,7 @@ class AvailabilityConflict(Exception):
 
 async def get_spot_or_raise(repository: SpotRepository, spot_id: int) -> Spot:
     spot = await repository.get_by_id(spot_id)
-    if spot is None:
+    if spot is None or spot.deleted:
         raise SpotNotFound
     return spot
 
