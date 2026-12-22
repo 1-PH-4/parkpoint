@@ -15,7 +15,7 @@ export default function BookmarkButton({saved,label,pressed,small=false,onClick}
             aria-label={label}
             aria-pressed={pressed}
             onClick={onClick}
-            className={"absolute flex items-center justify-center rounded-full bg-surface before:absolute before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+size+" "+(saved?"text-accent":"text-ink")}
+            className={"press absolute flex items-center justify-center rounded-full bg-surface before:absolute before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+size+" "+(saved?"text-accent":"text-ink")}
         >
             <Icon fontSize={small?18:20} aria-hidden="true"/>
         </button>

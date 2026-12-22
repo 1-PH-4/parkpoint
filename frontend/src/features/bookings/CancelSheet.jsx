@@ -11,7 +11,7 @@ const t=strings.bookings.detail.cancelSheet
 
 // The confirmation before a cancellation (the shared ConfirmSheet; spec 16: the time left for free cancellation and the refund).
 // Nothing is cancelled before "Stornovať" is pressed, and the server checks the deadline again.
-// On success the reservation is in História as "Zrušená · vrátené".
+// On success the reservation is in História as "Stornovaná · vrátené".
 export default function CancelSheet({booking,onClose}){
     const navigate=useNavigate()
     const [busy,setBusy]=useState(false)

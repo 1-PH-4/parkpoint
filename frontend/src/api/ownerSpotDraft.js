@@ -52,7 +52,7 @@ export function clearSpotDraft(){
 export function firstMissingStep(value){
     if(value.latitude===null) return "location"
     if(!value.name.trim()||!value.spot_type) return "details"
-    if(!value.entry_method||!value.description.trim()||(value.entry_method==="code"&&!value.entry_code.trim())) return "entry"
+    if(!value.entry_method||(value.entry_method==="code"&&!value.entry_code.trim())) return "entry"
     if(!value.photos.length) return "photos"
     return null
 }

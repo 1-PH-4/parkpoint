@@ -2,11 +2,13 @@ import { useRef, useState } from "react";
 import { ImageRegular } from "@fluentui/react-icons";
 
 import BookmarkButton from "../../components/BookmarkButton";
+import useOwnTouchMove from "../../hooks/useOwnTouchMove";
 import useSavedSpots from "../../hooks/useSavedSpots";
 import { formatDistance } from "../../lib/distance";
 import { formatAmount } from "../../lib/formatPrice";
 import { strings } from "../../lib/strings";
-import { freeUntil } from "./filterSpots";
+import { isAllDay } from "../../lib/timeWindow";
+import { windowOn } from "./filterSpots";
 
 // 110px high (design.md, Nearest-spot card): the photo is flush with the left edge and clipped by the card.
 // The width follows the row (screen width minus 18px padding on each side = 354px at 390px), so 10px of the next card shows on any screen.
@@ -48,6 +50,10 @@ const TAP_SLOP = 12;
 // The row is padded 18px on each side and the cards are 8px apart, so one step = row width - 36 + 8.
 const stepOffset = "calc(100% - 28px)";
 
+// "voľné do 18:00" for the spot's window of the day; nothing when there is none.
+const freeText = (window) =>
+    window && (isAllDay(window) ? strings.map.freeAllDay : strings.map.freeUntil + " " + window.to);
+
 export default function RecommendedSpots({
                                              status,
                                              items = [],
@@ -60,6 +66,7 @@ export default function RecommendedSpots({
     const viewRef = useRef(null);
     const touch = useRef(null);
     const suppressClick = useRef(false);
+    useOwnTouchMove(viewRef, "x");
 
     const [index, setIndex] = useState(0);
     const [dragX, setDragX] = useState(0);
@@ -170,7 +177,7 @@ export default function RecommendedSpots({
                             onFocus={() => setIndex(position)}
                             className={
                                 card +
-                                " active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                " press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                             }
                         >
                             <SpotPhoto
@@ -189,7 +196,7 @@ export default function RecommendedSpots({
                                 <span className="text-body-sm text-ink-soft">
                                     {[
                                         distance !== null && formatDistance(distance),
-                                        freeUntil(spot, date) && strings.map.freeUntil + " " + freeUntil(spot, date),
+                                        freeText(windowOn(spot, date)),
                                     ].filter(Boolean).join(" · ")}
                                 </span>
 

@@ -1,7 +1,7 @@
 import { strings } from "../../lib/strings";
 import MapAttribution from "./MapAttribution";
 
-const base="pointer-events-auto flex items-center justify-center border shadow-map focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+const base="press pointer-events-auto flex items-center justify-center border shadow-map focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 const off="border-border bg-surface text-ink active:bg-surface-muted";
 const on="border-transparent bg-accent text-on-accent";
 

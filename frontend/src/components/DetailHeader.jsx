@@ -15,7 +15,7 @@ export default function DetailHeader({title,onBack,owner=false,right,backDisable
                     onClick={backDisabled?undefined:onBack}
                     aria-disabled={backDisabled||undefined}
                     aria-label={strings.common.back}
-                    className={"flex size-touch shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(backDisabled?"opacity-35":"active:bg-surface-muted")}
+                    className={"press flex size-touch shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(backDisabled?"opacity-35":"active:bg-surface-muted")}
                 >
                     <ChevronLeftRegular fontSize={24} aria-hidden="true"/>
                 </button>

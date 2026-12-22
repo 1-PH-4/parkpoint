@@ -8,7 +8,7 @@ export default function NotificationButton({unread=false,onClick}){
             type="button"
             onClick={onClick}
             aria-label={strings.common.notifications}
-            className="-my-0.5 -mr-0.5 flex h-touch w-touch shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="press -my-0.5 -mr-0.5 flex h-touch w-touch shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
             {/* design.md: filled Bell 24 in ink, no background; the unread dot has a surface ring. */}
             <span className="relative flex size-10 items-center justify-center">

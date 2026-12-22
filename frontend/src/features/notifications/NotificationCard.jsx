@@ -41,7 +41,7 @@ export default function NotificationCard({notification,onRead}){
         <button
             type="button"
             onClick={onRead}
-            className="flex min-h-19 w-full items-center gap-3 rounded-lg border border-border bg-surface p-3.5 text-left shadow-map active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="press flex min-h-19 w-full items-center gap-3 rounded-lg border border-border bg-surface p-3.5 text-left shadow-map focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
             <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-muted">
                 <Icon fontSize={22}/>

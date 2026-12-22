@@ -28,7 +28,7 @@ export default function BottomNav({items}){
                         <NavLink
                             to={to}
                             end
-                            className="relative flex min-h-touch flex-1 flex-col items-center justify-center gap-1 text-nav text-ink-nav focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                            className="active:bg-surface-muted relative flex min-h-touch flex-1 flex-col items-center justify-center gap-1 text-nav text-ink-nav focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                         >
                             {({isActive})=>{
                                 const Icon=isActive?activeIcon:icon

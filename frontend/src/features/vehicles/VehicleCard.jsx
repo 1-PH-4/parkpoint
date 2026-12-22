@@ -1,7 +1,6 @@
-import { CheckmarkCircleRegular, EditRegular, DeleteRegular, MoreVerticalRegular, StarRegular } from "@fluentui/react-icons";
+import { CheckmarkCircleRegular, EditRegular, DeleteRegular, MoreVerticalRegular, StarRegular, VehicleCarProfileRegular } from "@fluentui/react-icons";
 import { useNavigate } from "react-router-dom";
 
-import CarIcon from "../../components/CarIcon";
 import { cardGradientClass } from "../../lib/cardGradient";
 import { strings } from "../../lib/strings";
 import ListingMenu from "../owner/ListingMenu";
@@ -26,7 +25,7 @@ export default function VehicleCard({vehicle,menuOpen,onMenu,onCloseMenu,onMakeD
             <article className={"relative h-52 overflow-hidden rounded-photo text-on-ink shadow-card "+(vehicle.photo?"bg-surface-sunken":cardGradientClass(vehicle.card_gradient))}>
                 {vehicle.photo
                     ?<img src={vehicle.photo} alt="" className="size-full object-cover"/>
-                    :<CarIcon size={64} aria-hidden="true" className="absolute inset-0 m-auto opacity-70"/>}
+                    :<VehicleCarProfileRegular fontSize={64} aria-hidden="true" className="absolute inset-0 m-auto opacity-70"/>}
                 <div aria-hidden="true" className="absolute inset-0 bg-photo-fade-card"/>
                 {vehicle.is_default&&(
                     <span className="absolute top-3 left-3 flex h-7 items-center gap-1.5 rounded-full bg-chip-on-photo px-2.5 text-caption">
@@ -47,7 +46,7 @@ export default function VehicleCard({vehicle,menuOpen,onMenu,onCloseMenu,onMakeD
                     aria-label={t.options+" "+name}
                     aria-haspopup="menu"
                     aria-expanded={menuOpen}
-                    className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-chip-on-photo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    className="press absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-chip-on-photo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
                     <MoreVerticalRegular fontSize={20} aria-hidden="true"/>
                 </button>

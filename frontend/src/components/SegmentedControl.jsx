@@ -22,7 +22,7 @@ export default function SegmentedControl({options,value,onChange,label}){
                         aria-selected={selected}
                         tabIndex={selected?0:-1}
                         onClick={()=>onChange(option.value)}
-                        className={"min-h-touch flex-1 whitespace-nowrap rounded-full text-segment focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(selected?"bg-accent text-on-accent":"text-ink-muted")}
+                        className={"press min-h-touch flex-1 whitespace-nowrap rounded-full text-segment focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(selected?"bg-accent text-on-accent":"text-ink-muted")}
                     >
                         {option.label}
                     </button>

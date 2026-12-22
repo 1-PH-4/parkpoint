@@ -16,7 +16,7 @@ export default function RecommendedError({onRetry}){
                     <button
                         type="button"
                         onClick={onRetry}
-                        className="flex min-h-touch items-center gap-1.5 text-label text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                        className="press rounded-full active:bg-surface-muted flex min-h-touch items-center gap-1.5 text-label text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                     >
                         <ArrowClockwiseRegular fontSize={18} aria-hidden="true"/>
                         {strings.common.retry}
