@@ -1,0 +1,165 @@
+import datetime as dt
+from decimal import Decimal
+
+from geoalchemy2 import Geography, WKBElement
+from sqlalchemy import (
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Numeric,
+    SmallInteger,
+    String,
+    Time,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.db.base import Base
+
+SPOT_TYPES = ("outdoor", "covered")
+ENTRY_METHODS = (
+    "free",
+    "code",
+    "doorman",
+    "barrier",
+    "key_or_chip",
+    "visitor_registration",
+)
+SPOT_STATUSES = ("active", "paused", "pending")
+OVERRIDE_KINDS = ("blocked", "one_off")
+
+
+def _in(column: str, values: tuple[str, ...]) -> str:
+    options = ", ".join(f"'{value}'" for value in values)
+    return f"{column} IN ({options})"
+
+
+class Spot(Base):
+    __tablename__ = "spots"
+    __table_args__ = (
+        CheckConstraint(_in("spot_type", SPOT_TYPES), name="ck_spots_spot_type"),
+        CheckConstraint(
+            _in("entry_method", ENTRY_METHODS),
+            name="ck_spots_entry_method",
+        ),
+        CheckConstraint(_in("status", SPOT_STATUSES), name="ck_spots_status"),
+        CheckConstraint("price_per_hour >= 0", name="ck_spots_price_per_hour"),
+        CheckConstraint(
+            "max_vehicle_height_cm IS NULL OR max_vehicle_height_cm > 0",
+            name="ck_spots_max_vehicle_height_cm",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    name: Mapped[str] = mapped_column(String)
+    district: Mapped[str] = mapped_column(String)
+    # Secret until payment.
+    address: Mapped[str] = mapped_column(String)
+    # The exact position is public: it is the pin on the map.
+    location: Mapped[WKBElement] = mapped_column(Geography("POINT", srid=4326))
+    spot_type: Mapped[str] = mapped_column(String)
+    entry_method: Mapped[str] = mapped_column(String)
+    max_vehicle_height_cm: Mapped[int | None] = mapped_column(default=None)
+    # Secret until payment.
+    description: Mapped[str | None] = mapped_column(String(200), default=None)
+    # Secret until released, never part of any response schema.
+    entry_code: Mapped[str | None] = mapped_column(String, default=None)
+    price_per_hour: Mapped[Decimal] = mapped_column(Numeric(8, 2))
+    status: Mapped[str] = mapped_column(String, server_default="active")
+    created_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+    )
+    updated_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+
+class SpotPhoto(Base):
+    __tablename__ = "spot_photos"
+    __table_args__ = (
+        UniqueConstraint(
+            "spot_id",
+            "position",
+            name="uq_spot_photos_spot_id_position",
+        ),
+        CheckConstraint(
+            "position BETWEEN 1 AND 3",
+            name="ck_spot_photos_position",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    spot_id: Mapped[int] = mapped_column(
+        ForeignKey("spots.id", ondelete="CASCADE"),
+    )
+    url: Mapped[str] = mapped_column(String)
+    # 1 is the cover photo.
+    position: Mapped[int] = mapped_column(SmallInteger)
+
+
+class SpotWeeklyWindow(Base):
+    __tablename__ = "spot_weekly_windows"
+    __table_args__ = (
+        UniqueConstraint(
+            "spot_id",
+            "day_of_week",
+            name="uq_spot_weekly_windows_spot_id_day_of_week",
+        ),
+        CheckConstraint(
+            "day_of_week BETWEEN 0 AND 6",
+            name="ck_spot_weekly_windows_day_of_week",
+        ),
+        CheckConstraint(
+            "start_time <> end_time",
+            name="ck_spot_weekly_windows_start_end",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    spot_id: Mapped[int] = mapped_column(
+        ForeignKey("spots.id", ondelete="CASCADE"),
+    )
+    # 0 is Monday.
+    day_of_week: Mapped[int] = mapped_column(SmallInteger)
+    # Local time (Europe/Bratislava). end_time < start_time means the window
+    # continues after midnight.
+    start_time: Mapped[dt.time] = mapped_column(Time)
+    end_time: Mapped[dt.time] = mapped_column(Time)
+
+
+class SpotAvailabilityOverride(Base):
+    __tablename__ = "spot_availability_overrides"
+    __table_args__ = (
+        UniqueConstraint(
+            "spot_id",
+            "date",
+            name="uq_spot_availability_overrides_spot_id_date",
+        ),
+        CheckConstraint(
+            _in("kind", OVERRIDE_KINDS),
+            name="ck_spot_availability_overrides_kind",
+        ),
+        CheckConstraint(
+            "(kind = 'blocked' AND start_time IS NULL AND end_time IS NULL)"
+            " OR (kind = 'one_off' AND start_time IS NOT NULL"
+            " AND end_time IS NOT NULL)",
+            name="ck_spot_availability_overrides_times",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    spot_id: Mapped[int] = mapped_column(
+        ForeignKey("spots.id", ondelete="CASCADE"),
+    )
+    date: Mapped[dt.date] = mapped_column(Date)
+    # blocked: the regular window of that day is off.
+    # one_off: a one-time window on a day without a regular one.
+    kind: Mapped[str] = mapped_column(String)
+    start_time: Mapped[dt.time | None] = mapped_column(Time, default=None)
+    end_time: Mapped[dt.time | None] = mapped_column(Time, default=None)
