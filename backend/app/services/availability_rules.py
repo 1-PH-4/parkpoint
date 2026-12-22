@@ -14,7 +14,9 @@ def window_bounds(
     ends_at: time,
 ) -> tuple[datetime, datetime]:
     start = datetime.combine(window_date, starts_at, tzinfo=LOCAL_ZONE)
-    end_date = window_date + timedelta(days=1) if ends_at < starts_at else window_date
+    # An end at or before the start is on the next day. Equal times reach here only as "00:00" to "00:00"
+    # (the schemas reject other equal pairs), which is the whole calendar day.
+    end_date = window_date + timedelta(days=1) if ends_at <= starts_at else window_date
     end = datetime.combine(end_date, ends_at, tzinfo=LOCAL_ZONE)
     return start.astimezone(UTC), end.astimezone(UTC)
 
@@ -40,6 +42,7 @@ def _window_covers_from_start(local: datetime, starts_at: time, ends_at: time) -
     end = ends_at.hour * 60 + ends_at.minute
     if end > start:
         return start <= minute < end
+    # Overnight window, or "00:00" to "00:00" (start 0), which covers the whole day.
     return minute >= start
 
 
