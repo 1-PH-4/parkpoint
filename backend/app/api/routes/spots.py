@@ -11,6 +11,7 @@ from app.schemas.availability import (
     WeeklyScheduleWrite,
 )
 from app.schemas.nearby import NearbySpotQuery
+from app.schemas.owner import SpotReservationRead
 from app.schemas.spot import SpotPublic
 from app.schemas.spot_creation import (
     OwnerRegistrationCompletion,
@@ -30,10 +31,13 @@ from app.services.owner_registration import (
     OwnerRegistrationIncomplete,
     complete_owner_registration,
 )
+from app.services.owner_reservations import list_spot_reservations
+from app.services.owner_spot_delete import OwnerSpotHasReservations, delete_owner_spot
 from app.services.owner_spot_update import (
     OwnerSpotUpdateInvalid,
     update_owner_spot,
 )
+from app.services.public_spot import get_public_spot
 from app.services.spot_availability import (
     AvailabilityConflict,
     SpotNotFound,
@@ -81,6 +85,25 @@ async def edit_owner_spot(
     except OwnerSpotUpdateInvalid as error:
         raise HTTPException(status_code=422, detail=str(error)) from None
     return OwnerSpotRead.from_domain(spot)
+
+
+@router.delete(
+    "/{spot_id}",
+    response_model=None,
+    status_code=status.HTTP_204_NO_CONTENT,
+    description="Removes one of the demo owner's listings (409 while it has an upcoming or in-progress reservation). Past reservations keep showing the spot.",
+)
+async def remove_owner_spot(
+    spot_id: int,
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+) -> Response:
+    try:
+        await delete_owner_spot(repository, spot_id)
+    except OwnerSpotNotFound:
+        raise HTTPException(status_code=404, detail="Spot not found") from None
+    except OwnerSpotHasReservations as error:
+        raise HTTPException(status_code=409, detail=str(error)) from None
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post(
@@ -227,3 +250,26 @@ async def unblock_availability_window(
         raise HTTPException(status_code=404, detail="Spot not found") from None
     except AvailabilityConflict as error:
         raise HTTPException(status_code=409, detail=str(error)) from None
+
+
+@router.get("/{spot_id}/reservations", response_model=list[SpotReservationRead])
+async def spot_reservations(
+    spot_id: int,
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+) -> list[SpotReservationRead]:
+    try:
+        return await list_spot_reservations(repository, spot_id)
+    except OwnerSpotNotFound:
+        raise HTTPException(status_code=404, detail="Spot not found") from None
+
+
+# Keep this route last: "/{spot_id}" would otherwise also catch "/owner" and "/nearby".
+@router.get("/{spot_id}", response_model=SpotPublic)
+async def public_spot(
+    spot_id: int,
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+) -> SpotPublic:
+    try:
+        return await get_public_spot(repository, spot_id)
+    except SpotNotFound:
+        raise HTTPException(status_code=404, detail="Spot not found") from None

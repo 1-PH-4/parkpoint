@@ -18,6 +18,7 @@ def test_nearby_results_match_frontend_mock_shape_and_hide_paused_spots(
         "position",
         "price",
         "district",
+        "city",
         "spot_type",
         "entry_method",
         "max_vehicle_height_cm",

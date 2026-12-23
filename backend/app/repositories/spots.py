@@ -3,10 +3,12 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Protocol
 
+from app.domain.customer import CustomerContact
 from app.domain.geo import haversine_m
 from app.domain.notification import Notification
 from app.domain.reservation import Reservation
 from app.domain.spot import ConfirmedBooking, ProviderType, Spot, SpotType
+from app.mock.customers import MOCK_CUSTOMERS
 from app.mock.spots import MOCK_OWNER_SPOT_IDS, MOCK_SPOTS
 
 DEMO_CUSTOMER_ID = 1
@@ -24,7 +26,15 @@ class SpotRepository(Protocol):
 
     async def save_owner_spot(self, spot: Spot) -> None: ...
 
-    async def get_owner_spots(self) -> list[Spot]: ...
+    async def get_owner_spots(self) -> list[Spot]:
+        """The demo owner's listings, without deleted ones."""
+        ...
+
+    async def get_owner_reservations(self) -> list[Reservation]:
+        """Every reservation at the demo owner's spots, deleted spots included, oldest start first."""
+        ...
+
+    async def get_customer_contact(self, customer_id: int) -> CustomerContact | None: ...
 
     async def is_owner_registration_complete(self) -> bool: ...
 
@@ -65,6 +75,7 @@ class SpotRepository(Protocol):
         paid_at: datetime,
         paid_late: bool,
         entry_code: str | None,
+        owner_earnings: float,
     ) -> Reservation: ...
 
     async def get_reservation(
@@ -109,6 +120,8 @@ class MemorySpotRepository:
         self,
         spots: tuple[Spot, ...] = MOCK_SPOTS,
         owner_spot_ids: tuple[int, ...] = MOCK_OWNER_SPOT_IDS,
+        reservations: tuple[Reservation, ...] = (),
+        customers: dict[int, CustomerContact] = MOCK_CUSTOMERS,
     ) -> None:
         self._spots = {spot.id: spot for spot in spots}
         # The demo owner's listings, the same ids as frontend/src/api/mock/ownerSpots.js.
@@ -118,9 +131,33 @@ class MemorySpotRepository:
         self._owner_provider_type: ProviderType | None = None
         self._notifications: dict[int, tuple[int, Notification]] = {}
         self._next_notification_id = 1
+        self._customers = dict(customers)
         self._reservations: dict[int, Reservation] = {}
         self._reservation_attempts: dict[str, int] = {}
         self._next_reservation_id = 1
+        for reservation in reservations:
+            self._store_reservation(reservation)
+
+    def _store_reservation(self, reservation: Reservation) -> None:
+        """Keep the reservation and its booking on the spot, so search and the calendar see it."""
+        self._reservations[reservation.id] = reservation
+        self._reservation_attempts[reservation.attempt_id] = reservation.id
+        self._next_reservation_id = max(self._next_reservation_id, reservation.id + 1)
+        spot = self._spots[reservation.spot_id]
+        self._spots[spot.id] = replace(
+            spot,
+            confirmed_bookings=(
+                *spot.confirmed_bookings,
+                ConfirmedBooking(
+                    starts_at=reservation.starts_at,
+                    ends_at=reservation.ends_at,
+                    status="cancelled" if reservation.state == "cancelled" else "confirmed",
+                    reservation_id=reservation.id,
+                    customer_id=reservation.customer_id,
+                    entry_code=reservation.entry_code,
+                ),
+            ),
+        )
 
     async def get_next_id(self) -> int:
         return max(self._spots, default=0) + 1
@@ -148,7 +185,21 @@ class MemorySpotRepository:
         return [
             self._spots[spot_id]
             for spot_id in sorted(self._owner_spot_ids)
+            if not self._spots[spot_id].deleted
         ]
+
+    async def get_owner_reservations(self) -> list[Reservation]:
+        return sorted(
+            (
+                reservation
+                for reservation in self._reservations.values()
+                if reservation.spot_id in self._owner_spot_ids
+            ),
+            key=lambda reservation: (reservation.starts_at, reservation.id),
+        )
+
+    async def get_customer_contact(self, customer_id: int) -> CustomerContact | None:
+        return self._customers.get(customer_id)
 
     async def is_owner_registration_complete(self) -> bool:
         return self._owner_provider_type is not None
@@ -227,8 +278,8 @@ class MemorySpotRepository:
         paid_at: datetime,
         paid_late: bool,
         entry_code: str | None,
+        owner_earnings: float,
     ) -> Reservation:
-        spot = self._spots[spot_id]
         reservation = Reservation(
             id=self._next_reservation_id,
             spot_id=spot_id,
@@ -241,23 +292,9 @@ class MemorySpotRepository:
             paid_at=paid_at,
             paid_late=paid_late,
             entry_code=entry_code,
+            owner_earnings=owner_earnings,
         )
-        self._next_reservation_id += 1
-        self._reservations[reservation.id] = reservation
-        self._reservation_attempts[attempt_id] = reservation.id
-        self._spots[spot_id] = replace(
-            spot,
-            confirmed_bookings=(
-                *spot.confirmed_bookings,
-                ConfirmedBooking(
-                    starts_at=starts_at,
-                    ends_at=ends_at,
-                    reservation_id=reservation.id,
-                    customer_id=customer_id,
-                    entry_code=entry_code,
-                ),
-            ),
-        )
+        self._store_reservation(reservation)
         return reservation
 
     async def get_reservation(

@@ -1,6 +1,6 @@
-import math
 from datetime import UTC, datetime, timedelta
 
+from app.domain.pricing import booking_price
 from app.domain.reservation import Reservation
 from app.domain.spot import Spot
 from app.repositories.spots import DEMO_CUSTOMER_ID, SpotRepository
@@ -33,15 +33,6 @@ class ReservationAlreadyCancelled(Exception):
 
 
 FREE_CANCELLATION = timedelta(minutes=60)
-# Mock ParkPoint fee, the same rate as FEE_RATE in frontend/src/lib/bookingPrice.js. The real rate is an open
-# business decision (specification, open point 2). VAT is already inside the total.
-PARKPOINT_FEE_RATE = 0.12
-
-
-def _round_money(value: float) -> float:
-    # Half up, like Math.round(value * 100) / 100 in bookingPrice.js. Python's round() rounds half to even
-    # (round(0.625, 2) == 0.62), which would make the backend price differ from the one the customer saw.
-    return math.floor(value * 100 + 0.5) / 100
 
 
 def _read(
@@ -96,9 +87,7 @@ async def create_reservation(
         raise ReservationConflict("Selected reservation time is not available")
 
     hours = (payload.ends_at - payload.starts_at).total_seconds() / 3600
-    base = _round_money(spot.price * hours)
-    fee = _round_money(base * PARKPOINT_FEE_RATE)
-    amount = _round_money(base + fee)
+    owner_earnings, amount = booking_price(spot.price, hours)
     paid_late = payload.starts_at - current_time <= FREE_CANCELLATION
     reservation = await repository.add_reservation(
         spot_id=spot.id,
@@ -111,6 +100,7 @@ async def create_reservation(
         paid_at=current_time,
         paid_late=paid_late,
         entry_code=spot.entry_code,
+        owner_earnings=owner_earnings,
     )
     await repository.release_due_entry_codes(current_time)
     updated = await repository.get_reservation(reservation.id, DEMO_CUSTOMER_ID)

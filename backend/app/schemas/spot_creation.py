@@ -69,6 +69,8 @@ class SpotCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     address: str = Field(min_length=1, max_length=200)
     district: str = Field(min_length=1, max_length=100)
+    # From the address lookup; missing, null or "" means unknown (null in responses).
+    city: str | None = Field(default=None, max_length=100)
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
     photos: list[PhotoReference] = Field(min_length=1, max_length=3)
@@ -90,6 +92,8 @@ class SpotCreate(BaseModel):
             raise ValueError("Entry code is required")
         if self.entry_method != "code" and self.entry_code is not None:
             raise ValueError("Entry code is only allowed for code access")
+        if self.city == "":
+            self.city = None
         return self
 
 
@@ -98,7 +102,7 @@ class OwnerSpotRead(BaseModel):
     name: str
     address: str
     district: str
-    city: str = "Košice"
+    city: str | None
     price: float
     status: SpotListingStatus = "active"
     spot_type: SpotType
@@ -115,8 +119,9 @@ class OwnerSpotRead(BaseModel):
             id=spot.id,
             name=spot.name,
             # The owner screens show the street and the city separately (frontend mock ownerSpots.js).
-            address=spot.address.removesuffix(", Košice"),
+            address=spot.street_address,
             district=spot.district,
+            city=spot.city,
             price=spot.price,
             status=spot.status,
             spot_type=spot.spot_type,

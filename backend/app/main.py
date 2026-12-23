@@ -13,6 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.routes.notifications import router as notifications_router
+from app.api.routes.owner import router as owner_router
 from app.api.routes.reservations import router as reservations_router
 from app.api.routes.spots import router as spots_router
 from app.core.config import settings
@@ -67,6 +68,7 @@ app.add_middleware(
 app.include_router(spots_router)
 app.include_router(notifications_router)
 app.include_router(reservations_router)
+app.include_router(owner_router)
 
 
 @app.get("/api/health")
