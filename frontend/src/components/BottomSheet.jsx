@@ -89,7 +89,8 @@ export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,ov
         if(event.key==="Escape") dismiss()
         if(event.key!=="Tab") return
 
-        const items=[...dialogRef.current.querySelectorAll(FOCUSABLE)]
+        // tabIndex -1 (for example the unchecked radio of a group) is not reachable by Tab, so it must not end the loop.
+        const items=[...dialogRef.current.querySelectorAll(FOCUSABLE)].filter((item)=>item.tabIndex>=0)
         const first=items[0]
         const last=items.at(-1)
         const active=document.activeElement

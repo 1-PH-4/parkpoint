@@ -5,7 +5,6 @@ import useOwnTouchMove from "../hooks/useOwnTouchMove";
 
 // Slide switch from design.md (Components, Slide switch). `checked` is the state the app is in now;
 // `onCommit` is called as soon as the user has slid it to the other side; the thumb finishes its move on its own.
-const THUMB_PX=48
 const COMMIT_RATIO=0.7  // released at 70% of the way or further = commit; a tap does nothing
 const FLICK_SPEED=0.5   // px per ms at the moment of release: toward the other side = a flick (commit), back = "I changed my mind" (snap back)
 const FLICK_MIN_RATIO=0.2 // a flick commits only when the finger has gone at least 20% of the way
@@ -18,6 +17,7 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
     const restProgress=checked?1:0
     const trackRef=useRef(null)
     const travelRef=useRef(null)
+    const thumbRef=useRef(null)
     const gesture=useRef(null)
     const onCommitRef=useRef(onCommit)
     // null = at rest; a number 0..1 = where the thumb is during a drag or while it travels to the other side.
@@ -72,7 +72,7 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
         if(!dragging&&progress!==null) return // already on its way to the other side
         if(event.pointerType==="mouse"&&event.button!==0) return
         event.currentTarget.setPointerCapture(event.pointerId)
-        gesture.current={x:event.clientX,travel:travelRef.current.clientWidth-THUMB_PX,samples:[{x:event.clientX,time:event.timeStamp}]}
+        gesture.current={x:event.clientX,travel:travelRef.current.clientWidth-thumbRef.current.offsetWidth,samples:[{x:event.clientX,time:event.timeStamp}]}
         setDragging(true)
     }
     const moveDrag=(event)=>{
@@ -103,6 +103,12 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
         if(progress===null) commit()
     }
 
+    // TalkBack and VoiceOver activate with a double tap that arrives as a bare click. `detail` counts real clicks of a finger or
+    // mouse (1 and up, also after a drag), so only a click made by software has 0: a normal tap still does nothing.
+    const handleClick=(event)=>{
+        if(event.detail===0&&progress===null) commit()
+    }
+
     // No transition classes at all while dragging: even without a duration class, "transition-transform" takes 150ms,
     // so the thumb would always chase the finger. Only opacity and transform change (the track color is a fading overlay), plus the color of the arrow.
     const fade=dragging?"":"motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-out"
@@ -124,6 +130,7 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
             aria-label={ariaLabel}
             tabIndex={0}
             onKeyDown={handleKeyDown}
+            onClick={handleClick}
             onPointerDown={startDrag}
             onPointerMove={moveDrag}
             onPointerUp={endDrag}
@@ -137,6 +144,7 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
             <div ref={travelRef} className="@container absolute inset-1">
                 {/* Two elements: the outer one follows the finger at once, the inner one grows smoothly when "armed". */}
                 <span
+                    ref={thumbRef}
                     style={{transform:"translateX(calc("+shown+" * (100cqw - 3rem)))",transitionTimingFunction:SPRING}}
                     className={"absolute top-0 left-0 size-12 "+slide}
                 >

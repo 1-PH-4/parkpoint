@@ -49,7 +49,7 @@ export default function WindowSheet({title,subtitle,from,to,saveLabel,onSave,onC
             ref={refs[name]}
             label={label}
             value={time[name]}
-            note={name==="to"&&time.to<time.from?strings.owner.availabilityScreen.nextDay:undefined}
+            note={name==="to"&&(time.to<time.from||isAllDay(time))?strings.owner.availabilityScreen.nextDay:undefined}
             icon={ClockRegular}
             disabled={allDay}
             open={open===name}
@@ -80,7 +80,7 @@ export default function WindowSheet({title,subtitle,from,to,saveLabel,onSave,onC
                         {field("to",t.to)}
                     </div>
                     <div className="mt-6 flex flex-col gap-2">
-                        <Button disabled={!allDay&&time.from===time.to} onClick={()=>{onSave(allDay?ALL_DAY:time);close()}}>{saveLabel}</Button>
+                        <Button disabled={!allDay&&time.from===time.to&&!isAllDay(time)} onClick={()=>{onSave(allDay?ALL_DAY:time);close()}}>{saveLabel}</Button>
                         <Button variant="text" onClick={close}>{t.back}</Button>
                     </div>
                 </div>

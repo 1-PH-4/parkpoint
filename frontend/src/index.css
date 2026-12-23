@@ -34,6 +34,24 @@
   --color-chip-on-photo: rgba(23, 23, 23, 0.72);
   --color-map-user-halo: rgba(23, 23, 23, 0.12);
   --color-map-pin-ground: rgba(23, 23, 23, 0.14);
+  /* Only the two previews in the "Typ mapy" sheet. */
+  --color-preview-shade: #171717;
+  --color-preview-street: #c9d0d6;
+  --color-preview-ground: #f1f2e6;
+  --color-preview-park: #c4e3a2;
+  --color-preview-water: #9fd0e6;
+  --color-preview-building: #d9d6cb;
+  --color-preview-asphalt: #85888a;
+  --color-preview-grass: #7b9161;
+  --color-preview-meadow: #6d8a52;
+  --color-preview-path: #c6b894;
+  --color-preview-pond: #47717c;
+  --color-preview-tile-light: #c07a5e;
+  --color-preview-tile-dark: #9f5f48;
+  --color-preview-slate-light: #a9a59b;
+  --color-preview-slate-dark: #8f8b82;
+  --color-preview-tree: #4d6b3c;
+  --color-preview-tree-light: #64864d;
   --color-pred-easy: rgba(22, 163, 74, 0.38);
   --color-pred-mid: rgba(201, 138, 0, 0.38);
   --color-pred-hard: rgba(220, 38, 38, 0.40);
@@ -171,6 +189,7 @@
   --radius-xs: 8px;
   --radius-sm: 12px;
   --radius-md: 16px;
+  --radius-preview: 18px; /* the previews of the "Typ mapy" sheet */
   --radius-lg: 20px;
   --radius-thumb: 14px; /* the 52px thumbnail in História (2.0 mockup) */
   --radius-photo: 26px;

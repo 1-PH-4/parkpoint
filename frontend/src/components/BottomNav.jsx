@@ -1,13 +1,16 @@
 import { NavLink } from "react-router-dom";
 
+// The whole height of the navigation: 75px (in rem, so it grows with the font) + the 1px border = the 76px of the mockup,
+// + the safe area. AppLayout needs the same value for `pb-keyboard`.
+export const NAV_HEIGHT="calc(4.6875rem + 1px + env(safe-area-inset-bottom))"
+
 // Bottom navigation from design.md. It only draws the items it is given: {to, label, icon, activeIcon}.
 // `activeIcon` is the filled variant; without one the same glyph serves both states.
 // `disabled` draws the item like an inactive tab, but it is not a link: a tap does nothing.
 export default function BottomNav({items}){
     return(
-        <nav className="shrink-0 border-t border-border bg-surface pb-safe-bottom">
-            {/* 75px + the 1px border above = the 76px of the mockup. */}
-            <ul className="flex h-18.75">
+        <nav style={{height:NAV_HEIGHT}} className="shrink-0 border-t border-border bg-surface pb-safe-bottom">
+            <ul className="flex h-full">
                 {items.map(({to,label,icon,activeIcon=icon,disabled=false})=>(
                     <li key={to} className="flex flex-1">
                         {disabled?(

@@ -6,7 +6,7 @@ import { clampCrop, cropScale, MAX_ZOOM } from "./cropMath";
 
 const t=strings.photo
 
-export const FRAME=240 // must match size-60 below
+export const FRAME=240 // the circle's size in px, for drawing and for the crop math; not rem, so a larger system font cannot split them
 const KEY_STEP=10
 const ARROWS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}
 
@@ -69,7 +69,8 @@ export default function PhotoCropper({src,imgRef,crop,onChange}){
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerEnd}
                 onPointerCancel={onPointerEnd}
-                className="relative size-60 cursor-grab touch-none select-none overflow-hidden rounded-full bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                style={{width:FRAME,height:FRAME}}
+                className="relative shrink-0 cursor-grab touch-none select-none overflow-hidden rounded-full bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
                 <img
                     ref={imgRef}
@@ -89,7 +90,8 @@ export default function PhotoCropper({src,imgRef,crop,onChange}){
                 value={crop.zoom}
                 onChange={(event)=>zoomBy(Number(event.target.value)/crop.zoom)}
                 aria-label={t.zoom}
-                className="mt-2 h-touch w-60 accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                style={{width:FRAME}}
+                className="mt-2 h-touch accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             />
         </div>
     )

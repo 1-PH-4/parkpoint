@@ -9,7 +9,7 @@ import useKeyboardOpen from "../hooks/useKeyboardOpen";
 import useMode from "../hooks/useMode";
 import { strings } from "../lib/strings";
 import { ActiveAvatar, NavAvatar } from "./Avatar";
-import BottomNav from "./BottomNav";
+import BottomNav, { NAV_HEIGHT } from "./BottomNav";
 
 // Tabs of each mode, left to right. The main tab is always in the centre.
 // Profil shows the user's avatar; when the tab is active it gets an orange ring (and the bar).
@@ -38,9 +38,9 @@ export default function AppLayout({nav=true}){
         return()=>window.removeEventListener('resize',onResize)
     },[keyboardOpen])
     return(
-        // Inline styles: the height is measured in JavaScript; --nav-height (the 76px of BottomNav) tells `pb-keyboard` how much of the
+        // Inline styles: the height is measured in JavaScript; --nav-height (the height of BottomNav) tells `pb-keyboard` how much of the
         // keyboard lies over the navigation, below the screen itself.
-        <div style={{height,"--nav-height":nav?"calc(76px + env(safe-area-inset-bottom))":"0px"}} className="mx-auto flex w-full max-w-120 flex-col bg-surface">
+        <div style={{height,"--nav-height":nav?NAV_HEIGHT:"0px"}} className="mx-auto flex w-full max-w-120 flex-col bg-surface">
             <main className="relative min-h-0 flex-1">
                 {/* No key and no entrance animation: a mode switch changes only what differs between the modes. */}
                 <Outlet/>
