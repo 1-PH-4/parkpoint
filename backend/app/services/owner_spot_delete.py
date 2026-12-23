@@ -2,7 +2,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 
 from app.repositories.spots import SpotRepository
-from app.services.spot_status import OwnerSpotNotFound
+from app.services.spot_status import lock_owner_spot
 
 
 class OwnerSpotHasReservations(Exception):
@@ -20,12 +20,8 @@ async def delete_owner_spot(
     Refused while an upcoming or in-progress confirmed reservation exists.
     """
     current_time = (now or datetime.now(UTC)).astimezone(UTC)
-    spot = next(
-        (item for item in await repository.get_owner_spots() if item.id == spot_id),
-        None,
-    )
-    if spot is None:
-        raise OwnerSpotNotFound
+    # Locked first: a booking cannot be added between this check and the delete.
+    spot = await lock_owner_spot(repository, spot_id)
     if any(
         booking.status == "confirmed" and booking.ends_at > current_time
         for booking in spot.confirmed_bookings

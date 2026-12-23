@@ -264,3 +264,32 @@ def rolled_back_repository_dependency(url: str):
             await engine.dispose()
 
     return dependency
+
+
+class _DisposingSession(AsyncSession):
+    """A session on its own engine, disposed of with the session."""
+
+    def __init__(self, engine) -> None:
+        super().__init__(engine, expire_on_commit=False)
+        self._engine = engine
+
+    async def close(self) -> None:
+        await super().close()
+        await self._engine.dispose()
+
+
+async def _no_release(now: dt.datetime) -> None:
+    return None
+
+
+def use_db_mode(monkeypatch, url: str) -> None:
+    """Run the app with DATA_SOURCE=db and the real get_spot_repository, but on
+    the test database: every request gets its own committed transaction."""
+    from app.api import deps
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "DATA_SOURCE", "db")
+    monkeypatch.setattr(deps, "AsyncSessionLocal", lambda: _DisposingSession(create_test_engine(url)))
+    # The background code release would use the real DATABASE_URL.
+    monkeypatch.setattr("app.main._release_in_database", _no_release)
+

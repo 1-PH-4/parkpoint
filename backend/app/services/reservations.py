@@ -52,6 +52,10 @@ async def create_reservation(
     now: datetime | None = None,
 ) -> ReservationRead:
     current_time = (now or datetime.now(UTC)).astimezone(UTC)
+    # Lock the spot before anything else: a second booking of the same spot, or a
+    # retry of the same payment, waits here until this one is committed, and then
+    # sees it in the capacity check or the attempt_id lookup below.
+    spot = await repository.get_by_id_for_update(payload.spot_id)
     existing = await repository.get_reservation_by_attempt_id(payload.attempt_id)
     if existing is not None:
         same_request = (
@@ -76,7 +80,6 @@ async def create_reservation(
 
     if payload.starts_at <= current_time:
         raise ReservationInvalid("Reservation must start in the future")
-    spot = await repository.get_by_id(payload.spot_id)
     if spot is None:
         raise ReservationNotFound
     if not spot.is_active:
@@ -165,6 +168,10 @@ async def cancel_reservation(
     )
     if reservation is None:
         raise ReservationNotFound
+    # Lock the spot, then read the reservation again: of two parallel cancellations
+    # only the first one cancels and notifies.
+    await repository.get_by_id_for_update(reservation.spot_id)
+    reservation = await repository.get_reservation(reservation_id, DEMO_CUSTOMER_ID)
     if reservation.state == "cancelled":
         raise ReservationAlreadyCancelled("Reservation is already cancelled")
     if current_time > reservation.starts_at - FREE_CANCELLATION:

@@ -23,7 +23,7 @@ async def add_one_off_window(
     spot_id: int,
     payload: OneOffWindowWrite,
 ) -> AvailabilityCalendarRead:
-    spot = await get_spot_or_raise(repository, spot_id)
+    spot = await get_spot_or_raise(repository, spot_id, for_update=True)
     if payload.date < datetime.now(LOCAL_ZONE).date():
         raise AvailabilityConflict("A one-off window cannot be added in the past")
     if payload.date in spot.blocked_dates:
@@ -77,7 +77,7 @@ async def remove_one_off_window(
     spot_id: int,
     window_date: date,
 ) -> AvailabilityCalendarRead:
-    spot = await get_spot_or_raise(repository, spot_id)
+    spot = await get_spot_or_raise(repository, spot_id, for_update=True)
     window = next(
         (item for item in spot.one_off_windows if item.date == window_date),
         None,

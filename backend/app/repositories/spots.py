@@ -22,6 +22,15 @@ class SpotRepository(Protocol):
 
     async def get_by_id(self, spot_id: int) -> Spot | None: ...
 
+    async def get_by_id_for_update(self, spot_id: int) -> Spot | None:
+        """The spot, locked until the transaction ends (SELECT ... FOR UPDATE).
+
+        Every action that changes what can be booked reads its spot with this
+        first, and only then reads or changes the spot's bookings, so two such
+        actions on one spot run one after the other and cannot deadlock.
+        """
+        ...
+
     async def save(self, spot: Spot) -> None: ...
 
     async def save_owner_spot(self, spot: Spot) -> None: ...
@@ -163,6 +172,10 @@ class MemorySpotRepository:
         return max(self._spots, default=0) + 1
 
     async def get_by_id(self, spot_id: int) -> Spot | None:
+        return self._spots.get(spot_id)
+
+    async def get_by_id_for_update(self, spot_id: int) -> Spot | None:
+        # One process and no awaits between read and write: nothing to lock.
         return self._spots.get(spot_id)
 
     async def save(self, spot: Spot) -> None:

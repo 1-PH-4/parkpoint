@@ -25,8 +25,17 @@ class AvailabilityConflict(Exception):
     pass
 
 
-async def get_spot_or_raise(repository: SpotRepository, spot_id: int) -> Spot:
-    spot = await repository.get_by_id(spot_id)
+async def get_spot_or_raise(
+    repository: SpotRepository,
+    spot_id: int,
+    *,
+    for_update: bool = False,
+) -> Spot:
+    """for_update locks the spot for the rest of the transaction; every change
+    to availability uses it, so no booking can slip in between check and save."""
+    spot = await (
+        repository.get_by_id_for_update(spot_id) if for_update else repository.get_by_id(spot_id)
+    )
     if spot is None or spot.deleted:
         raise SpotNotFound
     return spot
@@ -74,7 +83,7 @@ async def block_weekly_window(
     spot_id: int,
     window_date: date,
 ) -> AvailabilityCalendarRead:
-    spot = await get_spot_or_raise(repository, spot_id)
+    spot = await get_spot_or_raise(repository, spot_id, for_update=True)
     if window_date < datetime.now(LOCAL_ZONE).date():
         raise AvailabilityConflict("A date in the past cannot be blocked")
     if window_date in spot.blocked_dates:
@@ -106,7 +115,7 @@ async def unblock_weekly_window(
     spot_id: int,
     window_date: date,
 ) -> AvailabilityCalendarRead:
-    spot = await get_spot_or_raise(repository, spot_id)
+    spot = await get_spot_or_raise(repository, spot_id, for_update=True)
     if window_date not in spot.blocked_dates:
         raise AvailabilityConflict("The weekly window is not blocked on this date")
     updated = replace(

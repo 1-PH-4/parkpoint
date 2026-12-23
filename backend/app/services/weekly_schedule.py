@@ -22,7 +22,7 @@ async def replace_weekly_schedule(
     spot_id: int,
     payload: WeeklyScheduleWrite,
 ) -> AvailabilityCalendarRead:
-    spot = await get_spot_or_raise(repository, spot_id)
+    spot = await get_spot_or_raise(repository, spot_id, for_update=True)
     windows = tuple(
         DayAvailability(
             day=window.day,
