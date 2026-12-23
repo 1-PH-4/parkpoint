@@ -45,7 +45,7 @@ class Spot(Base):
             name="ck_spots_entry_method",
         ),
         CheckConstraint(_in("status", SPOT_STATUSES), name="ck_spots_status"),
-        CheckConstraint("price_per_hour >= 0", name="ck_spots_price_per_hour"),
+        CheckConstraint("price_per_hour > 0", name="ck_spots_price_per_hour"),
         CheckConstraint(
             "max_vehicle_height_cm IS NULL OR max_vehicle_height_cm > 0",
             name="ck_spots_max_vehicle_height_cm",
@@ -56,6 +56,8 @@ class Spot(Base):
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     name: Mapped[str] = mapped_column(String)
     district: Mapped[str] = mapped_column(String)
+    # Nullable and never prefilled with "Kosice".
+    city: Mapped[str | None] = mapped_column(String, default=None)
     # Secret until payment.
     address: Mapped[str] = mapped_column(String)
     # The exact position is public: it is the pin on the map.
@@ -63,8 +65,8 @@ class Spot(Base):
     spot_type: Mapped[str] = mapped_column(String)
     entry_method: Mapped[str] = mapped_column(String)
     max_vehicle_height_cm: Mapped[int | None] = mapped_column(default=None)
-    # Secret until payment.
-    description: Mapped[str | None] = mapped_column(String(200), default=None)
+    # Secret until payment. Empty string is allowed, NULL is not.
+    description: Mapped[str] = mapped_column(String(200), server_default="")
     # Secret until released, never part of any response schema.
     entry_code: Mapped[str | None] = mapped_column(String, default=None)
     price_per_hour: Mapped[Decimal] = mapped_column(Numeric(8, 2))
@@ -116,7 +118,8 @@ class SpotWeeklyWindow(Base):
             name="ck_spot_weekly_windows_day_of_week",
         ),
         CheckConstraint(
-            "start_time <> end_time",
+            "start_time <> end_time"
+            " OR (start_time = '00:00' AND end_time = '00:00')",
             name="ck_spot_weekly_windows_start_end",
         ),
     )
@@ -127,9 +130,10 @@ class SpotWeeklyWindow(Base):
     )
     # 0 is Monday.
     day_of_week: Mapped[int] = mapped_column(SmallInteger)
-    # Local time (Europe/Bratislava). end_time < start_time means the window
-    # continues after midnight.
+    # Local time (Europe/Bratislava).
     start_time: Mapped[dt.time] = mapped_column(Time)
+    # end_time < start_time means after midnight, 00:00 to 00:00 means the
+    # whole day.
     end_time: Mapped[dt.time] = mapped_column(Time)
 
 

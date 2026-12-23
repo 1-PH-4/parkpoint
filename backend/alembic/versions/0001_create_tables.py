@@ -32,6 +32,9 @@ def upgrade() -> None:
     # On Supabase, enable PostGIS in Dashboard -> Database -> Extensions first.
     # Then this line does nothing.
     op.execute("CREATE EXTENSION IF NOT EXISTS postgis")
+    # Needed for the no-overlap constraint on bookings (spot_id with =).
+    # On Supabase, enable it in Dashboard -> Database -> Extensions as well.
+    op.execute("CREATE EXTENSION IF NOT EXISTS btree_gist")
 
     op.create_table(
         "users",
@@ -56,6 +59,7 @@ def upgrade() -> None:
         sa.Column("owner_id", sa.Integer(), sa.ForeignKey("users.id"), nullable=False),
         sa.Column("name", sa.String(), nullable=False),
         sa.Column("district", sa.String(), nullable=False),
+        sa.Column("city", sa.String(), nullable=True),
         sa.Column("address", sa.String(), nullable=False),
         sa.Column(
             "location",
@@ -65,7 +69,12 @@ def upgrade() -> None:
         sa.Column("spot_type", sa.String(), nullable=False),
         sa.Column("entry_method", sa.String(), nullable=False),
         sa.Column("max_vehicle_height_cm", sa.Integer(), nullable=True),
-        sa.Column("description", sa.String(length=200), nullable=True),
+        sa.Column(
+            "description",
+            sa.String(length=200),
+            server_default="",
+            nullable=False,
+        ),
         sa.Column("entry_code", sa.String(), nullable=True),
         sa.Column("price_per_hour", sa.Numeric(8, 2), nullable=False),
         sa.Column("status", sa.String(), server_default="active", nullable=False),
@@ -94,7 +103,7 @@ def upgrade() -> None:
             "status IN ('active', 'paused', 'pending')",
             name="ck_spots_status",
         ),
-        sa.CheckConstraint("price_per_hour >= 0", name="ck_spots_price_per_hour"),
+        sa.CheckConstraint("price_per_hour > 0", name="ck_spots_price_per_hour"),
         sa.CheckConstraint(
             "max_vehicle_height_cm IS NULL OR max_vehicle_height_cm > 0",
             name="ck_spots_max_vehicle_height_cm",
@@ -152,7 +161,8 @@ def upgrade() -> None:
             name="ck_spot_weekly_windows_day_of_week",
         ),
         sa.CheckConstraint(
-            "start_time <> end_time",
+            "start_time <> end_time"
+            " OR (start_time = '00:00' AND end_time = '00:00')",
             name="ck_spot_weekly_windows_start_end",
         ),
     )
@@ -287,6 +297,14 @@ def upgrade() -> None:
             "spot_price >= 0 AND platform_fee >= 0 AND vat >= 0 AND amount >= 0",
             name="ck_bookings_amounts",
         ),
+    )
+    # One confirmed booking per spot at a time. The range is [starts_at,
+    # ends_at), so a booking may start exactly when the previous one ends.
+    op.execute(
+        "ALTER TABLE bookings ADD CONSTRAINT ex_bookings_no_overlap"
+        " EXCLUDE USING gist"
+        " (spot_id WITH =, tstzrange(starts_at, ends_at) WITH &&)"
+        " WHERE (status = 'confirmed')"
     )
     op.create_index("ix_bookings_customer_id", "bookings", ["customer_id"])
     op.create_index(

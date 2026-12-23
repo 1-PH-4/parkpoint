@@ -1,0 +1,311 @@
+"""Fill the database with the demo data of the mock backend and frontend.
+
+Run it from the backend folder, with the virtual environment active:
+
+    python -m app.db.seed                 # only works on an empty database
+    python -m app.db.seed --reset         # deletes everything first, then seeds
+
+The spots come from app/mock/spots.py, the vehicles and bookings are copied from
+frontend/src/api/mock. Ids are kept the same as in the mock data.
+"""
+
+import argparse
+import asyncio
+import datetime as dt
+from dataclasses import dataclass, field
+from decimal import Decimal
+
+from geoalchemy2 import WKTElement
+from sqlalchemy import func, select, text
+from sqlalchemy.engine import make_url
+
+from app.core.config import settings
+from app.db.session import AsyncSessionLocal, engine
+from app.mock.spots import MOCK_OWNER_SPOT_IDS, MOCK_SPOTS
+from app.models import (
+    Booking,
+    Spot,
+    SpotAvailabilityOverride,
+    SpotPhoto,
+    SpotWeeklyWindow,
+    User,
+    Vehicle,
+)
+
+DEMO_USER_ID = 1  # customer and owner of the spots in MOCK_OWNER_SPOT_IDS
+OTHER_OWNER_ID = 2  # owner of all the other spots
+
+WEEKDAY_INDEX = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
+
+# Children first, so that TRUNCATE and the order of inserts are easy to follow.
+TABLES = (
+    "parking_prediction_data",
+    "bookings",
+    "vehicles",
+    "spot_availability_overrides",
+    "spot_weekly_windows",
+    "spot_photos",
+    "spots",
+    "users",
+)
+
+# Copied from frontend/src/api/mock/bookings.js:
+# (id, spot_id, reference, starts_at, ends_at, amount, status, vehicle plate)
+MOCK_BOOKINGS = (
+    (1, 3, "PP-2026-0142", "2026-12-14T08:00:00+01:00",
+     "2026-12-14T11:00:00+01:00", "2.40", "confirmed", "BA 123 AB"),
+    (2, 7, "PP-2026-0143", "2026-12-15T08:00:00+01:00",
+     "2026-12-15T12:00:00+01:00", "4.00", "confirmed", "BA 123 AB"),
+    (3, 4, "PP-2026-0151", "2026-12-18T09:00:00+01:00",
+     "2026-12-18T11:30:00+01:00", "3.00", "confirmed", "KE 456 CD"),
+    (4, 10, "PP-2026-0118", "2026-12-11T17:00:00+01:00",
+     "2026-12-11T19:00:00+01:00", "2.20", "cancelled", "BA 123 AB"),
+    (5, 3, "PP-2026-0097", "2026-12-06T08:00:00+01:00",
+     "2026-12-06T11:00:00+01:00", "2.40", "confirmed", "BA 123 AB"),
+    (6, 7, "PP-2026-0081", "2026-11-30T08:00:00+01:00",
+     "2026-11-30T12:00:00+01:00", "4.00", "confirmed", "BA 123 AB"),
+    (7, 4, "PP-2026-0076", "2026-11-27T09:00:00+01:00",
+     "2026-11-27T11:30:00+01:00", "3.00", "confirmed", "KE 456 CD"),
+    (8, 16, "PP-2026-0052", "2026-11-14T07:30:00+01:00",
+     "2026-11-14T15:00:00+01:00", "9.75", "confirmed", "BA 123 AB"),
+)
+
+
+@dataclass
+class SeedRows:
+    users: list[User] = field(default_factory=list)
+    spots: list[Spot] = field(default_factory=list)
+    photos: list[SpotPhoto] = field(default_factory=list)
+    weekly_windows: list[SpotWeeklyWindow] = field(default_factory=list)
+    overrides: list[SpotAvailabilityOverride] = field(default_factory=list)
+    vehicles: list[Vehicle] = field(default_factory=list)
+    bookings: list[Booking] = field(default_factory=list)
+
+
+def build_rows() -> SeedRows:
+    """Build all rows in memory. Nothing here touches the database."""
+    rows = SeedRows()
+
+    rows.users = [
+        User(
+            id=DEMO_USER_ID,
+            first_name="Daniel",
+            last_name="Drevený",
+            email="dano.drevo@example.com",
+            phone="+421 900 123 456",
+            photo_url="/mock-images/user-profile.jpg",
+        ),
+        User(
+            id=OTHER_OWNER_ID,
+            first_name="Marta",
+            last_name="Parkovacia",
+            email="marta.parkovacia@example.com",
+        ),
+    ]
+
+    for mock in MOCK_SPOTS:
+        owner_id = DEMO_USER_ID if mock.id in MOCK_OWNER_SPOT_IDS else OTHER_OWNER_ID
+        rows.spots.append(
+            Spot(
+                id=mock.id,
+                owner_id=owner_id,
+                name=mock.name,
+                district=mock.district,
+                address=mock.address,
+                location=WKTElement(
+                    f"POINT({mock.longitude} {mock.latitude})",
+                    srid=4326,
+                ),
+                spot_type=mock.spot_type,
+                entry_method=mock.entry_method,
+                max_vehicle_height_cm=mock.max_vehicle_height_cm,
+                description=mock.description[:200],
+                entry_code=mock.entry_code,
+                price_per_hour=Decimal(str(mock.price)),
+                status=mock.status,
+            )
+        )
+        for position, url in enumerate(mock.photos[:3], start=1):
+            rows.photos.append(SpotPhoto(spot_id=mock.id, url=url, position=position))
+        for window in mock.availability.windows:
+            rows.weekly_windows.append(
+                SpotWeeklyWindow(
+                    spot_id=mock.id,
+                    day_of_week=WEEKDAY_INDEX[window.day],
+                    start_time=window.starts_at,
+                    end_time=window.ends_at,
+                )
+            )
+        for one_off in mock.one_off_windows:
+            rows.overrides.append(
+                SpotAvailabilityOverride(
+                    spot_id=mock.id,
+                    date=one_off.date,
+                    kind="one_off",
+                    start_time=one_off.starts_at,
+                    end_time=one_off.ends_at,
+                )
+            )
+        for blocked_date in mock.blocked_dates:
+            rows.overrides.append(
+                SpotAvailabilityOverride(
+                    spot_id=mock.id,
+                    date=blocked_date,
+                    kind="blocked",
+                )
+            )
+
+    # Copied from frontend/src/api/mock/vehicles.js.
+    rows.vehicles = [
+        Vehicle(
+            id=1,
+            user_id=DEMO_USER_ID,
+            brand="Lamborghini",
+            model="Huracán",
+            plate="KE 456 CD",
+            color="Modrá",
+            year=2016,
+            photo_url="/mock-images/car-lamborghini-huracan.jpg",
+            is_default=True,
+        ),
+        Vehicle(
+            id=2,
+            user_id=DEMO_USER_ID,
+            brand="Volkswagen",
+            model="Tiguan",
+            plate="BA 123 AB",
+            color="Biela",
+            year=2022,
+            photo_url="/mock-images/car-volkswagen-tiguan.jpg",
+            is_default=False,
+        ),
+    ]
+    vehicles_by_plate = {vehicle.plate: vehicle for vehicle in rows.vehicles}
+
+    for (
+        booking_id,
+        spot_id,
+        reference,
+        starts_at,
+        ends_at,
+        amount,
+        status,
+        plate,
+    ) in MOCK_BOOKINGS:
+        vehicle = vehicles_by_plate[plate]
+        starts = dt.datetime.fromisoformat(starts_at)
+        paid_at = starts - dt.timedelta(days=1)
+        price = Decimal(amount)
+        rows.bookings.append(
+            Booking(
+                id=booking_id,
+                reference=reference,
+                spot_id=spot_id,
+                customer_id=DEMO_USER_ID,
+                vehicle_id=vehicle.id,
+                vehicle_name=f"{vehicle.brand} {vehicle.model}",
+                vehicle_plate=vehicle.plate,
+                starts_at=starts,
+                ends_at=dt.datetime.fromisoformat(ends_at),
+                # The mock amounts have no fee or VAT breakdown.
+                spot_price=price,
+                platform_fee=Decimal("0.00"),
+                vat=Decimal("0.00"),
+                amount=price,
+                status=status,
+                paid_at=paid_at,
+                paid_late=False,
+                entry_code_released=False,
+                cancelled_at=paid_at + dt.timedelta(hours=12)
+                if status == "cancelled"
+                else None,
+                created_at=paid_at,
+            )
+        )
+
+    return rows
+
+
+async def run(reset: bool, assume_yes: bool) -> None:
+    url = make_url(settings.DATABASE_URL)
+    print(f"Database: {url.host}:{url.port}/{url.database}")
+
+    async with AsyncSessionLocal() as session:
+        user_count = (
+            await session.execute(select(func.count()).select_from(User))
+        ).scalar_one()
+
+        if user_count and not reset:
+            print("The database already has data, nothing was changed.")
+            print("Run with --reset to delete it and seed again.")
+            raise SystemExit(1)
+
+        if reset:
+            if not assume_yes:
+                answer = input("This DELETES ALL DATA in this database. Type yes: ")
+                if answer.strip().lower() != "yes":
+                    print("Cancelled, nothing was changed.")
+                    raise SystemExit(1)
+            await session.execute(
+                text(f"TRUNCATE TABLE {', '.join(TABLES)} RESTART IDENTITY CASCADE")
+            )
+
+        rows = build_rows()
+        # Insert parents before children and flush each group, so the
+        # foreign keys always find their rows.
+        for group in (
+            rows.users,
+            rows.spots,
+            rows.photos,
+            rows.weekly_windows,
+            rows.overrides,
+            rows.vehicles,
+            rows.bookings,
+        ):
+            session.add_all(group)
+            await session.flush()
+
+        # The ids were set by hand, so move every id counter after the highest
+        # one. Otherwise the first new row would get id 1 and fail.
+        for table in TABLES:
+            await session.execute(
+                text(
+                    f"SELECT setval(pg_get_serial_sequence('{table}', 'id'),"
+                    f" COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM {table}"
+                )
+            )
+
+        await session.commit()
+
+    print(
+        f"Seeded {len(rows.users)} users, {len(rows.spots)} spots, "
+        f"{len(rows.photos)} photos, {len(rows.weekly_windows)} weekly windows, "
+        f"{len(rows.vehicles)} vehicles and {len(rows.bookings)} bookings."
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Seed the demo data.")
+    parser.add_argument(
+        "--reset",
+        action="store_true",
+        help="delete all data in the database before seeding",
+    )
+    parser.add_argument(
+        "--yes",
+        action="store_true",
+        help="do not ask for confirmation with --reset",
+    )
+    args = parser.parse_args()
+
+    async def _main() -> None:
+        try:
+            await run(reset=args.reset, assume_yes=args.yes)
+        finally:
+            await engine.dispose()
+
+    asyncio.run(_main())
+
+
+if __name__ == "__main__":
+    main()

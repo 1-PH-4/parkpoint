@@ -15,8 +15,15 @@ def test_all_tables_are_registered():
     }
 
 
-def test_spot_has_no_capacity_column():
-    assert "capacity" not in Base.metadata.tables["spots"].columns
+def test_spot_description_is_never_null():
+    column = Base.metadata.tables["spots"].columns["description"]
+
+    assert column.nullable is False
+    assert column.server_default is not None
+
+
+def test_spot_city_is_optional():
+    assert Base.metadata.tables["spots"].columns["city"].nullable is True
 
 
 def test_prediction_data_does_not_copy_other_tables():

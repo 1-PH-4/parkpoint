@@ -20,6 +20,9 @@ BOOKING_STATUSES = ("confirmed", "cancelled", "withdrawn")
 
 
 class Booking(Base):
+    # Double booking is blocked by an EXCLUDE constraint, ex_bookings_no_overlap,
+    # created in migration 0001 (autogenerate does not track it). It allows
+    # one confirmed booking per spot at a time, so it assumes capacity 1.
     __tablename__ = "bookings"
     __table_args__ = (
         CheckConstraint("ends_at > starts_at", name="ck_bookings_interval"),
