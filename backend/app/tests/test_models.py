@@ -44,3 +44,17 @@ def test_spot_photos_are_deleted_with_their_spot():
     foreign_key = next(iter(Base.metadata.tables["spot_photos"].foreign_keys))
 
     assert foreign_key.ondelete == "CASCADE"
+
+
+def test_one_off_override_times_follow_the_weekly_window_rule():
+    table = Base.metadata.tables["spot_availability_overrides"]
+    check = next(
+        constraint
+        for constraint in table.constraints
+        if constraint.name == "ck_spot_availability_overrides_times"
+    )
+    text = str(check.sqltext)
+
+    assert "kind = 'blocked' AND start_time IS NULL AND end_time IS NULL" in text
+    assert "start_time <> end_time" in text
+    assert "start_time = '00:00' AND end_time = '00:00'" in text

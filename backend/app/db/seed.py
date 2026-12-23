@@ -4,6 +4,10 @@ Run it from the backend folder, with the virtual environment active:
 
     python -m app.db.seed                 # only works on an empty database
     python -m app.db.seed --reset         # deletes everything first, then seeds
+    python -m app.db.seed --reset --allow-remote  # the same on a non-local database
+
+--reset only runs on a local database (localhost, 127.0.0.1 or ::1) unless
+--allow-remote is given. --yes only skips the confirmation question.
 
 The spots come from app/mock/spots.py, the vehicles and bookings are copied from
 frontend/src/api/mock. Ids are kept the same as in the mock data.
@@ -34,6 +38,9 @@ from app.models import (
 
 DEMO_USER_ID = 1  # customer and owner of the spots in MOCK_OWNER_SPOT_IDS
 OTHER_OWNER_ID = 2  # owner of all the other spots
+
+# The only hosts on which --reset may delete data without --allow-remote.
+LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 
 WEEKDAY_INDEX = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
 
@@ -80,6 +87,22 @@ class SeedRows:
     overrides: list[SpotAvailabilityOverride] = field(default_factory=list)
     vehicles: list[Vehicle] = field(default_factory=list)
     bookings: list[Booking] = field(default_factory=list)
+
+
+def check_reset_allowed(host: str | None, reset: bool, allow_remote: bool) -> str | None:
+    """Return why the run must stop, or None when it may go on.
+
+    Only --reset deletes data, so seeding without it is allowed on any host. A
+    missing host (for example a Unix socket) is not known to be local, so it
+    counts as remote.
+    """
+    if not reset or allow_remote or host in LOCAL_HOSTS:
+        return None
+    return (
+        f"Refusing --reset: the database host is {host!r}, not a local one "
+        f"({', '.join(sorted(LOCAL_HOSTS))}). "
+        "Run again with --allow-remote to delete all data on this database."
+    )
 
 
 def build_rows() -> SeedRows:
@@ -226,9 +249,15 @@ def build_rows() -> SeedRows:
     return rows
 
 
-async def run(reset: bool, assume_yes: bool) -> None:
+async def run(reset: bool, assume_yes: bool, allow_remote: bool = False) -> None:
     url = make_url(settings.DATABASE_URL)
     print(f"Database: {url.host}:{url.port}/{url.database}")
+
+    # Before the first query: nothing may touch a remote database by mistake.
+    refusal = check_reset_allowed(url.host, reset, allow_remote)
+    if refusal is not None:
+        print(refusal)
+        raise SystemExit(1)
 
     async with AsyncSessionLocal() as session:
         user_count = (
@@ -296,11 +325,20 @@ def main() -> None:
         action="store_true",
         help="do not ask for confirmation with --reset",
     )
+    parser.add_argument(
+        "--allow-remote",
+        action="store_true",
+        help="allow --reset on a database that is not on localhost",
+    )
     args = parser.parse_args()
 
     async def _main() -> None:
         try:
-            await run(reset=args.reset, assume_yes=args.yes)
+            await run(
+                reset=args.reset,
+                assume_yes=args.yes,
+                allow_remote=args.allow_remote,
+            )
         finally:
             await engine.dispose()
 

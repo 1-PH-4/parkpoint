@@ -78,7 +78,7 @@ Where does new code go? A route only reads the request, calls a service, and ret
 ## Workflow
 
 - Commands (run inside `backend/` with the `.venv` active): `pip install -r requirements.txt`, `uvicorn app.main:app --reload`, `ruff check .`, `python -m pytest`, `alembic upgrade head`. API docs: http://127.0.0.1:8000/docs
-- CI runs `ruff check .` and `python -m pytest` on every pull request, so both must pass. Render starts the app with `uvicorn app.main:app --host 0.0.0.0 --port $PORT` and runs `alembic upgrade head` on deploy.
+- CI runs `ruff check .` and `python -m pytest` on every pull request, so both must pass. Render starts the app with `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Migrations never run automatically, neither on deploy nor at app startup: run `alembic upgrade head` by hand, first on a copy of the database, then on the shared one.
 - Before saying a task is done: run `ruff check .` and `python -m pytest`, check a changed route on the `/docs` page, and report what you checked. If you changed a model, confirm that the migration exists and `alembic upgrade head` works.
 - Changes to models and migrations need review from the database owner, changes to `ml/` from the AI owner.
 - Git and PR rules are in the root `../CLAUDE.md`.

@@ -152,7 +152,9 @@ class SpotAvailabilityOverride(Base):
         CheckConstraint(
             "(kind = 'blocked' AND start_time IS NULL AND end_time IS NULL)"
             " OR (kind = 'one_off' AND start_time IS NOT NULL"
-            " AND end_time IS NOT NULL)",
+            " AND end_time IS NOT NULL"
+            " AND (start_time <> end_time"
+            " OR (start_time = '00:00' AND end_time = '00:00')))",
             name="ck_spot_availability_overrides_times",
         ),
     )
@@ -165,5 +167,8 @@ class SpotAvailabilityOverride(Base):
     # blocked: the regular window of that day is off.
     # one_off: a one-time window on a day without a regular one.
     kind: Mapped[str] = mapped_column(String)
+    # Only for one_off, local time like the weekly windows: end_time < start_time
+    # means after midnight, 00:00 to 00:00 means the whole day, other equal
+    # times are not allowed. Both are NULL for blocked.
     start_time: Mapped[dt.time | None] = mapped_column(Time, default=None)
     end_time: Mapped[dt.time | None] = mapped_column(Time, default=None)
