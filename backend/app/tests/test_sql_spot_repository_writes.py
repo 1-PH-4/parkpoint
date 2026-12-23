@@ -495,3 +495,31 @@ def test_failed_request_leaves_nothing_behind_in_db_mode(sql_database_url, monke
 
     assert response.status_code == 500
     assert asyncio.run(count()) == 0
+
+
+def test_prices_are_stored_exactly_and_finer_ones_refused_in_db_mode(sql_database_url, monkeypatch):
+    """Reviewer case: 0.004 used to reach the database, round to 0.00 and fail with 500."""
+    from app.main import app
+
+    asyncio.run(_load(sql_database_url))
+    use_db_mode(monkeypatch, sql_database_url)
+
+    with TestClient(app) as client:
+        too_fine = client.patch(f"/api/spots/{TEST_SPOT_ID}", json={"price": 0.004})
+        rounded = client.patch(f"/api/spots/{TEST_SPOT_ID}", json={"price": 1.255})
+        exact = client.patch(f"/api/spots/{TEST_SPOT_ID}", json={"price": 1.25})
+
+    async def stored_price():
+        engine = create_test_engine(sql_database_url)
+        try:
+            async with AsyncSession(engine) as session:
+                return await session.scalar(
+                    select(SpotRow.price_per_hour).where(SpotRow.id == TEST_SPOT_ID)
+                )
+        finally:
+            await engine.dispose()
+
+    assert too_fine.status_code == rounded.status_code == 422
+    assert exact.status_code == 200 and exact.json()["price"] == 1.25
+    assert str(asyncio.run(stored_price())) == "1.25"
+
