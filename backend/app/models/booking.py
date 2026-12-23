@@ -22,9 +22,16 @@ BOOKING_STATUSES = ("confirmed", "cancelled", "withdrawn")
 class Booking(Base):
     # The database does not stop overbooking: a spot holds spots.capacity cars,
     # and an exclusion constraint cannot count to N. The backend must:
-    # - create a booking only in one transaction that locks the spot row
-    #   (SELECT ... FOR UPDATE), counts the confirmed bookings overlapping each
-    #   30-minute slot and inserts only if every slot stays below capacity;
+    # - do every action that changes what can be booked in one transaction
+    #   that first locks the spot row (SELECT ... FOR UPDATE):
+    #   * creating a booking: count the confirmed bookings overlapping each
+    #     30-minute slot and insert only if every slot stays below capacity;
+    #   * deleting a spot: refuse while a confirmed booking has not ended;
+    #   * pausing a spot: confirmed bookings stay, pausing never cancels them;
+    #   * lowering capacity: refuse if confirmed overlapping bookings would
+    #     exceed the new capacity;
+    #   * blocking an availability window: refuse if it covers a confirmed
+    #     booking;
     # - have no other code path that inserts bookings (the seed fills an empty
     #   database only).
     # Planned test, once CI has a PostGIS container: two simultaneous bookings

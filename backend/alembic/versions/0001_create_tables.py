@@ -24,6 +24,7 @@ TABLES = (
     "spot_availability_overrides",
     "vehicles",
     "bookings",
+    "notifications",
     "parking_prediction_data",
 )
 
@@ -41,13 +42,34 @@ def upgrade() -> None:
         sa.Column("email", sa.String(), nullable=False),
         sa.Column("phone", sa.String(), nullable=True),
         sa.Column("photo_url", sa.String(), nullable=True),
+        # Account-wide, saved when the owner registration is completed.
+        sa.Column("provider_type", sa.String(), nullable=True),
+        sa.Column(
+            "owner_registration_completed_at",
+            sa.DateTime(timezone=True),
+            nullable=True,
+        ),
         sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
             server_default=sa.text("now()"),
             nullable=False,
         ),
-        sa.UniqueConstraint("email"),
+        sa.CheckConstraint(
+            "provider_type IN ('business', 'private')",
+            name="ck_users_provider_type",
+        ),
+        sa.CheckConstraint(
+            "owner_registration_completed_at IS NULL OR provider_type IS NOT NULL",
+            name="ck_users_registration_provider_type",
+        ),
+    )
+    # Emails are unique without regard to case.
+    op.create_index(
+        "uq_users_email_lower",
+        "users",
+        [sa.text("lower(email)")],
+        unique=True,
     )
 
     op.create_table(
@@ -320,6 +342,38 @@ def upgrade() -> None:
     )
 
     op.create_table(
+        "notifications",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column(
+            "user_id",
+            sa.Integer(),
+            sa.ForeignKey("users.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
+        # Plain text without a CHECK, because the values keep changing.
+        sa.Column("kind", sa.String(), nullable=False),
+        sa.Column("title", sa.String(), nullable=False),
+        sa.Column("body", sa.String(), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.Column(
+            "is_read",
+            sa.Boolean(),
+            server_default=sa.false(),
+            nullable=False,
+        ),
+    )
+    op.create_index(
+        "ix_notifications_user_id_created_at",
+        "notifications",
+        ["user_id", "created_at"],
+    )
+
+    op.create_table(
         "parking_prediction_data",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column(
@@ -360,10 +414,15 @@ def upgrade() -> None:
     # from reading secret columns such as address and entry_code.
     for table in TABLES:
         op.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
+    # Alembic creates alembic_version just before this migration, in the same
+    # transaction. Without RLS, anyone with the public key could change which
+    # migrations count as applied.
+    op.execute("ALTER TABLE alembic_version ENABLE ROW LEVEL SECURITY")
 
 
 def downgrade() -> None:
     op.drop_table("parking_prediction_data")
+    op.drop_table("notifications")
     op.drop_table("bookings")
     op.drop_table("vehicles")
     op.drop_table("spot_availability_overrides")

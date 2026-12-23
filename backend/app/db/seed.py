@@ -43,7 +43,12 @@ from app.models import (
 
 DEMO_USER_ID = 1  # customer and owner of the spots in MOCK_OWNER_SPOT_IDS
 # Users 2 to 4 are the customers of the demo owner's reservations (app/mock/customers.py).
-OTHER_OWNER_ID = 5  # owner of all the other spots
+# A spot's provider type comes from its owner, so the other spots need one
+# private and one business owner.
+PRIVATE_OWNER_ID = 5  # Marta, owner of the other private spots
+BUSINESS_OWNER_ID = 6  # owner of the business spots
+# The demo owner's listings are private (app/mock/spots.py, frontend ownerSpots.js).
+DEMO_OWNER_PROVIDER_TYPE = "private"
 
 # The mock customers have only a first name and a phone; the database also needs these.
 _CUSTOMER_DETAILS = {
@@ -65,6 +70,7 @@ WEEKDAY_INDEX = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "su
 TABLES = (
     "parking_prediction_data",
     "bookings",
+    "notifications",
     "vehicles",
     "spot_availability_overrides",
     "spot_weekly_windows",
@@ -141,17 +147,36 @@ def build_rows(now: dt.datetime | None = None) -> SeedRows:
         )
         for user_id, contact in sorted(MOCK_CUSTOMERS.items())
     ]
-    rows.users.append(
+    # Owners have a completed registration, so their spots can be active.
+    demo_owner = rows.users[DEMO_USER_ID - 1]
+    demo_owner.provider_type = DEMO_OWNER_PROVIDER_TYPE
+    demo_owner.owner_registration_completed_at = current_time
+    rows.users += [
         User(
-            id=OTHER_OWNER_ID,
+            id=PRIVATE_OWNER_ID,
             first_name="Marta",
             last_name="Parkovacia",
             email="marta.parkovacia@example.com",
-        )
-    )
+            provider_type="private",
+            owner_registration_completed_at=current_time,
+        ),
+        User(
+            id=BUSINESS_OWNER_ID,
+            first_name="Róbert",
+            last_name="Garážnik",
+            email="robert.garaznik@example.com",
+            provider_type="business",
+            owner_registration_completed_at=current_time,
+        ),
+    ]
+    owner_by_provider_type = {"private": PRIVATE_OWNER_ID, "business": BUSINESS_OWNER_ID}
 
     for mock in MOCK_SPOTS:
-        owner_id = DEMO_USER_ID if mock.id in MOCK_OWNER_SPOT_IDS else OTHER_OWNER_ID
+        owner_id = (
+            DEMO_USER_ID
+            if mock.id in MOCK_OWNER_SPOT_IDS
+            else owner_by_provider_type[mock.provider_type]
+        )
         rows.spots.append(
             Spot(
                 id=mock.id,

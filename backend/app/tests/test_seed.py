@@ -4,7 +4,14 @@ import datetime as dt
 import pytest
 
 from app.db import seed
-from app.db.seed import MAX_CAPACITY, OTHER_OWNER_ID, build_rows, check_reset_allowed
+from app.db.seed import (
+    BUSINESS_OWNER_ID,
+    DEMO_USER_ID,
+    MAX_CAPACITY,
+    PRIVATE_OWNER_ID,
+    build_rows,
+    check_reset_allowed,
+)
 from app.mock.customers import MOCK_CUSTOMERS
 from app.mock.reservations import demo_owner_reservations
 from app.mock.spots import MOCK_OWNER_SPOT_IDS, MOCK_SPOTS
@@ -149,10 +156,37 @@ def test_seed_users_match_the_backend_mock_customers():
             contact.first_name,
             contact.phone,
         )
-    assert users[OTHER_OWNER_ID].first_name == "Marta"
+    assert users[PRIVATE_OWNER_ID].first_name == "Marta"
     assert {spot.owner_id for spot in rows.spots if spot.id not in MOCK_OWNER_SPOT_IDS} == {
-        OTHER_OWNER_ID
+        PRIVATE_OWNER_ID,
+        BUSINESS_OWNER_ID,
     }
+
+
+def test_seed_spot_provider_type_comes_from_its_owner():
+    rows = build_rows()
+    users = {user.id: user for user in rows.users}
+    spots = {spot.id: spot for spot in rows.spots}
+
+    for mock in MOCK_SPOTS:
+        owner = users[spots[mock.id].owner_id]
+        assert owner.provider_type == mock.provider_type, f"spot {mock.id}"
+        assert owner.owner_registration_completed_at is not None
+
+
+def test_seed_only_owners_have_a_provider_type():
+    rows = build_rows()
+    owners = {spot.owner_id for spot in rows.spots}
+
+    for user in rows.users:
+        assert (user.provider_type is not None) == (user.id in owners), user.id
+    assert DEMO_USER_ID in owners
+
+
+def test_seed_emails_are_unique_without_regard_to_case():
+    emails = [user.email.lower() for user in build_rows().users]
+
+    assert len(emails) == len(set(emails))
 
 
 def test_seed_has_the_demo_owner_reservations():
