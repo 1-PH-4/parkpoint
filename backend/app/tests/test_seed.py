@@ -1,10 +1,13 @@
 import asyncio
-from itertools import pairwise
+import datetime as dt
 
 import pytest
 
 from app.db import seed
-from app.db.seed import build_rows, check_reset_allowed
+from app.db.seed import MAX_CAPACITY, OTHER_OWNER_ID, build_rows, check_reset_allowed
+from app.mock.customers import MOCK_CUSTOMERS
+from app.mock.reservations import demo_owner_reservations
+from app.mock.spots import MOCK_OWNER_SPOT_IDS, MOCK_SPOTS
 
 
 def test_seed_ids_are_unique():
@@ -27,7 +30,8 @@ def test_seed_rows_point_to_existing_rows():
     assert {vehicle.user_id for vehicle in rows.vehicles} <= user_ids
     assert {booking.spot_id for booking in rows.bookings} <= spot_ids
     assert {booking.customer_id for booking in rows.bookings} <= user_ids
-    assert {booking.vehicle_id for booking in rows.bookings} <= vehicle_ids
+    # vehicle_id may be NULL: the demo owner's customers have no vehicles stored.
+    assert {booking.vehicle_id for booking in rows.bookings} - {None} <= vehicle_ids
 
 
 def test_seed_has_one_weekly_window_per_spot_and_day():
@@ -45,16 +49,33 @@ def test_seed_has_at_most_three_photos_per_spot():
     assert all(1 <= position <= 3 for _, position in pairs)
 
 
-def test_seed_confirmed_bookings_do_not_overlap():
-    rows = build_rows()
-    confirmed = sorted(
-        (booking for booking in rows.bookings if booking.status == "confirmed"),
-        key=lambda booking: (booking.spot_id, booking.starts_at),
-    )
+# The seed time moves the demo reservations, so check a few different days.
+SEED_TIMES = [
+    dt.datetime(2026, 12, 14, 9, 11, tzinfo=dt.UTC),
+    dt.datetime(2026, 12, 23, 12, 0, tzinfo=dt.UTC),
+    dt.datetime(2027, 3, 1, 0, 30, tzinfo=dt.UTC),
+    dt.datetime(2027, 6, 15, 18, 0, tzinfo=dt.UTC),
+]
 
-    for previous, current in pairwise(confirmed):
-        if previous.spot_id == current.spot_id:
-            assert previous.ends_at <= current.starts_at
+
+@pytest.mark.parametrize("now", SEED_TIMES)
+def test_seed_confirmed_bookings_stay_within_capacity(now):
+    # The database no longer stops overbooking, so the seed must not create it.
+    rows = build_rows(now)
+    capacity = {spot.id: spot.capacity for spot in rows.spots}
+    events: dict[int, list[tuple[dt.datetime, int]]] = {}
+    for booking in rows.bookings:
+        if booking.status == "confirmed":
+            # A booking ending when another starts does not overlap it: -1 sorts first.
+            events.setdefault(booking.spot_id, []).extend(
+                [(booking.starts_at, 1), (booking.ends_at, -1)]
+            )
+
+    for spot_id, spot_events in events.items():
+        parked = 0
+        for _, change in sorted(spot_events):
+            parked += change
+            assert parked <= capacity[spot_id], f"spot {spot_id} is overbooked"
 
 
 def test_seed_has_one_default_vehicle():
@@ -63,8 +84,9 @@ def test_seed_has_one_default_vehicle():
     assert sum(vehicle.is_default for vehicle in rows.vehicles) == 1
 
 
-def test_seed_customers_do_not_book_their_own_spots():
-    rows = build_rows()
+@pytest.mark.parametrize("now", SEED_TIMES)
+def test_seed_customers_do_not_book_their_own_spots(now):
+    rows = build_rows(now)
     owner_by_spot = {spot.id: spot.owner_id for spot in rows.spots}
     own_spot_bookings = [
         (booking.id, booking.spot_id)
@@ -116,3 +138,46 @@ def test_refused_reset_exits_before_any_query(monkeypatch, capsys):
 
     assert exit_info.value.code == 1
     assert "--allow-remote" in capsys.readouterr().out
+
+
+def test_seed_users_match_the_backend_mock_customers():
+    rows = build_rows()
+    users = {user.id: user for user in rows.users}
+
+    for user_id, contact in MOCK_CUSTOMERS.items():
+        assert (users[user_id].first_name, users[user_id].phone) == (
+            contact.first_name,
+            contact.phone,
+        )
+    assert users[OTHER_OWNER_ID].first_name == "Marta"
+    assert {spot.owner_id for spot in rows.spots if spot.id not in MOCK_OWNER_SPOT_IDS} == {
+        OTHER_OWNER_ID
+    }
+
+
+def test_seed_has_the_demo_owner_reservations():
+    now = SEED_TIMES[1]
+    rows = build_rows(now)
+    demo = demo_owner_reservations(MOCK_SPOTS, MOCK_OWNER_SPOT_IDS, now)
+    seeded = [booking for booking in rows.bookings if booking.reference.startswith("PP-DEMO-")]
+
+    assert len(seeded) == len(demo) > 0
+    assert {booking.spot_id for booking in seeded} <= set(MOCK_OWNER_SPOT_IDS)
+    assert all(booking.customer_id in {2, 3, 4} for booking in seeded)
+    assert all(booking.spot_price + booking.platform_fee == booking.amount for booking in seeded)
+
+
+def test_seed_copies_capacity_and_city_from_the_mock_spots():
+    rows = build_rows()
+    spots = {spot.id: spot for spot in rows.spots}
+
+    for mock in MOCK_SPOTS:
+        assert spots[mock.id].city == mock.city
+        assert spots[mock.id].capacity == min(mock.capacity, MAX_CAPACITY)
+    assert spots[11].city == "Margecany"
+
+
+def test_seed_capacities_fit_the_database_check():
+    # ck_spots_capacity: capacity BETWEEN 1 AND 10.
+    assert all(1 <= spot.capacity <= 10 for spot in build_rows().spots)
+

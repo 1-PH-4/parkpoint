@@ -20,9 +20,15 @@ BOOKING_STATUSES = ("confirmed", "cancelled", "withdrawn")
 
 
 class Booking(Base):
-    # Double booking is blocked by an EXCLUDE constraint, ex_bookings_no_overlap,
-    # created in migration 0001 (autogenerate does not track it). It allows
-    # one confirmed booking per spot at a time, so it assumes capacity 1.
+    # The database does not stop overbooking: a spot holds spots.capacity cars,
+    # and an exclusion constraint cannot count to N. The backend must:
+    # - create a booking only in one transaction that locks the spot row
+    #   (SELECT ... FOR UPDATE), counts the confirmed bookings overlapping each
+    #   30-minute slot and inserts only if every slot stays below capacity;
+    # - have no other code path that inserts bookings (the seed fills an empty
+    #   database only).
+    # Planned test, once CI has a PostGIS container: two simultaneous bookings
+    # for the last free place, exactly one succeeds.
     __tablename__ = "bookings"
     __table_args__ = (
         CheckConstraint("ends_at > starts_at", name="ck_bookings_interval"),

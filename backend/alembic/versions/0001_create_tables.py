@@ -32,9 +32,6 @@ def upgrade() -> None:
     # On Supabase, enable PostGIS in Dashboard -> Database -> Extensions first.
     # Then this line does nothing.
     op.execute("CREATE EXTENSION IF NOT EXISTS postgis")
-    # Needed for the no-overlap constraint on bookings (spot_id with =).
-    # On Supabase, enable it in Dashboard -> Database -> Extensions as well.
-    op.execute("CREATE EXTENSION IF NOT EXISTS btree_gist")
 
     op.create_table(
         "users",
@@ -69,6 +66,13 @@ def upgrade() -> None:
         sa.Column("spot_type", sa.String(), nullable=False),
         sa.Column("entry_method", sa.String(), nullable=False),
         sa.Column("max_vehicle_height_cm", sa.Integer(), nullable=True),
+        # How many cars can park at the same time (see the bookings table).
+        sa.Column(
+            "capacity",
+            sa.SmallInteger(),
+            server_default="1",
+            nullable=False,
+        ),
         sa.Column(
             "description",
             sa.String(length=200),
@@ -78,6 +82,8 @@ def upgrade() -> None:
         sa.Column("entry_code", sa.String(), nullable=True),
         sa.Column("price_per_hour", sa.Numeric(8, 2), nullable=False),
         sa.Column("status", sa.String(), server_default="active", nullable=False),
+        # Set when the owner deletes the listing; the row stays for past bookings.
+        sa.Column("deleted_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
@@ -108,13 +114,16 @@ def upgrade() -> None:
             "max_vehicle_height_cm IS NULL OR max_vehicle_height_cm > 0",
             name="ck_spots_max_vehicle_height_cm",
         ),
+        sa.CheckConstraint("capacity BETWEEN 1 AND 10", name="ck_spots_capacity"),
     )
     op.create_index("ix_spots_owner_id", "spots", ["owner_id"])
+    # Nearby search only looks at spots that are not deleted.
     op.create_index(
         "idx_spots_location",
         "spots",
         ["location"],
         postgresql_using="gist",
+        postgresql_where=sa.text("deleted_at IS NULL"),
     )
 
     op.create_table(
@@ -300,14 +309,9 @@ def upgrade() -> None:
             name="ck_bookings_amounts",
         ),
     )
-    # One confirmed booking per spot at a time. The range is [starts_at,
-    # ends_at), so a booking may start exactly when the previous one ends.
-    op.execute(
-        "ALTER TABLE bookings ADD CONSTRAINT ex_bookings_no_overlap"
-        " EXCLUDE USING gist"
-        " (spot_id WITH =, tstzrange(starts_at, ends_at) WITH &&)"
-        " WHERE (status = 'confirmed')"
-    )
+    # No overlap constraint: a spot holds spots.capacity cars, which an
+    # exclusion constraint cannot count. The backend enforces it when it
+    # creates a booking (see the comment on the Booking model).
     op.create_index("ix_bookings_customer_id", "bookings", ["customer_id"])
     op.create_index(
         "ix_bookings_spot_id_starts_at",

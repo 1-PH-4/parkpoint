@@ -9,8 +9,11 @@ Run it from the backend folder, with the virtual environment active:
 --reset only runs on a local database (localhost, 127.0.0.1 or ::1) unless
 --allow-remote is given. --yes only skips the confirmation question.
 
-The spots come from app/mock/spots.py, the vehicles and bookings are copied from
-frontend/src/api/mock. Ids are kept the same as in the mock data.
+The spots come from app/mock/spots.py and the users from app/mock/customers.py.
+The vehicles and bookings 1 to 8 are copied from frontend/src/api/mock. Bookings
+from 9 on are the demo reservations at the demo owner's spots from
+app/mock/reservations.py, placed around the time the seed runs, so the owner
+overview has data. Ids are kept the same as in the mock data.
 """
 
 import argparse
@@ -25,6 +28,8 @@ from sqlalchemy.engine import make_url
 
 from app.core.config import settings
 from app.db.session import AsyncSessionLocal, engine
+from app.mock.customers import MOCK_CUSTOMERS
+from app.mock.reservations import demo_owner_reservations
 from app.mock.spots import MOCK_OWNER_SPOT_IDS, MOCK_SPOTS
 from app.models import (
     Booking,
@@ -37,10 +42,22 @@ from app.models import (
 )
 
 DEMO_USER_ID = 1  # customer and owner of the spots in MOCK_OWNER_SPOT_IDS
-OTHER_OWNER_ID = 2  # owner of all the other spots
+# Users 2 to 4 are the customers of the demo owner's reservations (app/mock/customers.py).
+OTHER_OWNER_ID = 5  # owner of all the other spots
+
+# The mock customers have only a first name and a phone; the database also needs these.
+_CUSTOMER_DETAILS = {
+    1: ("Drevený", "dano.drevo@example.com", "/mock-images/user-profile.jpg"),
+    2: ("Kováč", "marek.kovac@example.com", None),
+    3: ("Horváthová", "jana.horvathova@example.com", None),
+    4: ("Novák", "peter.novak@example.com", None),
+}
 
 # The only hosts on which --reset may delete data without --allow-remote.
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+
+# spots.capacity allows 1 to 10, the same as the API. Mock spot 21 has 67.
+MAX_CAPACITY = 10
 
 WEEKDAY_INDEX = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
 
@@ -105,26 +122,33 @@ def check_reset_allowed(host: str | None, reset: bool, allow_remote: bool) -> st
     )
 
 
-def build_rows() -> SeedRows:
-    """Build all rows in memory. Nothing here touches the database."""
+def build_rows(now: dt.datetime | None = None) -> SeedRows:
+    """Build all rows in memory. Nothing here touches the database.
+
+    `now` places the demo owner's reservations; it defaults to the current time.
+    """
     rows = SeedRows()
+    current_time = now or dt.datetime.now(dt.UTC)
 
     rows.users = [
         User(
-            id=DEMO_USER_ID,
-            first_name="Daniel",
-            last_name="Drevený",
-            email="dano.drevo@example.com",
-            phone="+421 900 123 456",
-            photo_url="/mock-images/user-profile.jpg",
-        ),
+            id=user_id,
+            first_name=contact.first_name,
+            last_name=_CUSTOMER_DETAILS[user_id][0],
+            email=_CUSTOMER_DETAILS[user_id][1],
+            phone=contact.phone,
+            photo_url=_CUSTOMER_DETAILS[user_id][2],
+        )
+        for user_id, contact in sorted(MOCK_CUSTOMERS.items())
+    ]
+    rows.users.append(
         User(
             id=OTHER_OWNER_ID,
             first_name="Marta",
             last_name="Parkovacia",
             email="marta.parkovacia@example.com",
-        ),
-    ]
+        )
+    )
 
     for mock in MOCK_SPOTS:
         owner_id = DEMO_USER_ID if mock.id in MOCK_OWNER_SPOT_IDS else OTHER_OWNER_ID
@@ -134,6 +158,7 @@ def build_rows() -> SeedRows:
                 owner_id=owner_id,
                 name=mock.name,
                 district=mock.district,
+                city=mock.city,
                 address=mock.address,
                 location=WKTElement(
                     f"POINT({mock.longitude} {mock.latitude})",
@@ -142,6 +167,7 @@ def build_rows() -> SeedRows:
                 spot_type=mock.spot_type,
                 entry_method=mock.entry_method,
                 max_vehicle_height_cm=mock.max_vehicle_height_cm,
+                capacity=min(mock.capacity, MAX_CAPACITY),
                 description=mock.description[:200],
                 entry_code=mock.entry_code,
                 price_per_hour=Decimal(str(mock.price)),
@@ -243,6 +269,38 @@ def build_rows() -> SeedRows:
                 if status == "cancelled"
                 else None,
                 created_at=paid_at,
+            )
+        )
+
+    first_demo_id = max(booking_id for booking_id, *_ in MOCK_BOOKINGS) + 1
+    for offset, reservation in enumerate(
+        demo_owner_reservations(MOCK_SPOTS, MOCK_OWNER_SPOT_IDS, current_time)
+    ):
+        spot_price = Decimal(str(reservation.owner_earnings))
+        amount = Decimal(str(reservation.amount))
+        rows.bookings.append(
+            Booking(
+                id=first_demo_id + offset,
+                reference=f"PP-DEMO-{offset + 1:04d}",
+                attempt_id=reservation.attempt_id,
+                spot_id=reservation.spot_id,
+                customer_id=reservation.customer_id,
+                # The demo customers have no vehicles in the database, only the plate.
+                vehicle_id=None,
+                vehicle_name=None,
+                vehicle_plate=reservation.vehicle_plate,
+                starts_at=reservation.starts_at,
+                ends_at=reservation.ends_at,
+                spot_price=spot_price,
+                platform_fee=amount - spot_price,
+                vat=Decimal("0.00"),
+                amount=amount,
+                status="confirmed",
+                paid_at=reservation.paid_at,
+                paid_late=reservation.paid_late,
+                entry_code_released=False,
+                cancelled_at=None,
+                created_at=reservation.paid_at,
             )
         )
 

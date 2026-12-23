@@ -7,12 +7,14 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Index,
     Numeric,
     SmallInteger,
     String,
     Time,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -50,6 +52,14 @@ class Spot(Base):
             "max_vehicle_height_cm IS NULL OR max_vehicle_height_cm > 0",
             name="ck_spots_max_vehicle_height_cm",
         ),
+        CheckConstraint("capacity BETWEEN 1 AND 10", name="ck_spots_capacity"),
+        # Nearby search only looks at spots that are not deleted.
+        Index(
+            "idx_spots_location",
+            "location",
+            postgresql_using="gist",
+            postgresql_where=text("deleted_at IS NULL"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -61,16 +71,28 @@ class Spot(Base):
     # Secret until payment.
     address: Mapped[str] = mapped_column(String)
     # The exact position is public: it is the pin on the map.
-    location: Mapped[WKBElement] = mapped_column(Geography("POINT", srid=4326))
+    location: Mapped[WKBElement] = mapped_column(
+        Geography("POINT", srid=4326, spatial_index=False),
+    )
     spot_type: Mapped[str] = mapped_column(String)
     entry_method: Mapped[str] = mapped_column(String)
     max_vehicle_height_cm: Mapped[int | None] = mapped_column(default=None)
+    # How many cars can park at the same time. The database does not stop
+    # overbooking; see the comment on Booking for the rule.
+    capacity: Mapped[int] = mapped_column(SmallInteger, server_default="1")
     # Secret until payment. Empty string is allowed, NULL is not.
     description: Mapped[str] = mapped_column(String(200), server_default="")
     # Secret until released, never part of any response schema.
     entry_code: Mapped[str | None] = mapped_column(String, default=None)
     price_per_hour: Mapped[Decimal] = mapped_column(Numeric(8, 2))
     status: Mapped[str] = mapped_column(String, server_default="active")
+    # Set when the owner deletes the listing. The row stays for past bookings.
+    # Every query for spots filters on deleted_at IS NULL, except views of past
+    # bookings.
+    deleted_at: Mapped[dt.datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        default=None,
+    )
     created_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

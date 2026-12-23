@@ -72,6 +72,9 @@ Where does new code go? A route only reads the request, calls a service, and ret
 - Prices are `Numeric(8, 2)` in the database.
 - Local database: Docker Compose service `db` (`docker compose up -d db` from the repo root). Never run `docker compose down -v` or delete data without asking first.
 - `app/db/seed.py` fills the database with demo spots, so everyone's map has data.
+- Bookings and capacity: `spots.capacity` is 1 to 10 (NOT NULL, default 1). The database does not stop overbooking, because an exclusion constraint cannot count to N. The only code that creates a booking does it in one transaction: lock the spot row with `SELECT ... FOR UPDATE`, count the confirmed bookings overlapping each 30-minute slot, and insert only if every slot stays below capacity. No other code path inserts bookings (the seed fills an empty database only). Planned test, once CI has a PostGIS container: two simultaneous bookings for the last free place, exactly one succeeds.
+- Deleted spots: `spots.deleted_at` is set instead of deleting the row, so past bookings keep their spot. Every query for spots filters on `deleted_at IS NULL`, except views of past bookings; the location index is partial on the same condition. A spot cannot be deleted while a confirmed booking has not ended, and a deleted spot cannot be booked, so its address and entry code never reach anyone new.
+- The seed's users 1 to 4 are the same people as `app/mock/customers.py` (user 5 owns the spots that are not the demo owner's), and it also seeds the demo owner reservations from `app/mock/reservations.py`, placed around the time it runs.
 
 ## AI (price suggestion only)
 
