@@ -412,3 +412,37 @@ def test_create_spot_rejects_description_over_spec_limit() -> None:
         response = client.post("/api/spots", json=payload)
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("price", [0.004, 1.255, 2.0001])
+def test_prices_finer_than_cents_are_refused(price) -> None:
+    repository = MemorySpotRepository()
+    app.dependency_overrides[get_spot_repository] = lambda: repository
+    try:
+        with TestClient(app) as client:
+            created = client.post("/api/spots", json=_payload() | {"price": price})
+            updated = client.patch("/api/spots/1", json={"price": price})
+    finally:
+        app.dependency_overrides.pop(get_spot_repository, None)
+
+    assert created.status_code == 422
+    assert updated.status_code == 422
+    assert "2 decimal places" in created.text
+
+
+@pytest.mark.parametrize("price", [0.01, 1.25, 2.5, 100])
+def test_prices_in_whole_cents_are_accepted(price) -> None:
+    repository = MemorySpotRepository()
+    app.dependency_overrides[get_spot_repository] = lambda: repository
+    try:
+        with TestClient(app) as client:
+            created = client.post("/api/spots", json=_payload() | {"price": price})
+            updated = client.patch("/api/spots/1", json={"price": price})
+    finally:
+        app.dependency_overrides.pop(get_spot_repository, None)
+
+    assert created.status_code == 201
+    assert created.json()["price"] == price
+    assert updated.status_code == 200
+    assert updated.json()["price"] == price
+

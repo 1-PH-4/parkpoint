@@ -9,17 +9,22 @@ class OwnerSpotNotFound(Exception):
     pass
 
 
+async def lock_owner_spot(repository: SpotRepository, spot_id: int) -> Spot:
+    """One of the demo owner's listings, locked for the rest of the transaction."""
+    spot = await repository.get_by_id_for_update(spot_id)
+    if spot is None or spot.deleted:
+        raise OwnerSpotNotFound
+    if spot_id not in {owner_spot.id for owner_spot in await repository.get_owner_spots()}:
+        raise OwnerSpotNotFound
+    return spot
+
+
 async def update_spot_status(
     repository: SpotRepository,
     spot_id: int,
     status: OwnerEditableSpotStatus,
 ) -> Spot:
-    spot = next(
-        (item for item in await repository.get_owner_spots() if item.id == spot_id),
-        None,
-    )
-    if spot is None:
-        raise OwnerSpotNotFound
+    spot = await lock_owner_spot(repository, spot_id)
 
     if status == "active" and not await repository.is_owner_registration_complete():
         raise OwnerRegistrationIncomplete

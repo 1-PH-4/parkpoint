@@ -25,6 +25,7 @@ from app.tests.sql_helpers import (
     check_test_database_url,
     create_test_engine,
     load_test_data,
+    use_db_mode,
 )
 
 NOW = dt.datetime(2026, 12, 16, 9, 0, tzinfo=dt.UTC)
@@ -324,13 +325,6 @@ async def test_notifications_are_newest_first_and_per_customer(repository):
     assert await repository.get_notifications(3) == []
 
 
-async def test_write_side_is_not_implemented_yet(repository):
-    with pytest.raises(NotImplementedError, match="read-only"):
-        await repository.save(SPOTS[1])
-    with pytest.raises(NotImplementedError, match="read-only"):
-        await repository.mark_notification_read(1, 1, True)
-
-
 # Releasing entry codes
 
 
@@ -398,22 +392,13 @@ async def test_parallel_code_releases_notify_once(sql_database_url):
 def test_db_mode_commits_each_request_before_answering(sql_database_url, monkeypatch):
     """GET /api/notifications releases a due code; the notification it writes is
     committed, so the next request sees it."""
-    from app.api import deps
-    from app.core.config import settings
     from app.main import app
 
     now = dt.datetime.now(dt.UTC)
     reservation = _reservation(CODE_SPOT_ID, now + dt.timedelta(minutes=2))
     asyncio.run(load_test_data(sql_database_url, reservations=[reservation]))
 
-    def sessions() -> AsyncSession:
-        """A session per request on the test database, like AsyncSessionLocal."""
-        return _DisposingSession(create_test_engine(sql_database_url))
-
-    monkeypatch.setattr(settings, "DATA_SOURCE", "db")
-    monkeypatch.setattr(deps, "AsyncSessionLocal", sessions)
-    # The background release would use the real DATABASE_URL.
-    monkeypatch.setattr("app.main._release_in_database", _no_release)
+    use_db_mode(monkeypatch, sql_database_url)
 
     with TestClient(app) as client:
         first = client.get("/api/notifications")
@@ -436,17 +421,3 @@ def test_db_mode_commits_each_request_before_answering(sql_database_url, monkeyp
             await engine.dispose()
 
     assert asyncio.run(count()) == 1
-
-
-async def _no_release(now) -> None:
-    return None
-
-
-class _DisposingSession(AsyncSession):
-    def __init__(self, engine):
-        super().__init__(engine, expire_on_commit=False)
-        self._engine = engine
-
-    async def close(self) -> None:
-        await super().close()
-        await self._engine.dispose()

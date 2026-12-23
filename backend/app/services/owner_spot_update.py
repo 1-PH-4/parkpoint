@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from app.domain.spot import Spot
 from app.repositories.spots import SpotRepository
 from app.schemas.spot_creation import OwnerSpotUpdate
-from app.services.spot_status import OwnerSpotNotFound
+from app.services.spot_status import lock_owner_spot
 
 
 class OwnerSpotUpdateInvalid(Exception):
@@ -17,13 +17,11 @@ async def update_owner_spot(
     payload: OwnerSpotUpdate,
 ) -> Spot:
     now = datetime.now(UTC)
+    # The spot first, then its bookings (the code release), like every other
+    # action that locks a spot; the other order could deadlock with a cancellation.
+    await lock_owner_spot(repository, spot_id)
     await repository.release_due_entry_codes(now)
-    spot = next(
-        (item for item in await repository.get_owner_spots() if item.id == spot_id),
-        None,
-    )
-    if spot is None:
-        raise OwnerSpotNotFound
+    spot = await repository.get_by_id_for_update(spot_id)
 
     fields = payload.model_fields_set
     entry_code = payload.entry_code if "entry_code" in fields else spot.entry_code

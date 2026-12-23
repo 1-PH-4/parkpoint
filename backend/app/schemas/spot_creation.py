@@ -1,7 +1,15 @@
 from datetime import time
+from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_serializer,
+    model_validator,
+)
 
 from app.domain.spot import (
     EntryMethod,
@@ -32,6 +40,18 @@ class WeeklyWindowCreate(BaseModel):
 
 
 PhotoReference = Annotated[str, Field(min_length=1, max_length=1_500_000)]
+
+
+def _whole_cents(price: float) -> float:
+    # The database stores Numeric(8, 2): more decimals would be rounded silently,
+    # and 0.004 would become 0.00, which the price CHECK refuses.
+    if Decimal(str(price)).as_tuple().exponent < -2:
+        raise ValueError("Price must have at most 2 decimal places")
+    return price
+
+
+# Euros per hour, in whole cents, as stored in spots.price_per_hour.
+Price = Annotated[float, Field(gt=0, le=100), AfterValidator(_whole_cents)]
 
 
 class SpotStatusUpdate(BaseModel):
@@ -81,7 +101,7 @@ class SpotCreate(BaseModel):
     entry_code: str | None = Field(default=None, min_length=1, max_length=100)
     # Optional: "" when the owner wrote none, never null.
     description: str = Field(default="", min_length=0, max_length=200)
-    price: float = Field(gt=0, le=100)
+    price: Price
     weekly_windows: dict[Weekday, WeeklyWindowCreate | None] = Field(
         default_factory=dict,
     )
@@ -140,7 +160,7 @@ class OwnerSpotUpdate(BaseModel):
     photos: list[PhotoReference] | None = Field(default=None, min_length=1, max_length=3)
     entry_code: str | None = Field(default=None, min_length=1, max_length=100)
     description: str | None = Field(default=None, min_length=0, max_length=200)
-    price: float | None = Field(default=None, gt=0, le=100)
+    price: Price | None = None
 
     @model_validator(mode="after")
     def require_non_null_update_fields(self) -> "OwnerSpotUpdate":
