@@ -72,6 +72,11 @@ Where does new code go? A route only reads the request, calls a service, and ret
 - Prices are `Numeric(8, 2)` in the database.
 - Local database: Docker Compose service `db` (`docker compose up -d db` from the repo root). Never run `docker compose down -v` or delete data without asking first.
 - `app/db/seed.py` fills the database with demo spots, so everyone's map has data.
+- Bookings and capacity: `spots.capacity` is 1 to 10 (NOT NULL, default 1). The database does not stop overbooking, because an exclusion constraint cannot count to N. Every action that changes what can be booked runs in one transaction that first locks the spot row with `SELECT ... FOR UPDATE`: creating a booking (count the confirmed bookings overlapping each 30-minute slot and insert only if every slot stays below capacity), deleting a spot (refused while a confirmed booking has not ended), pausing a spot (confirmed bookings stay; pausing never cancels them), lowering capacity (refused if confirmed overlapping bookings would exceed it) and blocking an availability window (refused if it covers a confirmed booking). No other code path inserts bookings (the seed fills an empty database only). Planned test, once CI has a PostGIS container: two simultaneous bookings for the last free place, exactly one succeeds.
+- Deleted spots: `spots.deleted_at` is set instead of deleting the row, so past bookings keep their spot. Every query for spots filters on `deleted_at IS NULL`, except views of past bookings; the location index is partial on the same condition. A spot cannot be deleted while a confirmed booking has not ended, and a deleted spot cannot be booked, so its address and entry code never reach anyone new.
+- Users: `email` is stored as typed but unique without regard to case (`uq_users_email_lower` on `lower(email)`), so every lookup by email uses `lower(email) = lower(:email)`. `provider_type` is account-wide and saved when the owner registration is completed (`owner_registration_completed_at`); a public spot's `provider_type` comes from its owner through a join. Spots of an owner without a completed registration stay `pending` and cannot become `active`.
+- `notifications` stores the API's notification shape. `kind` is plain text without a CHECK; the backend uses `booking_cancelled`, `code_released` and `code_changed` today.
+- The seed's users 1 to 4 are the same people as `app/mock/customers.py`. User 1 owns spots 1 and 6, user 5 the other private spots and user 6 the business ones, because a spot's provider type comes from its owner. It also seeds the demo owner reservations from `app/mock/reservations.py`, placed around the time it runs.
 
 ## AI (price suggestion only)
 
@@ -83,7 +88,7 @@ Where does new code go? A route only reads the request, calls a service, and ret
 ## Workflow
 
 - Commands (run inside `backend/` with the `.venv` active): `pip install -r requirements.txt`, `uvicorn app.main:app --reload`, `ruff check .`, `python -m pytest`, `alembic upgrade head`. API docs: http://127.0.0.1:8000/docs
-- CI runs `ruff check .` and `python -m pytest` on every pull request, so both must pass. Render starts the app with `uvicorn app.main:app --host 0.0.0.0 --port $PORT` and runs `alembic upgrade head` on deploy.
+- CI runs `ruff check .` and `python -m pytest` on every pull request, so both must pass. Render starts the app with `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Migrations never run automatically, neither on deploy nor at app startup: run `alembic upgrade head` by hand, first on a copy of the database, then on the shared one.
 - Before saying a task is done: run `ruff check .` and `python -m pytest`, check a changed route on the `/docs` page, and report what you checked. If you changed a model, confirm that the migration exists and `alembic upgrade head` works.
 - Changes to models and migrations need review from the database owner, changes to `ml/` from the AI owner.
 - Git and PR rules are in the root `../CLAUDE.md`.

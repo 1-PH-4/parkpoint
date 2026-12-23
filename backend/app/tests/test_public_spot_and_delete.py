@@ -126,3 +126,24 @@ def test_city_longer_than_100_characters_is_rejected() -> None:
     with client_for(MemorySpotRepository(())) as client:
         response = client.post("/api/spots", json=_payload() | {"city": "x" * 101})
     assert response.status_code == 422
+
+
+def test_deleted_spot_cannot_be_booked_so_no_one_new_gets_its_secrets() -> None:
+    with client_for(repository_with()) as client:
+        assert client.delete("/api/spots/6").status_code == 204
+        booking = client.post(
+            "/api/reservations",
+            json={
+                "spot_id": 6,
+                "starts_at": "2098-12-15T09:00:00+01:00",
+                "ends_at": "2098-12-15T10:00:00+01:00",
+                "vehicle_plate": "KE 123 AB",
+                "attempt_id": "after-delete",
+            },
+        )
+        reservations = client.get("/api/reservations").json()
+
+    assert booking.status_code == 409
+    assert "address" not in booking.json()
+    assert all(item["spot_id"] != 6 for item in reservations)
+
