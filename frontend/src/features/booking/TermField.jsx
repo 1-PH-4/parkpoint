@@ -13,7 +13,7 @@ export default function TermField({label,value,open=false,error=false,haspopup="
                 aria-expanded={open}
                 aria-label={label+": "+value}
                 onClick={onClick}
-                className={"tnum flex h-12 w-full items-center rounded-md bg-surface px-4 text-left text-body shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+edge}
+                className={"press tnum flex h-12 w-full items-center rounded-md bg-surface px-4 text-left text-body shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+edge}
             >
                 {value}
             </button>

@@ -20,5 +20,7 @@ class Reservation:
     paid_at: datetime
     paid_late: bool
     entry_code: str | None
+    # The owner's share, fixed at booking (price x hours); a later price change does not alter it.
+    owner_earnings: float
     entry_code_released: bool = False
     state: ReservationState = "confirmed"

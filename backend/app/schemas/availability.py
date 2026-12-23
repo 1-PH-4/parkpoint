@@ -12,6 +12,21 @@ from pydantic import (
 from app.domain.spot import Weekday
 from app.schemas.spot import WeeklyWindowPublic
 
+ALL_DAY = time(0, 0)
+
+
+def validate_window_times(from_time: time, to_time: time) -> None:
+    """Shared rule for weekly and one-off windows.
+
+    Times use 30-minute steps. An end before the start continues into the next day. Start and end may be
+    equal only for "00:00" to "00:00", which means the whole calendar day.
+    """
+    for value in (from_time, to_time):
+        if value.minute % 30 or value.second or value.microsecond:
+            raise ValueError("Window times must use 30-minute steps")
+    if from_time == to_time and from_time != ALL_DAY:
+        raise ValueError("Window start and end must differ, except 00:00 to 00:00 for a whole day")
+
 
 class WindowFields(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
@@ -21,11 +36,7 @@ class WindowFields(BaseModel):
 
     @model_validator(mode="after")
     def validate_half_hour_window(self) -> "WindowFields":
-        for value in (self.from_time, self.to_time):
-            if value.minute % 30 or value.second or value.microsecond:
-                raise ValueError("Window times must use 30-minute steps")
-        if self.from_time == self.to_time:
-            raise ValueError("Window start and end must differ")
+        validate_window_times(self.from_time, self.to_time)
         return self
 
     @field_serializer("from_time", "to_time")

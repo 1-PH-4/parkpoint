@@ -1,9 +1,9 @@
+import { VehicleCarProfileRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { deleteVehicle, setDefaultVehicle } from "../api/vehicles";
 import CardListScreen from "../components/CardListScreen";
-import CarIcon from "../components/CarIcon";
 import ConfirmSheet from "../components/ConfirmSheet";
 import { useOnline } from "../features/map/useMapData";
 import VehicleCard from "../features/vehicles/VehicleCard";
@@ -35,7 +35,7 @@ export default function VehiclesPage(){
             offlineText={t.offline}
             onRetry={retry}
             isEmpty={!vehicles.length}
-            empty={{icon:CarIcon,title:t.empty,hint:t.emptyHint}}
+            empty={{icon:VehicleCarProfileRegular,title:t.empty,hint:t.emptyHint}}
             sheet={deleting&&(
                 <ConfirmSheet
                     title={t.confirmTitle}

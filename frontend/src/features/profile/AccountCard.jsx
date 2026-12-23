@@ -14,7 +14,7 @@ export default function AccountCard(){
         <button
             type="button"
             onClick={()=>navigate(prefix+"/profile/edit")}
-            className="flex items-center gap-3 rounded-lg border border-border bg-surface p-4 text-left shadow-card active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="press flex items-center gap-3 rounded-lg border border-border bg-surface p-4 text-left shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
             <Avatar size={64} photo={profile.photo_url}/>
             <span className="min-w-0 flex-1">

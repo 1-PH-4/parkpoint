@@ -12,6 +12,7 @@ from app.domain.spot import (
     SpotType,
     Weekday,
 )
+from app.schemas.availability import validate_window_times
 
 
 class WeeklyWindowCreate(BaseModel):
@@ -22,11 +23,7 @@ class WeeklyWindowCreate(BaseModel):
 
     @model_validator(mode="after")
     def validate_half_hour_window(self) -> "WeeklyWindowCreate":
-        for value in (self.from_time, self.to_time):
-            if value.minute % 30 or value.second or value.microsecond:
-                raise ValueError("Window times must use 30-minute steps")
-        if self.from_time == self.to_time:
-            raise ValueError("Window start and end must differ")
+        validate_window_times(self.from_time, self.to_time)
         return self
 
     @field_serializer("from_time", "to_time")
@@ -72,6 +69,8 @@ class SpotCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     address: str = Field(min_length=1, max_length=200)
     district: str = Field(min_length=1, max_length=100)
+    # From the address lookup; missing, null or "" means unknown (null in responses).
+    city: str | None = Field(default=None, max_length=100)
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
     photos: list[PhotoReference] = Field(min_length=1, max_length=3)
@@ -80,7 +79,8 @@ class SpotCreate(BaseModel):
     max_vehicle_height_cm: int | None = Field(default=None, ge=100, le=300)
     capacity: int = Field(ge=1, le=10)
     entry_code: str | None = Field(default=None, min_length=1, max_length=100)
-    description: str = Field(min_length=1, max_length=200)
+    # Optional: "" when the owner wrote none, never null.
+    description: str = Field(default="", min_length=0, max_length=200)
     price: float = Field(gt=0, le=100)
     weekly_windows: dict[Weekday, WeeklyWindowCreate | None] = Field(
         default_factory=dict,
@@ -92,6 +92,8 @@ class SpotCreate(BaseModel):
             raise ValueError("Entry code is required")
         if self.entry_method != "code" and self.entry_code is not None:
             raise ValueError("Entry code is only allowed for code access")
+        if self.city == "":
+            self.city = None
         return self
 
 
@@ -100,7 +102,7 @@ class OwnerSpotRead(BaseModel):
     name: str
     address: str
     district: str
-    city: str = "Košice"
+    city: str | None
     price: float
     status: SpotListingStatus = "active"
     spot_type: SpotType
@@ -117,8 +119,9 @@ class OwnerSpotRead(BaseModel):
             id=spot.id,
             name=spot.name,
             # The owner screens show the street and the city separately (frontend mock ownerSpots.js).
-            address=spot.address.removesuffix(", Košice"),
+            address=spot.street_address,
             district=spot.district,
+            city=spot.city,
             price=spot.price,
             status=spot.status,
             spot_type=spot.spot_type,
@@ -136,7 +139,7 @@ class OwnerSpotUpdate(BaseModel):
 
     photos: list[PhotoReference] | None = Field(default=None, min_length=1, max_length=3)
     entry_code: str | None = Field(default=None, min_length=1, max_length=100)
-    description: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, min_length=0, max_length=200)
     price: float | None = Field(default=None, gt=0, le=100)
 
     @model_validator(mode="after")

@@ -56,7 +56,7 @@ export const mockCustomerNotifications = [
     {
         id: 7,
         kind: "booking_cancelled",
-        title: "Rezervácia bola zrušená",
+        title: "Rezervácia bola stornovaná",
         body: "Garáž v Krásnej, vrátené 2,20 €.",
         created_at: "2026-11-23T12:00:00+01:00",
         is_read: true,
@@ -91,7 +91,7 @@ export const mockOwnerNotifications = [
     {
         id: 103,
         kind: "booking_cancelled",
-        title: "Rezervácia bola zrušená",
+        title: "Rezervácia bola stornovaná",
         body: "Parkovisko na KVP, 27. 11. 09:00 – 11:00.",
         created_at: "2026-12-13T14:10:00+01:00",
         is_read: true,

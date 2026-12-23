@@ -23,7 +23,7 @@ export default function EditProfileForm({draft,errors,onChange,onChangePhoto}){
                         type="button"
                         aria-label={t.changePhoto}
                         onClick={onChangePhoto}
-                        className="absolute -right-1 -bottom-1 flex size-touch items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                        className="press absolute -right-1 -bottom-1 flex size-touch items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                     >
                         <span className="flex size-9 items-center justify-center rounded-full border border-border-control bg-surface shadow-card">
                             <EditRegular fontSize={18} aria-hidden="true"/>

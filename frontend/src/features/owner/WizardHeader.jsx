@@ -17,7 +17,7 @@ export function WizardSegments({step}){
     )
 }
 
-const iconButton="flex size-touch flex-none items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+const iconButton="press flex size-touch flex-none items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 
 // The top bar of the wizard steps 2 to 5: back, the progress segments and a 44px X that leaves the flow (design.md, Wizard).
 export default function WizardHeader({step,onBack,onClose}){

@@ -23,7 +23,7 @@ function Row({booking,position}){
     const Tag=cancelled?"div":Link
     const target=cancelled?{}:{to:"/bookings/"+booking.id}
     return(
-        <Tag {...target} className="flex items-stretch gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+        <Tag {...target} className={(cancelled?"":"rounded-md active:bg-surface-sunken ")+"flex items-stretch gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"}>
             <span className="w-8.5 shrink-0 pt-3 text-right">
                 <span className={"tnum block text-num-md font-extrabold "+(cancelled?"text-ink-soft":"")}>{dayNumber(booking.starts_at)}</span>
                 <span className="block text-caption text-ink-soft">{weekdayShort(booking.starts_at)}</span>

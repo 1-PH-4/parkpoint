@@ -5,7 +5,7 @@ import { strings } from "../../lib/strings";
 import SearchResults from "./SearchResults";
 import { useAddressSearch } from "./useMapData";
 
-const iconButton="flex size-touch shrink-0 items-center justify-center rounded-full text-ink-muted active:bg-surface focus-visible:outline-2 focus-visible:outline-ink";
+const iconButton="press flex size-touch shrink-0 items-center justify-center rounded-full text-ink-muted active:bg-surface focus-visible:outline-2 focus-visible:outline-ink";
 
 export default function SearchScreen({online,recent,onClearRecent,onSelect,onClose}){
     const [query,setQuery]=useState("")
@@ -22,7 +22,7 @@ export default function SearchScreen({online,recent,onClearRecent,onSelect,onClo
     }
 
     return(
-        <section aria-label={strings.map.searchLabel} onKeyDown={handleKeyDown} className="absolute inset-0 z-20 flex flex-col bg-surface motion-safe:animate-fade-up">
+        <section aria-label={strings.map.searchLabel} onKeyDown={handleKeyDown} className="absolute inset-0 z-20 flex flex-col bg-surface pb-keyboard motion-safe:animate-fade-up">
             {/* Same left/right/top offset and height as the pill on the map (SpotMap + MapHeader), so it does not jump. */}
             <div className="shrink-0 px-3 pt-map-top pb-4">
                 {/* Flat pill (design.md, Hľadanie adresy): no edge and no shadow; the orange caret shows the focus. */}

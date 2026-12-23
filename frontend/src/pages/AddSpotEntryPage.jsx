@@ -21,13 +21,12 @@ function Radio({on}){
     )
 }
 
-// Pridať miesto 3 of 5, Vstup (6c): how the customer gets in, the entry code (only for "Kód") and the description.
-// The description is required here because the backend requires it (the 15b edit screen can not make it empty either).
+// Pridať miesto 3 of 5, Vstup (6c): how the customer gets in, the entry code (only for "Kód") and the optional description.
 export default function AddSpotEntryPage(){
     const {go,close}=useOutletContext()
     const draft=useSpotDraft()
     const hasCode=draft.entry_method==="code"
-    const ready=draft.entry_method&&draft.description.trim()&&(!hasCode||draft.entry_code.trim())
+    const ready=draft.entry_method&&(!hasCode||draft.entry_code.trim())
 
     return(
         <EditShell
@@ -49,7 +48,7 @@ export default function AddSpotEntryPage(){
                             role="radio"
                             aria-checked={draft.entry_method===method}
                             onClick={()=>updateSpotDraft({entry_method:method})}
-                            className="flex min-h-14.5 w-full items-center gap-3.5 border-b border-border py-1.5 text-left last:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                            className="active:bg-surface-muted flex min-h-14.5 w-full items-center gap-3.5 border-b border-border py-1.5 text-left last:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                         >
                             <span className="flex flex-1 flex-col">
                                 <span className="text-subhead">{t[method]}</span>

@@ -4,6 +4,7 @@ import { WEEK_KEYS } from "../../api/ownerAvailability";
 import ConfirmSheet from "../../components/ConfirmSheet";
 import Switch from "../../components/Switch";
 import { strings } from "../../lib/strings";
+import { windowText } from "../../lib/timeWindow";
 import { windowsOf } from "./dayWindows";
 import EditShell from "./EditShell";
 import WindowSheet from "./WindowSheet";
@@ -18,8 +19,8 @@ const DEFAULT_WINDOW={from:"09:00",to:"17:00"}
 // of {day,from,to}, then closes the screen. The draft has a window or null per weekday, like the store.
 // Switching a day off deletes its window. Switching it on gives it a default window at once and opens the window sheet to change it.
 // A window that ends earlier than it starts (17:00 – 02:00) continues into the next day.
-// `getQuestion(key,window,week)` (optional) returns what to ask the owner before a change with a consequence ({title,lines,yes}),
-// or null: the question comes right after the tap that causes it, "Zrušiť" (or any other way of closing) undoes that one tap.
+// `getQuestion(key,window,week)` (optional) returns what to ask the owner before a change with a consequence ({title,lines,yes,no}, `no` only when the other button is not "Ponechať"),
+// or null: the question comes right after the tap that causes it, the other button (or any other way of closing) undoes that one tap.
 // A spot being created has no reservations and no one-off windows, so it passes none. `renderLink(week)` is the optional link
 // to the calendar, which a spot that does not exist does not have. `note` is the line under the list about confirmed reservations,
 // which a new spot does not have either.
@@ -28,7 +29,7 @@ const DEFAULT_WINDOW={from:"09:00",to:"17:00"}
 export default function ScheduleEditor({initial,intro,note,onSave,onBack,getQuestion,renderLink}){
     const [week,setWeek]=useState(initial)
     const [editing,setEditing]=useState(null) // a key of WEEK_KEYS, or null
-    const [ask,setAsk]=useState(null) // the open question: {title, lines, yes, answer(true|false)}
+    const [ask,setAsk]=useState(null) // the open question: {title, lines, yes, no, answer(true|false)}
 
     const question=(content)=>new Promise((answer)=>setAsk({...content,answer}))
     const answer=(yes)=>{
@@ -70,7 +71,7 @@ export default function ScheduleEditor({initial,intro,note,onSave,onBack,getQues
                         />
                     )}
                     {ask&&(
-                        <ConfirmSheet title={ask.title} cancelLabel={t.confirmCancel} confirmLabel={ask.yes} onAnswer={answer}>
+                        <ConfirmSheet title={ask.title} cancelLabel={ask.no??t.confirmCancel} confirmLabel={ask.yes} onAnswer={answer}>
                             {ask.lines.map((line)=><p key={line}>{line}</p>)}
                         </ConfirmSheet>
                     )}
@@ -90,10 +91,10 @@ export default function ScheduleEditor({initial,intro,note,onSave,onBack,getQues
                                         <button
                                             type="button"
                                             onClick={()=>setEditing(key)}
-                                            aria-label={strings.owner.windowSheet.every[index]+": "+window.from+" – "+window.to}
-                                            className="tnum h-10 flex-none rounded-full border border-border-control bg-surface px-4 text-body-sm font-semibold whitespace-nowrap shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                            aria-label={strings.owner.windowSheet.every[index]+": "+windowText(window)}
+                                            className="press tnum h-10 flex-none rounded-full border border-border-control bg-surface px-4 text-body-sm font-semibold whitespace-nowrap shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                                         >
-                                            {window.from}&nbsp;–&nbsp;{window.to}
+                                            {windowText(window)}
                                         </button>
                                     ):<span className="text-body-sm text-ink-muted">{t.unavailable}</span>}
                                 </div>

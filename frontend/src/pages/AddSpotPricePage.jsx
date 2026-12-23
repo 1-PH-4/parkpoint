@@ -41,7 +41,7 @@ export default function AddSpotPricePage(){
                 <div className="flex flex-col gap-2">
                     <span className="px-4 text-label">{t.availabilityLabel}</span>
                     <div className="mx-4 rounded-xl border border-border bg-surface px-4 shadow-card">
-                        <Link to="/owner/spots/new/availability" className="flex min-h-15 items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+                        <Link to="/owner/spots/new/availability" className="active:bg-surface-muted flex min-h-15 items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
                             <span className="flex-1 text-subhead">{t.availability}</span>
                             <span className="text-body-sm text-ink-soft">{hasWindow?strings.owner.edit.availabilitySet:t.notSet}</span>
                             <ChevronRightRegular fontSize={20} aria-hidden="true" className="text-ink-muted"/>

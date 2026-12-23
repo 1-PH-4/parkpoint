@@ -27,7 +27,7 @@ export default function TimeGridSheet({title,subtitle,options,value,busy,onConfi
                                     type="button"
                                     aria-pressed={selected}
                                     onClick={()=>setDraft(minutes)}
-                                    className={"tnum flex h-12 items-center justify-center rounded-md bg-surface text-body shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(selected?"border-2 border-border-selected font-bold":"border border-border-control")}
+                                    className={"press tnum flex h-12 items-center justify-center rounded-md bg-surface text-body shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(selected?"border-2 border-border-selected font-bold":"border border-border-control")}
                                 >
                                     {toTime(minutes)}
                                 </button>
