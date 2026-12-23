@@ -14,7 +14,7 @@ import { strings } from "../lib/strings";
 
 const t=strings.owner
 
-// Moje miesta (owner), 5a and 5b: the owner's listings, the row menu (Upraviť / Vymazať) and the pinned "Pridať miesto".
+// Moje miesta (owner), 5a and 5b: the owner's listings, the row menu (Upraviť / Odstrániť) and the pinned "Pridať miesto".
 // The list comes from the owner-spots store, so an edit made on another screen shows here at once.
 // "Pridať miesto" opens the add-a-spot wizard (section 6); a published spot appears in this list.
 export default function OwnerSpotsPage(){

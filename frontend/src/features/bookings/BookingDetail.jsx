@@ -1,5 +1,4 @@
-import { BookmarkFilled, BookmarkRegular, LockClosedRegular, NumberSymbolRegular, CalendarLtrRegular, PaymentRegular } from "@fluentui/react-icons";
-import { CarProfile } from "@phosphor-icons/react";
+import { BookmarkFilled, BookmarkRegular, LockClosedRegular, NumberSymbolRegular, CalendarLtrRegular, PaymentRegular, VehicleCarProfileRegular } from "@fluentui/react-icons";
 
 import useSavedSpots from "../../hooks/useSavedSpots";
 import { formatAmount } from "../../lib/formatPrice";
@@ -9,7 +8,6 @@ import DetailActions from "./DetailActions";
 import { detailTerm, detailVariant } from "./bookingTimes";
 
 const t=strings.bookings.detail
-const CarIcon=({fontSize,...props})=><CarProfile size={fontSize} {...props}/>
 
 function Row({icon:Icon,label,children}){
     return(
@@ -63,7 +61,7 @@ export default function BookingDetail({booking}){
                             aria-label={saved?strings.spotDetail.saved:strings.spotDetail.save}
                             aria-pressed={saved}
                             onClick={()=>toggle(booking.spot_id)}
-                            className={"absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-surface "+(saved?"text-accent":"text-ink")+" before:absolute before:-inset-0.5 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"}
+                            className={"press absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-surface "+(saved?"text-accent":"text-ink")+" before:absolute before:-inset-0.5 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"}
                         >
                             {saved?<BookmarkFilled fontSize={20} aria-hidden="true"/>:<BookmarkRegular fontSize={20} aria-hidden="true"/>}
                         </button>
@@ -77,7 +75,7 @@ export default function BookingDetail({booking}){
                 <section aria-label={t.groupLabel} className="border-y border-border bg-surface px-5">
                     <Row icon={NumberSymbolRegular} label={t.number}><span className="tnum text-body-strong">{booking.reference}</span></Row>
                     <Row icon={CalendarLtrRegular} label={t.term}><span className="tnum text-body-strong whitespace-nowrap">{detailTerm(booking,variant)}</span></Row>
-                    <Row icon={CarIcon} label={t.vehicle}>
+                    <Row icon={VehicleCarProfileRegular} label={t.vehicle}>
                         <span className="flex flex-col items-end gap-1 py-2.5">
                             <span className="text-subhead">{booking.vehicle.name}</span>
                             <span className="shrink-0 text-body-sm font-bold tracking-plate whitespace-nowrap">{booking.vehicle.plate}</span>
@@ -91,10 +89,12 @@ export default function BookingDetail({booking}){
                     </Row>
                 </section>
 
-                <section className="flex flex-col gap-1.5 border-y border-border bg-surface px-5 py-4">
-                    <h3 className="text-heading">{t.description}</h3>
-                    <p className="text-body text-ink-muted">{booking.description}</p>
-                </section>
+                {booking.description&&( // optional: no empty block when the owner wrote none
+                    <section className="flex flex-col gap-1.5 border-y border-border bg-surface px-5 py-4">
+                        <h3 className="text-heading">{t.description}</h3>
+                        <p className="text-body text-ink-muted">{booking.description}</p>
+                    </section>
+                )}
 
                 <CodeBlock code={booking.entry_code} variant={variant}/>
             </div>

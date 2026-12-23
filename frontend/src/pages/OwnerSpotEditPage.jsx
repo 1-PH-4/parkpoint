@@ -17,7 +17,7 @@ const plural=new Intl.PluralRules("sk")
 // A row that opens an edit screen: label at the left, the current value and a caret at the right.
 function Tile({to,label,value}){
     return(
-        <Link to={to} className="flex min-h-15 items-center gap-3 border-b border-border last:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+        <Link to={to} className="active:bg-surface-muted flex min-h-15 items-center gap-3 border-b border-border last:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
             <span className="flex-1 text-body-strong">{label}</span>
             <span className="text-body-sm text-ink-soft">{value}</span>
             <ChevronRightRegular fontSize={20} aria-hidden="true" className="text-ink-muted"/>

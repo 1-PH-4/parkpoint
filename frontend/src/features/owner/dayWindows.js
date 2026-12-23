@@ -24,7 +24,7 @@ export function getDayItems(calendar,spotId,date){
 export const hasBookableWindow=(calendar,date)=>
     (!!calendar.weekly_windows[weekdayKey(date)]&&!calendar.blocked_dates.includes(date))||calendar.one_off_windows.some((w)=>w.date===date)
 
-// The ring in the month grid: a confirmed reservation starts on the date.
+// The orange dot in the month grid: a confirmed reservation starts on the date.
 export const hasReservation=(spotId,date)=>getConfirmedReservations(spotId).some((r)=>localDate(r.starts_at)===date)
 
 // A weekly schedule { mon..sun: {from,to} or null } as the list [{day,from,to}] the store takes (PUT .../availability/weekly).

@@ -5,7 +5,7 @@ import { strings } from "../lib/strings";
 
 const pad=(n)=>String(n).padStart(2,"0")
 
-const arrow="flex size-touch items-center justify-center rounded-full active:bg-surface-muted disabled:text-ink-subtle disabled:active:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+const arrow="press flex size-touch items-center justify-center rounded-full active:bg-surface-muted disabled:text-ink-subtle disabled:active:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 
 // A month calendar, Monday first. Knows nothing about filters: days before `today` are disabled.
 // `value` and `today` are "2026-11-26" strings (never the real clock); `onChange` gets the same format.
@@ -13,9 +13,10 @@ const arrow="flex size-touch items-center justify-center rounded-full active:bg-
 // `dayState` (optional, a function date => "free" | "busy" | "past") is for the booking form: a free day gets a dot, any other
 // day is disabled and grey with an aria-label that says why. Without it, only days before `today` are disabled.
 // `marked` (optional, a function date => true | false) is for the owner's calendar: a marked day gets a dot, a day without one is
-// a little greyer, and no day is disabled (the owner may look at any date). Do not pass both `dayState` and `marked`.
-// `ringed` (optional, date => true | false) draws a soft transparent orange circle behind the number (the owner's days with a reservation).
-export default function DatePicker({value,today,bare=false,dayState,marked,ringed,onChange}){
+// a little greyer, no day is disabled (the owner may look at any date) and `today` gets a soft transparent orange circle. Do not pass both `dayState` and `marked`.
+// `reserved` (optional, only with `marked`, a function date => true | false): a day with a confirmed reservation gets an orange dot,
+// also when `marked` is false for it.
+export default function DatePicker({value,today,bare=false,dayState,marked,reserved,onChange}){
     const [shown,setShown]=useState({year:+value.slice(0,4),month:+value.slice(5,7)-1}) // month 0 to 11
     const selectedRef=useRef(null)
     const {year,month}=shown
@@ -57,7 +58,11 @@ export default function DatePicker({value,today,bare=false,dayState,marked,ringe
                     const state=dayState?dayState(date):null
                     const dot=dayState||marked
                     const hasMark=marked?marked(date):false
+                    const isReserved=reserved?reserved(date):false
+                    const isToday=!!marked&&date===today
+                    const hasDot=dayState?state==="free":hasMark||isReserved
                     const label=day+". "+(month+1)+". "+year+(state==="past"?", "+strings.booking.pastDay:state==="busy"?", "+strings.booking.busyDay:"")
+                        +(isToday?", "+strings.owner.calendarScreen.today:"")+(isReserved?", "+strings.owner.calendarScreen.reserved:"")
                     return(
                         <button
                             key={date}
@@ -67,11 +72,11 @@ export default function DatePicker({value,today,bare=false,dayState,marked,ringe
                             aria-pressed={selected}
                             aria-label={label}
                             onClick={()=>onChange(date)}
-                            className={"tnum flex h-12 items-center justify-center text-segment "+(dayState?"disabled:text-ink-placeholder":"disabled:text-ink-subtle")+(marked&&!hasMark?" text-ink-muted":"")+" focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"}
+                            className={"press tnum flex h-12 items-center justify-center text-segment "+(dayState?"disabled:text-ink-placeholder":"disabled:text-ink-subtle")+(marked&&!hasMark?" text-ink-muted":"")+" focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"}
                         >
-                            <span className={"flex size-11 items-center justify-center rounded-full "+(dot?"flex-col gap-0.5 ":"")+(selected?"bg-accent text-on-accent":ringed?.(date)?"bg-accent/20":"")}>
+                            <span className={"flex size-11 items-center justify-center rounded-full "+(dot?"flex-col gap-0.5 ":"")+(selected?"bg-accent text-on-accent":isToday?"bg-accent/20":"")}>
                                 {day}
-                                {dot&&<span aria-hidden="true" className={"size-1.5 rounded-full "+((dayState?state!=="free":!hasMark)?"":selected?"bg-on-accent":"bg-ink")}/>}
+                                {dot&&<span aria-hidden="true" className={"size-1.5 rounded-full "+(!hasDot?"":selected?"bg-on-accent":isReserved?"bg-accent":"bg-ink")}/>}
                             </span>
                         </button>
                     )

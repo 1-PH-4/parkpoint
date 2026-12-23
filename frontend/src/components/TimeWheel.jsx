@@ -2,7 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { strings } from "../lib/strings";
 
-const ROW=44 // px, the height of one row (5 rows are visible, the chosen one in the middle)
+const ROW=44 // px, the height of one row
+// Classes per number of visible rows (the chosen one is in the middle): column height, empty space above and below, band position.
+const SIZES={3:{column:"h-33 py-11",band:"top-11"},5:{column:"h-55 py-22",band:"top-22"}}
 const HOURS=Array.from({length:24},(_,i)=>String(i).padStart(2,"0"))
 const MINUTES=["00","30"]
 // An endless column repeats its list so the wheel never ends: it starts in the middle copy and jumps back there after a scroll.
@@ -10,7 +12,7 @@ const MINUTES=["00","30"]
 const ROWS_WANTED=120
 
 // One scrolling column. After the first render the scroll position is the truth; `onChange` reports the value in the middle.
-function Column({label,values,value,onChange,focusRef,endless=false}){
+function Column({label,values,value,onChange,focusRef,size,endless=false}){
     const ref=useRef(null)
     const timer=useRef(null)
     const copies=endless?Math.max(3,Math.round(ROWS_WANTED/values.length)|1):1 // an odd number, so there is a middle copy
@@ -69,7 +71,7 @@ function Column({label,values,value,onChange,focusRef,endless=false}){
             aria-valuetext={current}
             onScroll={handleScroll}
             onKeyDown={handleKeyDown}
-            className="tnum relative h-55 w-16 snap-y snap-mandatory overflow-y-scroll overscroll-contain py-22 scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className={"tnum relative w-16 snap-y snap-mandatory overflow-y-scroll overscroll-contain scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+size}
         >
             {items.map((item,index)=>(
                 // Pointer only: keyboard and screen readers use the column itself (arrow keys).
@@ -88,7 +90,7 @@ function Column({label,values,value,onChange,focusRef,endless=false}){
 
 // Two scrolling columns, hours and minutes (00 / 30), like an alarm clock. Knows nothing about filters.
 // `value` is "09:30" (read on mount only); `onChange` gets "HH:MM". `label` names the group for screen readers ("Od" or "Do").
-export default function TimeWheel({label,value,onChange}){
+export default function TimeWheel({label,value,onChange,rows=5}){
     const hoursRef=useRef(null)
     const [hours,minutes]=value.split(":")
 
@@ -100,10 +102,10 @@ export default function TimeWheel({label,value,onChange}){
     return(
         <div role="group" aria-label={label} className="relative flex justify-center gap-2">
             {/* The band is absolute, so it would paint over the columns: they are "relative" and come later, which puts them above it. */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-22 h-11 rounded-sm bg-surface-muted"/>
-            <Column label={strings.filters.hours} values={HOURS} value={hours} focusRef={hoursRef} endless onChange={(next)=>onChange(next+":"+minutes)}/>
+            <div aria-hidden="true" className={"pointer-events-none absolute inset-x-0 h-11 rounded-sm bg-surface-muted "+SIZES[rows].band}/>
+            <Column label={strings.filters.hours} values={HOURS} value={hours} size={SIZES[rows].column} focusRef={hoursRef} endless onChange={(next)=>onChange(next+":"+minutes)}/>
             <span aria-hidden="true" className="relative self-center text-title">:</span>
-            <Column label={strings.filters.minutes} values={MINUTES} value={minutes} onChange={(next)=>onChange(hours+":"+next)}/>
+            <Column label={strings.filters.minutes} size={SIZES[rows].column} values={MINUTES} value={minutes} onChange={(next)=>onChange(hours+":"+next)}/>
         </div>
     )
 }

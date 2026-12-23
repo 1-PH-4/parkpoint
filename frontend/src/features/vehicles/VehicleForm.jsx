@@ -36,7 +36,7 @@ export default function VehicleForm({draft,errors,onChange,onPhoto}){
                         <button
                             type="button"
                             onClick={pickPhoto}
-                            className="absolute right-3 bottom-3 flex h-9 items-center gap-1.5 rounded-full bg-surface pr-3.5 pl-3 text-label text-ink shadow-photo-button active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                            className="press absolute right-3 bottom-3 flex h-9 items-center gap-1.5 rounded-full bg-surface pr-3.5 pl-3 text-label text-ink shadow-photo-button active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                         >
                             <CameraRegular fontSize={18} aria-hidden="true"/>
                             {t.changePhoto}

@@ -15,7 +15,7 @@ const parse=(text,fallback)=>{
     if(!text.trim()||!Number.isFinite(number)) return fallback
     return round(Math.min(MAX,Math.max(MIN,number)))
 }
-const stepper="flex size-14 flex-none items-center justify-center rounded-full bg-surface-muted active:bg-surface-sunken disabled:text-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+const stepper="press flex size-14 flex-none items-center justify-center rounded-full bg-surface-muted active:bg-surface-sunken disabled:text-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 
 // The price field of 15c, shared with the wizard step 6e: the owner can type the price or use − / +. `text` is what is in the field
 // while typing; it is tidied up (limits, two decimals) when the field loses focus. `initial` is the price the field starts with,

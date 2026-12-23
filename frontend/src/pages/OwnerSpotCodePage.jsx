@@ -17,7 +17,7 @@ function CodeForm({spot}){
     const [code,setCode]=useState(spot.entry_code)
     const [description,setDescription]=useState(spot.description)
 
-    const save=()=>updateOwnerSpot(spot.id,hasCode?{entry_code:code.trim(),description}:{description})
+    const save=()=>updateOwnerSpot(spot.id,hasCode?{entry_code:code.trim(),description:description.trim()}:{description:description.trim()})
 
     return(
         <EditShell title={t.title} onBack={goBack} draftKey={code+"|"+description} saveDisabled={hasCode&&!code.trim()} onSave={save}>

@@ -9,6 +9,7 @@ import MapCanvas from "./MapCanvas";
 import MapControls, { PredictionPill } from "./MapControls";
 import MapHeader from "./MapHeader";
 import MapMessage from "./MapMessage";
+import MapTypeSheet from "./MapTypeSheet";
 import RecommendedError from "./RecommendedError";
 import RecommendedSpots from "./RecommendedSpots";
 import SearchScreen from "./SearchScreen";
@@ -63,9 +64,14 @@ export default function SpotMap(){
     const [spotClosing,setSpotClosing]=useState(false)
     const [filtersKey,setFiltersKey]=useState(0)
     const [spotKey,setSpotKey]=useState(0)
+    // The choice does not change the map until a satellite source is chosen.
+    const [mapType,setMapType]=useState("default")
+    const [mapTypeOpen,setMapTypeOpen]=useState(false)
+    const [mapTypeClosing,setMapTypeClosing]=useState(false)
+    const [mapTypeKey,setMapTypeKey]=useState(0)
     // The row slides in only the first time it appears, not every time a sheet closes.
     const [rowIntro,setRowIntro]=useState(true)
-    const sheetOpen=(filtersOpen&&!filtersClosing)||(selectedSpotId!==null&&!spotClosing)
+    const sheetOpen=(filtersOpen&&!filtersClosing)||(selectedSpotId!==null&&!spotClosing)||(mapTypeOpen&&!mapTypeClosing)
     // `key` changes on every request, so MapCanvas can re-fly to the same coordinates.
     const [focus,setFocus]=useState({position:null,key:0})
     const searchRef=useRef(null)
@@ -103,7 +109,19 @@ export default function SpotMap(){
         setSelectedSpotId(id)
     }
 
+    const openMapType=()=>{
+        setSelectedSpotId(null)
+        setSpotClosing(false)
+        setFiltersOpen(false)
+        setFiltersClosing(false)
+        setMapTypeClosing(false)
+        setMapTypeKey((key)=>key+1)
+        setMapTypeOpen(true)
+    }
+
     const openFilters=()=>{
+        setMapTypeOpen(false)
+        setMapTypeClosing(false)
         setSelectedSpotId(null)
         setSpotClosing(false)
         filters.open()
@@ -138,7 +156,7 @@ export default function SpotMap(){
                         )}
                     </div>
                 </div>
-                <MapControls onLocate={locate} locating={location.status==="locating"} map={mapState.instance} ready={mapState.status==="ready"}>
+                <MapControls onLocate={locate} locating={location.status==="locating"} onMapType={openMapType} map={mapState.instance} ready={mapState.status==="ready"}>
                     {!sheetOpen&&spots.status==="error"&&<RecommendedError onRetry={spots.retry}/>}
                     {/* Stays mounted while a sheet is open (only hidden), so the row keeps the card it was on: its position lives in the component's state, and unmounting would reset it to the first card. invisible also removes it from taps and the accessibility tree. */}
                     {!filterEmpty&&(spots.status==="ready"||spots.status==="loading")&&(
@@ -165,6 +183,15 @@ export default function SpotMap(){
                     filters={filters}
                     onClosing={()=>setFiltersClosing(true)}
                     onClose={()=>{setFiltersOpen(false);setFiltersClosing(false)}}
+                />
+            )}
+            {mapTypeOpen&&(
+                <MapTypeSheet
+                    key={mapTypeKey}
+                    value={mapType}
+                    onChange={setMapType}
+                    onClosing={()=>setMapTypeClosing(true)}
+                    onClose={()=>{setMapTypeOpen(false);setMapTypeClosing(false)}}
                 />
             )}
             {selectedSpot&&(

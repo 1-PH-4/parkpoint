@@ -1,4 +1,5 @@
 import { toMinutes } from "./availability";
+import { isAllDay } from "../lib/timeWindow";
 import { mockOwnerSpots, mockOwnerSpotsMode } from "./mock/ownerSpots";
 import { mockSpots } from "./mock/spots";
 import { setSpotAvailability, WEEK_KEYS } from "./ownerAvailability";
@@ -76,7 +77,7 @@ export function toSpotCreateBody(draft){
 const inRange=(text,min,max)=>typeof text==="string"&&text.length>=min&&text.length<=max
 const validTime=(time)=>/^([01]\d|2[0-3]):[0-5]\d$/.test(time??"")&&toMinutes(time)%30===0
 
-// The checks of the backend schema, so the screen and the server stay in step. Throws the same kind of error as updateOwnerSpot.
+// The checks of the backend schema, so the screen and the server stay in step (except: the description may be empty and a window may be a whole day here, the backend allows neither yet). Throws the same kind of error as updateOwnerSpot.
 function checkBody(body){
     const windows=Object.values(body.weekly_windows).filter(Boolean)
     const valid=
@@ -87,10 +88,10 @@ function checkBody(body){
         ["free","barrier","code","key_or_chip","doorman","visitor_registration"].includes(body.entry_method)&&
         (body.max_vehicle_height_cm===null||(Number.isInteger(body.max_vehicle_height_cm)&&body.max_vehicle_height_cm>=100&&body.max_vehicle_height_cm<=300))&&
         Number.isInteger(body.capacity)&&body.capacity>=1&&body.capacity<=10&&
-        inRange(body.description,1,200)&&
+        inRange(body.description,0,200)&&
         (body.entry_method!=="code"||inRange(body.entry_code,1,100))&&
         body.price>0&&body.price<=100&&
-        windows.every((w)=>validTime(w.from)&&validTime(w.to)&&w.from!==w.to)
+        windows.every((w)=>validTime(w.from)&&validTime(w.to)&&(w.from!==w.to||isAllDay(w)))
     if(!valid) throw Object.assign(new Error("Invalid spot"),{code:"invalid"})
 }
 

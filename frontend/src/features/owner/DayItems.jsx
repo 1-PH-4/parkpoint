@@ -2,6 +2,7 @@ import { AddRegular, ArrowClockwiseRegular, CalendarCheckmarkRegular } from "@fl
 
 import Button from "../../components/Button";
 import { strings } from "../../lib/strings";
+import { windowText } from "../../lib/timeWindow";
 
 const t=strings.owner.calendarScreen
 
@@ -14,12 +15,12 @@ function Row({icon:Icon,time,line,struck=false,action,onAction}){
                 <span className={"tnum text-body "+(struck?"text-ink-muted line-through":"")}>{time}</span>
                 <span className="text-body-sm text-ink-muted">{line}</span>
             </div>
-            {action&&<button type="button" onClick={onAction} className="min-h-touch flex-none px-1 text-button-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">{action}</button>}
+            {action&&<button type="button" onClick={onAction} className="press rounded-full active:bg-surface-muted min-h-touch flex-none px-1 text-button-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">{action}</button>}
         </div>
     )
 }
 
-const range=(item)=>item.from+" – "+item.to
+const range=windowText
 
 // What the selected day shows (design.md, Dostupnosť miesta). `day` is what getDayItems returns: the day's windows and its reservations.
 // A window with a confirmed reservation has no action (the whole window is locked); the reservation is listed under it.

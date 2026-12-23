@@ -5,9 +5,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 // (above it when there is no room below, measured against the closest dialog).
 // It closes on a tap outside the wrapper and on Escape. Escape must not reach the sheet under it, so it is stopped here.
 // `onClose` is called for both; the parent decides what happens next (commit a value, return focus to the field).
+// `closeOnOutsideTap={false}` leaves outside taps to the parent (the window sheets, which must also keep the tap from reaching the sheet).
 // Animation: it fades and grows in over 200 ms. To play the same animation out, the parent keeps it mounted, sets `closing`
 // and removes it when `onExited` is called. Without `closing` it is just removed (the filter sheet does that).
-export default function PickerWindow({label,onClose,closing=false,onExited,children}){
+export default function PickerWindow({label,onClose,closing=false,onExited,closeOnOutsideTap=true,children}){
     const ref=useRef(null)
     const [above,setAbove]=useState(false)
     const [entered,setEntered]=useState(false)
@@ -35,12 +36,13 @@ export default function PickerWindow({label,onClose,closing=false,onExited,child
 
     // A tap on the field itself is left to the field (it toggles the window); only taps outside the wrapper close it here.
     useEffect(()=>{
+        if(!closeOnOutsideTap) return
         const handle=(event)=>{
             if(!closing&&!ref.current.parentElement.contains(event.target)) onClose()
         }
         document.addEventListener("pointerdown",handle)
         return()=>document.removeEventListener("pointerdown",handle)
-    },[onClose,closing])
+    },[onClose,closing,closeOnOutsideTap])
 
     const handleKeyDown=(event)=>{
         if(event.key!=="Escape") return

@@ -1,7 +1,6 @@
 import {
-    BuildingMultipleRegular, DialpadRegular, HomeRegular, LocationRegular, PersonRegular, RulerRegular,
+    BuildingMultipleRegular, DialpadRegular, HomeRegular, LocationRegular, PersonRegular, RulerRegular, VehicleCarProfileRegular,
 } from "@fluentui/react-icons";
-import { CarProfile } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 
 import BookmarkButton from "../../components/BookmarkButton";
@@ -16,9 +15,6 @@ import PhotoSwiper from "./PhotoSwiper";
 import { formatArea, formatCapacity, formatHeight } from "./spotFormat";
 
 const t=strings.spotDetail
-
-// The capacity icon is Phosphor CarProfile, as in the mockup (design.md, Iconography), drawn at the size of the Fluent ones.
-const CarIcon=({fontSize,...props})=><CarProfile size={fontSize} {...props}/>
 
 function FactRow({icon:Icon,label,value}){
     return(
@@ -70,7 +66,7 @@ export default function SpotDetail({spot,distance}){
                     <FactRow icon={HomeRegular} label={t.type} value={t.types[spot.spot_type]}/>
                     <FactRow icon={DialpadRegular} label={t.entry} value={t.entryMethods[spot.entry_method]}/>
                     <FactRow icon={RulerRegular} label={t.height} value={formatHeight(spot.max_vehicle_height_cm)}/>
-                    <FactRow icon={CarIcon} label={t.capacity} value={formatCapacity(spot.capacity)}/>
+                    <FactRow icon={VehicleCarProfileRegular} label={t.capacity} value={formatCapacity(spot.capacity)}/>
                 </section>
 
                 <section className="flex flex-col gap-3.5 border-y border-border bg-surface px-5 py-4">

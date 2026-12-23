@@ -30,7 +30,7 @@ function TypeTile({type,selected,onSelect}){
             type="button"
             aria-pressed={selected}
             onClick={onSelect}
-            className={"flex flex-col gap-2 rounded-lg p-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(selected?"border-2 border-accent bg-accent-tint":"border border-border-control bg-surface")}
+            className={"press flex flex-col gap-2 rounded-lg p-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(selected?"border-2 border-accent bg-accent-tint":"border border-border-control bg-surface")}
         >
             <Icon fontSize={26} aria-hidden="true" className={selected?"text-accent":"text-ink"}/>
             <span className="flex flex-col">
@@ -41,7 +41,7 @@ function TypeTile({type,selected,onSelect}){
     )
 }
 
-const stepButton="flex size-10 flex-none items-center justify-center rounded-full border border-border-control bg-surface disabled:text-ink-subtle active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+const stepButton="press flex size-10 flex-none items-center justify-center rounded-full border border-border-control bg-surface disabled:text-ink-subtle active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 
 // A row of the grouped list with a 40px stepper: label at the left, − value + at the right.
 function StepperRow({label,value,unit,onLess,onMore,lessDisabled,moreDisabled,last}){

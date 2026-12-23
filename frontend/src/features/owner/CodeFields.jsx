@@ -7,8 +7,8 @@ const t=strings.owner.codeScreen
 export const MAX_DESCRIPTION=200
 
 // The two fields of 15b, shared with the wizard step 6c: the entry code (only when `hasCode`, the entry method is "code") and the
-// description. The code is the owner's own secret: it appears only on owner screens, never to a customer before the server releases it.
-// `placeholder` is the grey hint inside the empty description (the wizard draws one; the edit screen always has a text).
+// optional description. The code is the owner's own secret: it appears only on owner screens, never to a customer before the server releases it.
+// `placeholder` is the grey hint inside the empty description (the wizard draws one; the edit screen has none).
 export default function CodeFields({hasCode,code,onCode,description,onDescription,placeholder}){
     return(
         <>

@@ -50,7 +50,7 @@ export default function PaymentCard({method,menuOpen,onMenu,onCloseMenu,onMakeDe
                     aria-label={t.options+" "+name}
                     aria-haspopup="menu"
                     aria-expanded={menuOpen}
-                    className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-chip-on-photo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    className="press absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-chip-on-photo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
                     <MoreVerticalRegular fontSize={20} aria-hidden="true"/>
                 </button>

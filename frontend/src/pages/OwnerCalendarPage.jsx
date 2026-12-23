@@ -63,7 +63,7 @@ export default function OwnerCalendarPage(){
                 {!spot?<ErrorState message={strings.owner.edit.notFound}/>:(
                     <div className="flex flex-col gap-6 p-4">
                         <div className="rounded-lg bg-surface">
-                            <DatePicker value={date} today={today} marked={(day)=>hasBookableWindow(calendar,day)} ringed={(day)=>hasReservation(id,day)} onChange={pick}/>
+                            <DatePicker value={date} today={today} marked={(day)=>hasBookableWindow(calendar,day)} reserved={(day)=>hasReservation(id,day)} onChange={pick}/>
                         </div>
                         <section className="flex flex-col gap-3">
                             <h2 className="text-heading">{short}</h2>

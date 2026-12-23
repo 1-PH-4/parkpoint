@@ -30,7 +30,7 @@ export default function NotificationList({notifications,onRead,onReadAll}){
                             <button
                                 type="button"
                                 onClick={onReadAll}
-                                className="-my-2.5 -mr-1 flex min-h-touch items-center gap-2 px-1 text-button-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                className="press rounded-full active:bg-surface-muted -my-2.5 -mr-1 flex min-h-touch items-center gap-2 px-1 text-button-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                             >
                                 <CheckmarkRegular fontSize={20} aria-hidden="true"/>
                                 {t.markAllRead}

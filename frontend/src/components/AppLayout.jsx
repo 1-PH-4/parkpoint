@@ -9,7 +9,7 @@ import useKeyboardOpen from "../hooks/useKeyboardOpen";
 import useMode from "../hooks/useMode";
 import { strings } from "../lib/strings";
 import { ActiveAvatar, NavAvatar } from "./Avatar";
-import BottomNav from "./BottomNav";
+import BottomNav, { NAV_HEIGHT } from "./BottomNav";
 
 // Tabs of each mode, left to right. The main tab is always in the centre.
 // Profil shows the user's avatar; when the tab is active it gets an orange ring (and the bar).
@@ -28,7 +28,7 @@ const ownerTabs=[
 export default function AppLayout({nav=true}){
     const {owner}=useMode()
     // The screen height ignores the on-screen keyboard: while a text field has focus a resize is the keyboard opening,
-    // so the layout keeps its height (the keyboard simply covers the bottom) and the bottom navigation is hidden.
+    // so the layout keeps its height and the keyboard simply covers the bottom, with the navigation on it.
     const keyboardOpen=useKeyboardOpen()
     const [height,setHeight]=useState(()=>window.innerHeight)
     useEffect(()=>{
@@ -38,15 +38,16 @@ export default function AppLayout({nav=true}){
         return()=>window.removeEventListener('resize',onResize)
     },[keyboardOpen])
     return(
-        // The one inline style: the height is measured in JavaScript.
-        <div style={{height}} className="mx-auto flex w-full max-w-120 flex-col bg-surface">
+        // Inline styles: the height is measured in JavaScript; --nav-height (the height of BottomNav) tells `pb-keyboard` how much of the
+        // keyboard lies over the navigation, below the screen itself.
+        <div style={{height,"--nav-height":nav?NAV_HEIGHT:"0px"}} className="mx-auto flex w-full max-w-120 flex-col bg-surface">
             <main className="relative min-h-0 flex-1">
                 {/* No key and no entrance animation: a mode switch changes only what differs between the modes. */}
                 <Outlet/>
             </main>
-            {/* invisible (not unmounted) keeps the layout the same, so nothing jumps when the keyboard opens; inert keeps taps and focus out. */}
+            {/* The keyboard slides over the navigation, which stays in its place; inert keeps taps and focus out. */}
             {nav&&(
-                <div inert={keyboardOpen} className={"shrink-0"+(keyboardOpen?" invisible":"")}>
+                <div inert={keyboardOpen} className="shrink-0">
                     <BottomNav items={owner?ownerTabs:customerTabs}/>
                 </div>
             )}
