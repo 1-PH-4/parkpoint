@@ -15,38 +15,46 @@ import {
     TERRAIN_SOURCE,
 } from "./mapStyle";
 
+import { SATELLITE_SOURCE } from "./useMapType";
+
 setWorkerUrl(workerUrl);
 
 async function getJson(url) {
     const response = await fetch(url);
 
-    if (!response.ok) throw new Error(url + " " + response.status);
+    if (!response.ok) {
+        throw new Error(url + " " + response.status);
+    }
 
     return response.json();
 }
 
-// The "OpenFreeMap" link is optional (their own page says so), but it lives in the TileJSON,
-// and MapLibre lets the TileJSON win over the style. So we inline the TileJSON into the style
-// without that one link. "© OpenMapTiles" and "Data from OpenStreetMap" stay (required).
-// If anything fails we fall back to the plain style URL: full attribution, map still works.
+// The OpenFreeMap link is optional.
+// OpenMapTiles and OpenStreetMap attribution stays visible.
+// If loading TileJSON fails, use the original style URL.
 async function loadStyle() {
     try {
         const style = await getJson(MAP_STYLE_URL);
 
         for (const source of Object.values(style.sources)) {
-            if (source.type !== "vector" || !source.url) continue;
+            if (source.type !== "vector" || !source.url) {
+                continue;
+            }
 
             const tileJson = await getJson(source.url);
 
             delete source.url;
+
             source.tiles = tileJson.tiles;
             source.minzoom = tileJson.minzoom;
             source.maxzoom = tileJson.maxzoom;
+
             source.attribution = (tileJson.attribution ?? "")
                 .replace(/<a [^>]*>OpenFreeMap<\/a>\s*/, "");
         }
 
         return style;
+
     } catch {
         return MAP_STYLE_URL;
     }
@@ -80,7 +88,9 @@ export default function useMapInstance(containerRef, mapRef) {
                 mapRef.current = map;
 
                 map.addControl(
-                    new AttributionControl({ compact: false }),
+                    new AttributionControl({
+                        compact: false,
+                    }),
                     "bottom-left",
                 );
 
@@ -88,10 +98,15 @@ export default function useMapInstance(containerRef, mapRef) {
                     if (disposed) return;
 
                     try {
-                        configureBasemap(map, containerRef.current);
+                        configureBasemap(
+                            map,
+                            containerRef.current,
+                        );
 
                         configured = true;
+
                         setInstance(map);
+
                     } catch {
                         setStatus("error");
                     }
@@ -106,8 +121,12 @@ export default function useMapInstance(containerRef, mapRef) {
                 map.on("error", (event) => {
                     if (disposed) return;
 
-                    // Elevation is optional; the base map remains usable.
-                    if (event.sourceId === TERRAIN_SOURCE) {
+                    // Optional layers must not break
+                    // the default map.
+                    if (
+                        event.sourceId === TERRAIN_SOURCE ||
+                        event.sourceId === SATELLITE_SOURCE
+                    ) {
                         return;
                     }
 
@@ -121,6 +140,7 @@ export default function useMapInstance(containerRef, mapRef) {
                 });
 
                 observer.observe(containerRef.current);
+
             } catch {
                 setStatus("error");
             }
@@ -132,6 +152,7 @@ export default function useMapInstance(containerRef, mapRef) {
             disposed = true;
 
             observer?.disconnect();
+
             map?.remove();
 
             mapRef.current = null;
@@ -140,6 +161,7 @@ export default function useMapInstance(containerRef, mapRef) {
 
     const retry = () => {
         setInstance(null);
+
         setAttempt((value) => value + 1);
     };
 
