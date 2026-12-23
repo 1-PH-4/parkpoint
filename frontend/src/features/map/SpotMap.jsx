@@ -424,7 +424,7 @@ export default function SpotMap() {
                                     items-center
                                     rounded-xs
                                     bg-surface/0
-                                    text-ink
+                                    text-white
                                 "
                             >
                                 <a
@@ -463,8 +463,7 @@ export default function SpotMap() {
                                         hover:underline
                                     "
                                 >
-                                    <span>&copy; Seznam.cz</span>
-                                    <span>a.s. a dal&scaron;&iacute;</span>
+                                    <span>&copy; Seznam.cz, a. s., a &#271;al&scaron;&iacute;</span>
                                 </a>
                             </div>
                         </div>

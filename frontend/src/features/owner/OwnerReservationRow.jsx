@@ -22,7 +22,7 @@ export default function OwnerReservationRow({reservation,occupied=false}){
                 </span>
                 <span className="text-label-sm font-bold tracking-plate whitespace-nowrap">{reservation.vehicle.plate}</span>
             </span>
-            <span aria-hidden="true" className="my-3 self-stretch border-l-2 border-dashed border-border"/>
+            <span aria-hidden="true" className="my-3 w-0.5 shrink-0 self-stretch bg-perforation-stub"/>
             <span className="tnum flex shrink-0 flex-col items-end gap-0.5">
                 <span className="text-caption text-ink-soft">{occupied?t.until:t.from}</span>
                 <span className="text-subhead font-extrabold whitespace-nowrap">{formatTime(occupied?reservation.ends_at:reservation.starts_at)}</span>

@@ -11,12 +11,38 @@ const isTextField=(element)=>{
     return element.tagName==="INPUT"&&!NO_KEYBOARD.includes(element.type)
 }
 
-// True while the on-screen keyboard is (about to be) open. A focused text field is the signal, because it fires at once and works
-// in every browser; the height of the keyboard is known only later.
+// Module level, not inside the hook: a new AppLayout (Prihlásenie -> Mapa, with the keyboard still closing) must not measure again.
+let full=window.innerHeight  // the height of the screen without a keyboard
+let width=window.innerWidth
+let keyboardUp=false  // from the resize that shows the keyboard until the height is back, so a closing keyboard is never measured
+
+// Returns the height of the keyboard in px (0 = none). The only place that writes `full`.
+// With `interactive-widget=resizes-content` (index.html) Android shrinks the window; iOS shrinks only the visual viewport.
+function measure(){
+    const field=document.activeElement
+    if(window.innerWidth!==width){  // the phone was rotated, the old full height means nothing
+        width=window.innerWidth
+        if(keyboardUp&&isTextField(field)) field.blur()  // closing the keyboard then gives the true full height
+        keyboardUp=false
+        full=window.innerHeight
+        return 0
+    }
+    const height=full-window.visualViewport.height
+    if(height<=MIN_KEYBOARD_PX) keyboardUp=false
+    else if(isTextField(field)) keyboardUp=true
+    if(keyboardUp) return height
+    if(!isTextField(field)) full=window.innerHeight
+    return 0
+}
+
+// `keyboardOpen` is true while the on-screen keyboard is (about to be) open. A focused text field is the signal, because it fires at
+// once; the height of the keyboard is known only later. `screenHeight` is the height without the keyboard: AppLayout keeps it,
+// so the keyboard only cuts off the bottom of the app. Used once, by AppLayout.
 // The Android back button closes the keyboard but leaves focus in the field, so then we blur the field ourselves.
 // When Capacitor is added, its keyboardWillShow / keyboardWillHide events can set the same flag.
 export default function useKeyboardOpen(){
-    const [open,setOpen]=useState(()=>isTextField(document.activeElement))
+    const [keyboardOpen,setOpen]=useState(()=>isTextField(document.activeElement))
+    const [screenHeight,setScreenHeight]=useState(full)
     const timer=useRef(null)
 
     useEffect(()=>{
@@ -40,28 +66,13 @@ export default function useKeyboardOpen(){
 
     // The one source of the keyboard height: it writes the CSS variable --keyboard-height, which the `pb-keyboard` utility reads.
     useEffect(()=>{
-        const keyboard=navigator.virtualKeyboard
         const viewport=window.visualViewport
-        if(!keyboard&&!viewport) return
-        // The keyboard slides over the page: Chrome neither resizes nor pans anything, it only reports the size of the keyboard.
-        if(keyboard) keyboard.overlaysContent=true
-
-        let full=window.innerHeight  // the screen without a keyboard, measured while no field has focus
         let last=0
-        const measure=()=>{
-            if(keyboard) return keyboard.boundingRect.height
-            if(!isTextField(document.activeElement)){
-                full=window.innerHeight
-                return 0
-            }
-            const height=full-viewport.height
-            return height>MIN_KEYBOARD_PX?height:0
-        }
         const update=()=>{
             const height=measure()
-            // Without the API the browser may pan the page up by itself; that part is no longer covered.
-            const covered=keyboard?height:Math.max(0,height-viewport.offsetTop)
-            document.documentElement.style.setProperty("--keyboard-height",covered+"px")
+            setScreenHeight(full)
+            // iOS may pan the page up by itself; that part is no longer covered.
+            document.documentElement.style.setProperty("--keyboard-height",Math.max(0,height-viewport.offsetTop)+"px")
             if(height===last) return
             last=height
             const field=document.activeElement
@@ -71,17 +82,13 @@ export default function useKeyboardOpen(){
             else (field.closest("label")??field).scrollIntoView({block:"nearest"})
         }
         update()
-        keyboard?.addEventListener("geometrychange",update)
-        if(!keyboard){
-            viewport.addEventListener("resize",update)
-            viewport.addEventListener("scroll",update)
-        }
+        viewport.addEventListener("resize",update)
+        viewport.addEventListener("scroll",update)
         return()=>{
-            keyboard?.removeEventListener("geometrychange",update)
-            viewport?.removeEventListener("resize",update)
-            viewport?.removeEventListener("scroll",update)
+            viewport.removeEventListener("resize",update)
+            viewport.removeEventListener("scroll",update)
         }
     },[])
 
-    return open
+    return {keyboardOpen,screenHeight}
 }

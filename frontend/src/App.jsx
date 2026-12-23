@@ -25,6 +25,9 @@ import OwnerSpotCodePage from "./pages/OwnerSpotCodePage";
 import OwnerSpotEditPage from "./pages/OwnerSpotEditPage";
 import OwnerSpotPhotosPage from "./pages/OwnerSpotPhotosPage";
 import OwnerSpotPricePage from "./pages/OwnerSpotPricePage";
+import AppearancePage from "./pages/AppearancePage";
+import LoginPage from "./pages/LoginPage";
+import SettingsPage from "./pages/SettingsPage";
 import AddPaymentMethodPage from "./pages/AddPaymentMethodPage";
 import PaymentMethodsPage from "./pages/PaymentMethodsPage";
 import ProfilePage from "./pages/ProfilePage";
@@ -80,6 +83,11 @@ export default function App(){
                     <Route path="profile/payment-methods/new" element={<AddPaymentMethodPage/>}/>
                     <Route path="profile/edit" element={<EditProfilePage/>}/>
                     <Route path="owner/profile/edit" element={<EditProfilePage/>}/>
+                    <Route path="profile/settings" element={<SettingsPage/>}/>
+                    <Route path="owner/profile/settings" element={<SettingsPage/>}/>
+                    <Route path="profile/settings/appearance" element={<AppearancePage/>}/>
+                    <Route path="owner/profile/settings/appearance" element={<AppearancePage/>}/>
+                    <Route path="login" element={<LoginPage/>}/>
                     <Route path="notifications" element={<NotificationsPage/>}/>
                     <Route path="owner/notifications" element={<NotificationsPage/>}/>
                 </Route>

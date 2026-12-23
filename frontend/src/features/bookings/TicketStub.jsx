@@ -16,7 +16,7 @@ export default function TicketStub({booking}){
                 <span className="tnum truncate text-body-sm text-ink-muted"><span className="font-bold text-ink">{dayLabel(booking.starts_at)}</span>{" · "+timeRange(booking.starts_at,booking.ends_at)}</span>
             </span>
             <span className="relative flex w-16 shrink-0 flex-col items-center justify-center self-stretch">
-                <span aria-hidden="true" className="absolute inset-y-3 left-0 border-l-2 border-dashed border-border"/>
+                <span aria-hidden="true" className="absolute inset-y-3 left-0 w-0.5 bg-perforation-stub"/>
                 <span className="text-caption font-bold text-ink-soft">{weekdayShort(booking.starts_at)}</span>
                 <span className="tnum text-title font-extrabold tracking-day">{dayNumber(booking.starts_at)}</span>
             </span>

@@ -31,6 +31,7 @@
   --color-on-danger: #ffffff;
   --color-ink-on-dark: #a3a3a3;
   --color-line-on-dark: #333333;
+  --color-perforation-on-dark: #525252;
   --color-chip-on-photo: rgba(23, 23, 23, 0.72);
   --color-map-user-halo: rgba(23, 23, 23, 0.12);
   --color-map-pin-ground: rgba(23, 23, 23, 0.14);
@@ -52,6 +53,25 @@
   --color-preview-slate-dark: #8f8b82;
   --color-preview-tree: #4d6b3c;
   --color-preview-tree-light: #64864d;
+  /* Only the three drawings on Vzhľad (appearance). */
+  --color-preview-light-ground: #f5f2e9;
+  --color-preview-light-park: #c7e5a5;
+  --color-preview-light-street: #ffffff;
+  --color-preview-light-road: #cdd2d5;
+  --color-preview-light-card: #ffffff;
+  --color-preview-light-edge: #e3e3e3;
+  --color-preview-light-photo: #dfe1e3;
+  --color-preview-light-line: #404040;
+  --color-preview-light-subline: #b8b8b8;
+  --color-preview-dark-ground: #1e2125;
+  --color-preview-dark-park: #25382a;
+  --color-preview-dark-street: #3d4248;
+  --color-preview-dark-road: #565d65;
+  --color-preview-dark-card: #2d3136;
+  --color-preview-dark-edge: #3a3f45;
+  --color-preview-dark-photo: #4a5058;
+  --color-preview-dark-line: #dedede;
+  --color-preview-dark-subline: #7b8087;
   --color-pred-easy: rgba(22, 163, 74, 0.38);
   --color-pred-mid: rgba(201, 138, 0, 0.38);
   --color-pred-hard: rgba(220, 38, 38, 0.40);
@@ -89,6 +109,9 @@
   --color-card-sheen: rgba(255, 255, 255, 0.06);
 
   --text-*: initial;
+  --text-title-login: 40px; /* the product name on Prihlásenie */
+  --text-title-login--line-height: 46px;
+  --text-title-login--font-weight: 800;
   --text-display: 30px;
   --text-display--line-height: 36px;
   --text-display--font-weight: 800;
@@ -260,6 +283,24 @@
   background-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.7) 100%);
 }
 
+/* The fade over the photo of a ticket; it ends in solid ink, so the photo meets the dark body without an edge. */
+@utility bg-photo-fade-ticket {
+  background-image: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--color-ink) 38%, transparent) 78%, var(--color-ink) 100%);
+}
+
+/* The tear lines of tickets and stubs. A CSS border cannot set the dash length, so it is a repeated tile with the dash centred
+   (20 % to 80 %); `round` resizes the tile so only whole dashes fit. */
+@utility bg-perforation-dark {
+  background-image: linear-gradient(90deg, transparent 20%, var(--color-perforation-on-dark) 20% 80%, transparent 80%);
+  background-size: 30px 100%;
+  background-repeat: round no-repeat;
+}
+@utility bg-perforation-stub {
+  background-image: linear-gradient(180deg, transparent 20%, var(--color-border-control) 20% 80%, transparent 80%);
+  background-size: 100% 16px;
+  background-repeat: no-repeat round;
+}
+
 /* The ten card gradients (sections 8 and 9), 135 degrees as the drawn cards. One utility each, used by lib/cardGradient.js. */
 @utility bg-card-indigo {
   background-image: linear-gradient(135deg, var(--color-card-indigo-from), var(--color-card-indigo-to));
@@ -341,6 +382,14 @@
     height: 100%;
     overflow: hidden;
     overscroll-behavior: none;
+  }
+
+  /* The on-screen keyboard shrinks the window, and the app keeps its full height (AppLayout). Fixed and clipped, so the
+     bottom is only cut off: unlike `hidden`, `clip` cannot be scrolled, not even by the browser revealing a focused field. */
+  #root {
+    position: fixed;
+    inset: 0;
+    overflow: clip;
   }
 
   body {
