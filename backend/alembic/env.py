@@ -18,6 +18,12 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
+# The test suite migrates its own test database by passing the URL here
+# (config.attributes cannot be set from the command line). Otherwise the URL
+# comes straight from settings, so special characters in the password (for
+# example %) never go through alembic.ini.
+DATABASE_URL = config.attributes.get("database_url", settings.DATABASE_URL)
+
 
 def include_object(obj, name, type_, reflected, compare_to):
     # Ignore tables that exist in the database but not in our models.
@@ -40,7 +46,7 @@ def _configure(**kwargs) -> None:
 
 def run_migrations_offline() -> None:
     _configure(
-        url=settings.DATABASE_URL,
+        url=DATABASE_URL,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
     )
@@ -57,9 +63,7 @@ def do_run_migrations(connection: Connection) -> None:
 
 
 async def run_async_migrations() -> None:
-    # The URL comes straight from settings, so special characters in the
-    # password (for example %) never go through alembic.ini.
-    engine = create_async_engine(settings.DATABASE_URL, poolclass=pool.NullPool)
+    engine = create_async_engine(DATABASE_URL, poolclass=pool.NullPool)
 
     async with engine.connect() as connection:
         await connection.run_sync(do_run_migrations)

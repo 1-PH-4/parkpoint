@@ -28,6 +28,7 @@ from sqlalchemy.engine import make_url
 
 from app.core.config import settings
 from app.db.session import AsyncSessionLocal, engine
+from app.domain.spot import Spot as MockSpot
 from app.mock.customers import MOCK_CUSTOMERS
 from app.mock.reservations import demo_owner_reservations
 from app.mock.spots import MOCK_OWNER_SPOT_IDS, MOCK_SPOTS
@@ -128,6 +129,65 @@ def check_reset_allowed(host: str | None, reset: bool, allow_remote: bool) -> st
     )
 
 
+def add_spot_rows(rows: SeedRows, mock: MockSpot, owner_id: int) -> None:
+    """Add one spot with its photos, weekly windows and one-off or blocked days.
+
+    Its bookings are not included. The tests use this too, to load other spots.
+    """
+    rows.spots.append(
+        Spot(
+            id=mock.id,
+            owner_id=owner_id,
+            name=mock.name,
+            district=mock.district,
+            city=mock.city,
+            address=mock.address,
+            location=WKTElement(
+                f"POINT({mock.longitude} {mock.latitude})",
+                srid=4326,
+            ),
+            spot_type=mock.spot_type,
+            entry_method=mock.entry_method,
+            max_vehicle_height_cm=mock.max_vehicle_height_cm,
+            capacity=min(mock.capacity, MAX_CAPACITY),
+            description=mock.description[:200],
+            entry_code=mock.entry_code,
+            price_per_hour=Decimal(str(mock.price)),
+            status=mock.status,
+            deleted_at=None,
+        )
+    )
+    for position, url in enumerate(mock.photos[:3], start=1):
+        rows.photos.append(SpotPhoto(spot_id=mock.id, url=url, position=position))
+    for window in mock.availability.windows:
+        rows.weekly_windows.append(
+            SpotWeeklyWindow(
+                spot_id=mock.id,
+                day_of_week=WEEKDAY_INDEX[window.day],
+                start_time=window.starts_at,
+                end_time=window.ends_at,
+            )
+        )
+    for one_off in mock.one_off_windows:
+        rows.overrides.append(
+            SpotAvailabilityOverride(
+                spot_id=mock.id,
+                date=one_off.date,
+                kind="one_off",
+                start_time=one_off.starts_at,
+                end_time=one_off.ends_at,
+            )
+        )
+    for blocked_date in mock.blocked_dates:
+        rows.overrides.append(
+            SpotAvailabilityOverride(
+                spot_id=mock.id,
+                date=blocked_date,
+                kind="blocked",
+            )
+        )
+
+
 def build_rows(now: dt.datetime | None = None) -> SeedRows:
     """Build all rows in memory. Nothing here touches the database.
 
@@ -177,57 +237,7 @@ def build_rows(now: dt.datetime | None = None) -> SeedRows:
             if mock.id in MOCK_OWNER_SPOT_IDS
             else owner_by_provider_type[mock.provider_type]
         )
-        rows.spots.append(
-            Spot(
-                id=mock.id,
-                owner_id=owner_id,
-                name=mock.name,
-                district=mock.district,
-                city=mock.city,
-                address=mock.address,
-                location=WKTElement(
-                    f"POINT({mock.longitude} {mock.latitude})",
-                    srid=4326,
-                ),
-                spot_type=mock.spot_type,
-                entry_method=mock.entry_method,
-                max_vehicle_height_cm=mock.max_vehicle_height_cm,
-                capacity=min(mock.capacity, MAX_CAPACITY),
-                description=mock.description[:200],
-                entry_code=mock.entry_code,
-                price_per_hour=Decimal(str(mock.price)),
-                status=mock.status,
-            )
-        )
-        for position, url in enumerate(mock.photos[:3], start=1):
-            rows.photos.append(SpotPhoto(spot_id=mock.id, url=url, position=position))
-        for window in mock.availability.windows:
-            rows.weekly_windows.append(
-                SpotWeeklyWindow(
-                    spot_id=mock.id,
-                    day_of_week=WEEKDAY_INDEX[window.day],
-                    start_time=window.starts_at,
-                    end_time=window.ends_at,
-                )
-            )
-        for one_off in mock.one_off_windows:
-            rows.overrides.append(
-                SpotAvailabilityOverride(
-                    spot_id=mock.id,
-                    date=one_off.date,
-                    kind="one_off",
-                    start_time=one_off.starts_at,
-                    end_time=one_off.ends_at,
-                )
-            )
-        for blocked_date in mock.blocked_dates:
-            rows.overrides.append(
-                SpotAvailabilityOverride(
-                    spot_id=mock.id,
-                    date=blocked_date,
-                    kind="blocked",
-                )
-            )
+        add_spot_rows(rows, mock, owner_id)
 
     # Copied from frontend/src/api/mock/vehicles.js.
     rows.vehicles = [

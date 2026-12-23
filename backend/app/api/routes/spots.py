@@ -58,7 +58,7 @@ router = APIRouter(prefix="/api/spots", tags=["spots"])
 @router.post("", response_model=OwnerSpotRead, status_code=status.HTTP_201_CREATED)
 async def add_spot(
     payload: SpotCreate,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
 ) -> OwnerSpotRead:
     spot = await create_spot(repository, payload)
     return OwnerSpotRead.from_domain(spot)
@@ -66,7 +66,7 @@ async def add_spot(
 
 @router.get("/owner", response_model=list[OwnerSpotRead])
 async def owner_spots(
-    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
 ) -> list[OwnerSpotRead]:
     spots = await repository.get_owner_spots()
     return [OwnerSpotRead.from_domain(spot) for spot in spots]
@@ -76,7 +76,7 @@ async def owner_spots(
 async def edit_owner_spot(
     spot_id: int,
     payload: OwnerSpotUpdate,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
 ) -> OwnerSpotRead:
     try:
         spot = await update_owner_spot(repository, spot_id, payload)
@@ -95,7 +95,7 @@ async def edit_owner_spot(
 )
 async def remove_owner_spot(
     spot_id: int,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
 ) -> Response:
     try:
         await delete_owner_spot(repository, spot_id)
@@ -113,7 +113,7 @@ async def remove_owner_spot(
 )
 async def finish_owner_registration(
     completion: OwnerRegistrationCompletion,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
 ) -> OwnerRegistrationRead:
     try:
         await complete_owner_registration(repository, completion)
@@ -134,7 +134,7 @@ async def finish_owner_registration(
 async def set_spot_status(
     spot_id: int,
     payload: SpotStatusUpdate,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
 ) -> OwnerSpotRead:
     try:
         spot = await update_spot_status(repository, spot_id, payload.status)
@@ -151,7 +151,7 @@ async def set_spot_status(
 @router.get("/nearby", response_model=list[SpotPublic])
 async def nearby_spots(
     query: Annotated[NearbySpotQuery, Query()],
-    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
 ) -> list[SpotPublic]:
     return await search_nearby_spots(repository, query)
 
@@ -159,7 +159,7 @@ async def nearby_spots(
 @router.get("/{spot_id}/availability", response_model=AvailabilityCalendarRead)
 async def spot_availability(
     spot_id: int,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
 ) -> AvailabilityCalendarRead:
     try:
         return await get_availability_calendar(repository, spot_id)
@@ -171,7 +171,7 @@ async def spot_availability(
 async def update_weekly_availability(
     spot_id: int,
     payload: WeeklyScheduleWrite,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
 ) -> AvailabilityCalendarRead:
     try:
         return await replace_weekly_schedule(repository, spot_id, payload)
@@ -189,7 +189,7 @@ async def update_weekly_availability(
 async def create_one_off_window(
     spot_id: int,
     payload: OneOffWindowWrite,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
 ) -> AvailabilityCalendarRead:
     try:
         return await add_one_off_window(repository, spot_id, payload)
@@ -207,7 +207,7 @@ async def create_one_off_window(
 async def delete_one_off_window(
     spot_id: int,
     window_date: date,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
 ) -> Response:
     try:
         await remove_one_off_window(repository, spot_id, window_date)
@@ -225,7 +225,7 @@ async def delete_one_off_window(
 async def block_availability_window(
     spot_id: int,
     window_date: date,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
 ) -> AvailabilityCalendarRead:
     try:
         return await block_weekly_window(repository, spot_id, window_date)
@@ -242,7 +242,7 @@ async def block_availability_window(
 async def unblock_availability_window(
     spot_id: int,
     window_date: date,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
 ) -> AvailabilityCalendarRead:
     try:
         return await unblock_weekly_window(repository, spot_id, window_date)
@@ -255,7 +255,7 @@ async def unblock_availability_window(
 @router.get("/{spot_id}/reservations", response_model=list[SpotReservationRead])
 async def spot_reservations(
     spot_id: int,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
 ) -> list[SpotReservationRead]:
     try:
         return await list_spot_reservations(repository, spot_id)
@@ -267,7 +267,7 @@ async def spot_reservations(
 @router.get("/{spot_id}", response_model=SpotPublic)
 async def public_spot(
     spot_id: int,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
 ) -> SpotPublic:
     try:
         return await get_public_spot(repository, spot_id)
