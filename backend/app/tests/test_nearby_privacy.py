@@ -4,10 +4,10 @@ from pathlib import Path
 import pytest
 
 import app.mock.spots as mock_spots
-from app.api.deps import get_spot_repository
+from app.api.deps import get_spot_repository, memory_spot_repository
 from app.core.config import Settings, settings
 from app.mock.spots import MOCK_SPOTS
-from app.repositories.spots import MemorySpotRepository
+from app.repositories.sql_spots import SqlSpotRepository
 from app.tests.nearby_helpers import search_nearby
 
 _REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
@@ -146,7 +146,8 @@ def test_offsets_are_accepted_and_normalized_to_same_instant(nearby_client) -> N
     assert first.json() == second.json()
 
 
-def test_mock_repository_is_default_and_db_mode_is_explicitly_unimplemented(
+@pytest.mark.anyio
+async def test_mock_repository_is_default_and_db_mode_uses_the_database(
     monkeypatch,
 ) -> None:
     default_settings = Settings(
@@ -156,11 +157,10 @@ def test_mock_repository_is_default_and_db_mode_is_explicitly_unimplemented(
     assert default_settings.DATA_SOURCE == "mock"
 
     monkeypatch.setattr(settings, "DATA_SOURCE", "mock")
-    assert isinstance(get_spot_repository(), MemorySpotRepository)
+    async for repository in get_spot_repository():
+        assert repository is memory_spot_repository
 
+    # No query runs here, so this needs no database.
     monkeypatch.setattr(settings, "DATA_SOURCE", "db")
-    with pytest.raises(
-        NotImplementedError,
-        match="DATA_SOURCE=db is not implemented yet",
-    ):
-        get_spot_repository()
+    async for repository in get_spot_repository():
+        assert isinstance(repository, SqlSpotRepository)

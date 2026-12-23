@@ -1,7 +1,7 @@
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Annotated
@@ -17,17 +17,23 @@ from app.api.routes.owner import router as owner_router
 from app.api.routes.reservations import router as reservations_router
 from app.api.routes.spots import router as spots_router
 from app.core.config import settings
-from app.db.session import get_db
-from app.repositories.spots import MemorySpotRepository
+from app.db.session import AsyncSessionLocal, get_db
+from app.repositories.sql_spots import SqlSpotRepository
 
 logger = logging.getLogger(__name__)
 CODE_RELEASE_INTERVAL_SECONDS = 10
 
 
-async def _release_due_codes(repository: MemorySpotRepository) -> None:
+async def _release_in_database(now: datetime) -> None:
+    # Its own session and transaction on every pass, like a request.
+    async with AsyncSessionLocal() as session, session.begin():
+        await SqlSpotRepository(session).release_due_entry_codes(now)
+
+
+async def _release_due_codes(release: Callable[[datetime], Awaitable[None]]) -> None:
     while True:
         try:
-            await repository.release_due_entry_codes(datetime.now(UTC))
+            await release(datetime.now(UTC))
         except Exception:
             # Without this, one bad reservation would stop every later code release without a trace.
             logger.exception("Releasing due entry codes failed")
@@ -36,22 +42,21 @@ async def _release_due_codes(repository: MemorySpotRepository) -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    release_task = None
     if settings.DATA_SOURCE == "mock":
-        from app.api.deps import get_spot_repository
+        from app.api.deps import memory_spot_repository
 
-        repository = get_spot_repository()
-        if isinstance(repository, MemorySpotRepository):
-            release_task = asyncio.create_task(_release_due_codes(repository))
+        release = memory_spot_repository.release_due_entry_codes
+    else:
+        release = _release_in_database
+    release_task = asyncio.create_task(_release_due_codes(release))
     try:
         yield
     finally:
-        if release_task is not None:
-            release_task.cancel()
-            try:
-                await release_task
-            except asyncio.CancelledError:
-                pass
+        release_task.cancel()
+        try:
+            await release_task
+        except asyncio.CancelledError:
+            pass
 
 
 app = FastAPI(title="ParkPoint", lifespan=lifespan)
