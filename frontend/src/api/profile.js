@@ -11,7 +11,7 @@ let profile={
     last_name:mockUser.last_name,
     email:mockUser.email,
     phone:mockUser.phone,
-    registered_at:mockUser.registered_at,
+    created_at:mockUser.created_at,
     // The picture: a path of the mock image at first, an object URL (blob:...) after the user picks one, or null for the grey placeholder.
     photo_url:mockUser.photo,
 }

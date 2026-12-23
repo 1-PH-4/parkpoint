@@ -34,7 +34,7 @@ export default function SettingsList(){
     const {prefix}=useMode()
     const navigate=useNavigate()
     const appearance=useAppearance()
-    const deadline=withdrawalDeadline(useProfile().registered_at,APP_NOW)
+    const deadline=withdrawalDeadline(useProfile().created_at,APP_NOW)
 
     return(
         <div className="flex flex-col gap-5.5 p-4">
