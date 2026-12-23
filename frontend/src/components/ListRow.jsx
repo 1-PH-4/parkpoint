@@ -7,7 +7,8 @@ export function ListGroup({children}){
 
 // One 56px row: leading icon, label, trailing caret. Rows do nothing unless `onClick` is given.
 // `danger` colours the icon and label red (Odhlásiť sa).
-export default function ListRow({icon:Icon,label,onClick,caret=true,danger=false}){
+// `value` is a short text before the caret (the current choice, "Zmeniť").
+export default function ListRow({icon:Icon,label,value,onClick,caret=true,danger=false}){
     return(
         <button
             type="button"
@@ -16,6 +17,7 @@ export default function ListRow({icon:Icon,label,onClick,caret=true,danger=false
         >
             <Icon fontSize={24} aria-hidden="true" className={"shrink-0 "+(danger?"text-danger":"text-ink-muted")}/>
             <span className="min-w-0 flex-1">{label}</span>
+            {value&&<span className="shrink-0 whitespace-nowrap text-segment font-medium text-ink-soft">{value}</span>}
             {caret&&<ChevronRightRegular fontSize={20} aria-hidden="true" className="shrink-0 text-ink-muted"/>}
         </button>
     )

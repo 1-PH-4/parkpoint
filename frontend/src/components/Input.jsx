@@ -5,8 +5,10 @@ import { useId } from "react";
 // `error` (a text) turns the edge red and shows the text under the field (11h). The text sits outside the <label>,
 // otherwise it would become part of the field's accessible name.
 // `type` and `autoComplete` are for special fields (a masked CVV, card fields the browser may fill in).
+// `trailing` is a control inside the box at the right (the eye of a password). It sits inside the <label>, so pass
+// `ariaLabel` with it, otherwise its name becomes part of the field's name.
 // `onBlur` is called when the user leaves the field (a form uses it to show an error only after the field was visited).
-export default function Input({label,ariaLabel,value,onChange,onBlur,suffix,inputMode,placeholder,maxLength,error,type="text",autoComplete}){
+export default function Input({label,ariaLabel,value,onChange,onBlur,suffix,inputMode,placeholder,maxLength,error,type="text",autoComplete,trailing}){
     const errorId=useId()
     const edge=error
         ?"border-2 border-danger p-0"
@@ -30,6 +32,7 @@ export default function Input({label,ariaLabel,value,onChange,onBlur,suffix,inpu
                         onBlur={onBlur}
                         className="h-full min-w-0 flex-1 bg-transparent px-4 text-body text-ink outline-none placeholder:text-ink-placeholder"
                     />
+                    {trailing}
                     {suffix&&<span className="pr-4 text-body-sm text-ink-muted">{suffix}</span>}
                 </span>
             </label>

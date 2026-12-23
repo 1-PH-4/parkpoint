@@ -6,7 +6,6 @@ import {
 import { SignOut } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 
-
 import ListRow, { ListGroup } from "../../components/ListRow";
 import useMode from "../../hooks/useMode";
 import { strings } from "../../lib/strings";
@@ -27,7 +26,7 @@ const ownerRows=[
 // The rows of Profil as drawn in 7a (customer) and 7b (owner).
 // shortcut: rows without a screen yet do nothing when tapped.
 export default function ProfileMenu(){
-    const {owner}=useMode()
+    const {owner,prefix}=useMode()
     const navigate=useNavigate()
 
     return(
@@ -43,7 +42,7 @@ export default function ProfileMenu(){
                 </ListGroup>
             )}
             <ListGroup>
-                <ListRow icon={SettingsRegular} label={p.settings}/>
+                <ListRow icon={SettingsRegular} label={p.settings} onClick={()=>navigate(prefix+"/profile/settings")}/>
                 <ListRow icon={FolderRegular} label={p.cases}/>
                 <ListRow icon={QuestionCircleRegular} label={p.help}/>
                 <ListRow icon={DocumentTextRegular} label={p.terms}/>
@@ -51,7 +50,7 @@ export default function ProfileMenu(){
                 <ListRow icon={InfoRegular} label={p.about}/>
             </ListGroup>
             <ListGroup>
-                <ListRow icon={SignOutIcon} label={p.logout} caret={false} danger/>
+                <ListRow icon={SignOutIcon} label={p.logout} caret={false} danger onClick={()=>navigate("/login",{replace:true})}/>
             </ListGroup>
         </>
     )

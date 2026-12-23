@@ -25,7 +25,7 @@ export default function ActiveTicket({booking}){
                 <article style={notch("100%")} className="overflow-hidden rounded-t-photo bg-ink text-on-ink">
                     <div className="relative h-32">
                         <img src={booking.photos[0]} alt="" className="size-full object-cover"/>
-                        <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-transparent from-30% to-ink"/>
+                        <div aria-hidden="true" className="absolute inset-0 bg-photo-fade-ticket"/>
                         <span className="absolute top-3.5 left-3.5 flex h-7 items-center gap-1.5 rounded-full bg-chip-on-photo px-2.5 text-caption font-bold">
                             <span aria-hidden="true" className="size-2 rounded-full bg-success-on-dark"/>
                             {t.live}
@@ -49,7 +49,7 @@ export default function ActiveTicket({booking}){
                     </div>
                 </article>
                 <div style={notch("0")} className="pointer-events-none relative z-10 flex items-center justify-between rounded-b-photo bg-ink px-5 py-4.5 text-on-ink">
-                    <span aria-hidden="true" className="absolute inset-x-5 top-0 border-t-2 border-dashed border-line-on-dark"/>
+                    <span aria-hidden="true" className="absolute inset-x-3.5 top-0 h-0.5 bg-perforation-dark"/>
                     {booking.entry_code?(
                         <div>
                             <p className="text-micro tracking-micro text-ink-on-dark">{t.code}</p>

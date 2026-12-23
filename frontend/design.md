@@ -12,7 +12,7 @@ Where this document and `specification.md` disagree, the specification wins and 
 
 **Non-negotiables**, each a pointer to the section that defines it: one orange and nothing but (Color) · one soft shadow family, never on buttons (Elevation and focus) · tokens or nothing (Tailwind theme) · one family, Inter (Typography) · every screen designs its loading, error and empty state (Screen patterns and states).
 
-Scope of v1: mobile-first, design width 390 px, light mode only, no dark mode and no theme switch. UI language Slovak with formal vykanie; this document is English, as is everything in the repository. Stack: React (plain JavaScript) + Vite + Tailwind CSS 4 + MapLibre GL JS over OpenFreeMap vector tiles; Capacitor later.
+Scope of v1: mobile-first, design width 390 px, light mode only: there is no dark theme yet (the appearance switch in Vzhľad exists, but the app stays light for every choice). UI language Slovak with formal vykanie; this document is English, as is everything in the repository. Stack: React (plain JavaScript) + Vite + Tailwind CSS 4 + MapLibre GL JS over OpenFreeMap vector tiles; Capacitor later.
 
 ## Color
 
@@ -47,7 +47,8 @@ One theme (light). Values live here and in the `@theme` block, which is a verbat
 | `danger-surface` | #fef2f2 | Error badge background | ink 16.39 on it |
 | `on-danger` | #ffffff | Text or icon on a `danger` fill | 4.83 on danger |
 | `ink-on-dark` | #a3a3a3 | Secondary text on an `ink` surface (ticket, payment card) | 7.5 on ink |
-| `line-on-dark` | #333333 | Dividers and the dashed perforation on an `ink` surface | decorative |
+| `line-on-dark` | #333333 | Dividers and the empty part of the ring on an `ink` surface | decorative |
+| `perforation-on-dark` | #525252 | The dashed tear line of a ticket | decorative |
 | `chip-on-photo` | rgba(23,23,23,0.72) | Price pill and round buttons on a photo | n/a |
 | `photo-fade` | linear-gradient(rgba(0,0,0,0.55) to rgba(0,0,0,0.88)) | Bottom third of a full-bleed photo that carries white text; 0 to 0.70 on a 208px photo card | n/a |
 | `map-user-halo` | rgba(23,23,23,0.12) | Halo behind the user-position dot | map layer |
@@ -64,9 +65,9 @@ One theme (light). Values live here and in the `@theme` block, which is a verbat
 
 There is exactly one orange and no darker or lighter variant: no second tint. A pressed control is darkened by a brightness filter, which is not another color. The only derived values are the same orange with alpha, used under the line of the income chart on Prehľad. A translucent orange anywhere else, including a tinted card, outline or badge, is not allowed. The one other derived value is `accent-tint` (#fff4ee), the pale fill allowed in exactly the three places of the Pridať miesto wizard named in the next paragraph.
 
-**Orange fills** the primary (commit) button, the selected chip and segment, the checked checkbox, the Predikcia pill when on, the mode slide switch when on, the spot pins on the map (orange teardrop with a white "P"), the booked pin, the elapsed segments of a progress bar and of the wizard in Pridať miesto (4px segments), the round "Navigovať" button on the active ticket, the day bars of the income chart and the unread dot (9px on the bell, 8px in the notification list); it colors the active nav icon with its indicator bar (for Profil, the ring around the avatar), the 3px underline of the active tab in Rezervácie, the line, area and end dot of the overview chart, and the text caret with its drop handle. That list is complete: anything not on it is not orange.
+**Orange fills** the primary (commit) button, the selected chip and segment, the checked checkbox, the Predikcia pill when on, the mode slide switch when on, the spot pins on the map (orange teardrop with a white "P"), the booked pin, the elapsed segments of a progress bar and of the wizard in Pridať miesto (4px segments), the round "Navigovať" button on the active ticket, the day bars of the income chart and the unread dot (9px on the bell, 8px in the notification list); it colors the active nav icon with its indicator bar (for Profil, the ring around the avatar), the 3px underline of the active tab in Rezervácie, the line, area and end dot of the overview chart, the outline, ring and dot of the chosen appearance in Vzhľad, and the text caret with its drop handle. That list is complete: anything not on it is not orange.
 
-**Orange is never** a border of any control (focused and selected included), a header, a solid card or panel, body text, or a second filled button on one screen. The exception, decided 19. 12. 2026 from the mockup, is the Pridať miesto wizard, where a selection is orange: the selected type tile (2px `accent` edge on `accent-tint`), the selected radio (`accent` ring and 10px `accent` dot) and the price recommendation (1.5px `accent` edge on `accent-tint`). Everywhere else a selection is the 2px `border-selected` edge and never orange. It is never a text color on white or grey at any size (a day name such as "Zajtra" is `ink`), and never an icon colour under 24px. The selected state of a radio, a tile or a row is always the 2px `ink` edge or ring, never orange.
+**Orange is never** a border of any control (focused and selected included; the one exception is the chosen appearance in Vzhľad), a header, a solid card or panel, body text, or a second filled button on one screen. The exception, decided 19. 12. 2026 from the mockup, is the Pridať miesto wizard, where a selection is orange: the selected type tile (2px `accent` edge on `accent-tint`), the selected radio (`accent` ring and 10px `accent` dot) and the price recommendation (1.5px `accent` edge on `accent-tint`). Everywhere else a selection is the 2px `border-selected` edge and never orange. It is never a text color on white or grey at any size (a day name such as "Zajtra" is `ink`), and never an icon colour under 24px. The selected state of a radio, a tile or a row is always the 2px `ink` edge or ring, never orange.
 
 **A small orange mark on grey** gets a `surface` block or a white ring behind it, because orange on the page grey is 3.05:1, barely over the bar; the chart's end dot carries that ring. The booked pin is exempt: at 60px it is far above the size where the bar is a concern, so it sits on the map with no ring and only its ground mark.
 
@@ -108,6 +109,7 @@ One self-hosted family, **Inter**, with the `latin-ext` subset so `ľ š č ť �
 
 | Style | Size / line | Weight | Usage |
 |---|---|---|---|
+| `title-login` | 40 / 46 | 800 | The product name on Prihlásenie; letter-spacing -0.03em |
 | `display` | 30 / 36 | 800 | Onboarding headline |
 | `title-lg` | 26 / 32 | 700 | Title of a detail, form or list screen; letter-spacing -0.01em |
 | `title-main` | 32 / 38 | 800 | Title of a main screen (Rezervácie, Prehľad, Moje miesta, Profil); letter-spacing -0.025em |
@@ -231,6 +233,7 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
   --color-on-danger: #ffffff;
   --color-ink-on-dark: #a3a3a3;
   --color-line-on-dark: #333333;
+  --color-perforation-on-dark: #525252;
   --color-chip-on-photo: rgba(23, 23, 23, 0.72);
   --color-map-user-halo: rgba(23, 23, 23, 0.12);
   --color-map-pin-ground: rgba(23, 23, 23, 0.14);
@@ -252,6 +255,25 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
   --color-preview-slate-dark: #8f8b82;
   --color-preview-tree: #4d6b3c;
   --color-preview-tree-light: #64864d;
+  /* Only the three drawings on Vzhľad (appearance). */
+  --color-preview-light-ground: #f5f2e9;
+  --color-preview-light-park: #c7e5a5;
+  --color-preview-light-street: #ffffff;
+  --color-preview-light-road: #cdd2d5;
+  --color-preview-light-card: #ffffff;
+  --color-preview-light-edge: #e3e3e3;
+  --color-preview-light-photo: #dfe1e3;
+  --color-preview-light-line: #404040;
+  --color-preview-light-subline: #b8b8b8;
+  --color-preview-dark-ground: #1e2125;
+  --color-preview-dark-park: #25382a;
+  --color-preview-dark-street: #3d4248;
+  --color-preview-dark-road: #565d65;
+  --color-preview-dark-card: #2d3136;
+  --color-preview-dark-edge: #3a3f45;
+  --color-preview-dark-photo: #4a5058;
+  --color-preview-dark-line: #dedede;
+  --color-preview-dark-subline: #7b8087;
   --color-map-base: #edf0df;
   --color-pred-easy: rgba(22, 163, 74, 0.38);
   --color-pred-mid: rgba(201, 138, 0, 0.38);
@@ -290,6 +312,9 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
   --color-card-sheen: rgba(255, 255, 255, 0.06);
 
   --text-*: initial;
+  --text-title-login: 40px; /* the product name on Prihlásenie */
+  --text-title-login--line-height: 46px;
+  --text-title-login--font-weight: 800;
   --text-display: 30px;   --text-display--line-height: 36px;   --text-display--font-weight: 800;
   --text-title-lg: 26px;  --text-title-lg--line-height: 32px;  --text-title-lg--font-weight: 700;
   --text-title-main: 32px; --text-title-main--line-height: 38px; --text-title-main--font-weight: 800;
@@ -415,6 +440,24 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
 @utility bg-card-charcoal {
   background-image: linear-gradient(135deg, var(--color-card-charcoal-from), var(--color-card-charcoal-to));
 }
+/* The fade over the photo of a ticket; it ends in solid ink, so the photo meets the dark body without an edge. */
+@utility bg-photo-fade-ticket {
+  background-image: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--color-ink) 38%, transparent) 78%, var(--color-ink) 100%);
+}
+
+/* The tear lines of tickets and stubs. A CSS border cannot set the dash length, so it is a repeated tile with the dash centred
+   (20 % to 80 %); `round` resizes the tile so only whole dashes fit. */
+@utility bg-perforation-dark {
+  background-image: linear-gradient(90deg, transparent 20%, var(--color-perforation-on-dark) 20% 80%, transparent 80%);
+  background-size: 30px 100%;
+  background-repeat: round no-repeat;
+}
+@utility bg-perforation-stub {
+  background-image: linear-gradient(180deg, transparent 20%, var(--color-border-control) 20% 80%, transparent 80%);
+  background-size: 100% 16px;
+  background-repeat: no-repeat round;
+}
+
 /* Press feedback of buttons and chips (design.md, Components): darker and, unless motion is reduced, slightly smaller. */
 @utility press {
   transition: scale 120ms, filter 120ms;
@@ -504,10 +547,11 @@ Sizes: 16 in badges, status labels and captions; 20 in buttons, inputs, search r
 
 Global rules. A control edge is 1px `border-control` with `shadow-card`, 2px `border-selected` when focused or selected (see Elevation and focus); a card or grouped list is 1px `border`; Minimum target 44px. Pressed: filled buttons (orange and red included), text buttons, icon buttons and chips scale to 97% and darken (`brightness(0.9)`, the `press` utility), with reduced motion they only darken; disabled and busy ones do not react. A black glyph or label with no fill of its own shows almost no darkening, so where such a button already takes a `surface-muted` fill it keeps it. Cards and tiles scale to 97% and darken the same way (a card whose link lies over it uses `press-card`). Full-width list and menu rows, tabs and nav items only darken, to a `surface-muted` fill (`surface-sunken` on the grey page), and do not scale. The mode switch, the time wheel and the map surface itself have no press feedback; the spot pins and the controls over the map do. Transitions 120ms for pressed and hover states; things that pop up follow Motion. Everything honors `prefers-reduced-motion`. Every interactive element gets the focus treatment from Elevation and focus.
 
-**Button.** A pill: `h-14` (56px), `px-6`, `radius-full`, label in `button`, never a border, never a shadow. There is one filled button and everything else is text.
+**Button.** A pill: `h-14` (56px), `px-6`, `radius-full`, label in `button`, never a border, never a shadow. There is one filled button and everything else is text. The one outlined button is "Pokračovať cez Google" (below).
 - *Primary (orange):* `accent` fill, `on-accent` label. The single commit action on a screen, in both modes: Rezervovať, Zaplatiť, Potvrdiť, Pridať miesto, Navigovať, Použiť. One per screen, label one to three words, never wrapped. In a sticky bar the amount sits at the left in `num-lg` and the button takes the rest of the width; an amount never goes inside a label. On the booking card the button keeps its height but takes only its label plus `px-5`.
 - *Text button:* no fill, no border, label `button-sm` in `ink`, `px-4`, 44px min height, pressed fill `surface-muted`. Every quieter, reversible action: Zobraziť detail, Späť, Ponechať, Vymazať, Skúsiť znova, Dokončiť. Never orange. Two actions on a screen are the orange button and a text button, stacked and full width.
 - *Destructive:* in place, a text button with its label and leading icon in `danger`; the final confirm in a destructive sheet is a solid `danger` fill with `on-danger`. Orange never carries a delete.
+- *Google:* the only outlined button, only on Prihlásenie: `surface` pill, 1px `border-control`, `shadow-card`, label in `heading` (18px) `ink`, the Google logo at 22px in its own colours with a 12px gap. The logo is never redrawn or recoloured.
 - *Disabled:* `surface-muted`, `ink-subtle`, no pressed. *Loading:* the label is replaced by an animated `CircleNotch` 20 at unchanged width, the label stays for screen readers, `aria-busy`.
 
 **Input.** `h-12` (48px), `radius-md`, 1px `border-control`, `shadow-card`, `surface` fill, `px-4`; value `body` `ink`, placeholder `ink-muted`. A *locked* field (set once and no longer editable, such as the address of a published spot) is not a disabled control and does not follow Disabled: `surface-sunken` fill, no edge, the value in `ink-muted` and a `Lock` 20 in `ink-muted` at the right. Label above in `label` `ink`, never a placeholder standing in for a label; helper below in `caption` `ink-muted`. Focus: 2px `border-selected`, no outline. Error: 1.5px `danger` edge and a `caption` `danger` message with `WarningCircle` 16. The map search field is the same control as a pill with a leading `MagnifyingGlass` 20 in `ink-muted`.
@@ -522,9 +566,9 @@ Global rules. A control edge is 1px `border-control` with `shadow-card`, 2px `bo
 
 **Tabs.** The three-tab switch of Rezervácie: Aktuálne / História / Uložené. Equal width, 44px high, a 1px `border` line under the row, labels in `segment` (selected weight 700 `ink`, unselected 600 `ink-soft`) and a 3px `accent` underline with rounded top corners, inset 24px from the tab edges, sitting on the line. It replaces the two-segment control on Rezervácie; the segmented control stays for Pridať miesto and the filter sheet.
 
-**Ticket (active reservation).** `ink` fill, `radius-photo` (26), a semicircular notch cut with a mask on each side of a dashed `line-on-dark` perforation, and the ticket shadow. Above the perforation: the status ("Práve prebieha"), the spot name in `num-photo` and the time range in `ink-on-dark`; the remaining time is a `num-hero` figure inside a circular progress ring (`accent` arc on `line-on-dark`). Below it: the entry code in `micro` + 30/36/800 with .32em tracking, and a round 56px `accent` "Navigovať" button with a white glyph. The code appears only once the server has released it; before that the slot is a lock with the release time.
+**Ticket (active reservation).** `ink` fill, `radius-photo` (26), a semicircular notch cut with a mask on each side of the perforation, and the ticket shadow. The perforation is 2px of `perforation-on-dark`, dash 18px and gap 12px, resized so only whole dashes fit, from 20px inside each edge (`bg-perforation-dark`). The photo at the top fades into the body: clear to 58 %, `ink` at 38 % at 78 %, solid `ink` at the bottom (`bg-photo-fade-ticket`). The same ticket and fade are used for the owner's reservation. Above the perforation: the status ("Práve prebieha"), the spot name in `num-photo` and the time range in `ink-on-dark`; the remaining time is a `num-hero` figure inside a circular progress ring (`accent` arc on `line-on-dark`). Below it: the entry code in `micro` + 30/36/800 with .32em tracking, and a round 56px `accent` "Navigovať" button with a white glyph. The code appears only once the server has released it; before that the slot is a lock with the release time.
 
-**Ticket stub (upcoming).** The same notched silhouette in `surface` with a 1px `border`: a 96px photo at `radius-md`, the name in `heading`, "Zajtra · 08:00 – 12:00" in `body-sm` `ink-muted` (the day word is `ink`, never orange) and the day-of-month number in `num-md` at the right. Stubs sit under a collapsible "Nadchádzajúce" header with a count and a `CaretDown`.
+**Ticket stub (upcoming).** The same notched silhouette in `surface` with a 1px `border`: a 96px photo at `radius-md`, the name in `heading`, "Zajtra · 08:00 – 12:00" in `body-sm` `ink-muted` (the day word is `ink`, never orange) and the day-of-month number in `num-md` at the right. Before the number stands a vertical dashed line, 2px of `border-control`, dash about 10px in a 16px step, inset 12px at the top and bottom (`bg-perforation-stub`); the owner's reservation row has the same line. Stubs sit under a collapsible "Nadchádzajúce" header with a count and a `CaretDown`.
 
 **History timeline.** História is a vertical timeline: a month heading in `title` (22/28/800), then one row per visit with the day number in `ink-soft` 20/22/800 right-aligned in a 34px column, a 1px `border` line with a dot, a 52px thumbnail at `radius-md` and the name with the time range. A cancelled or withdrawn entry is struck through and greyed with its quiet label. Rows are not cards.
 
@@ -554,7 +598,7 @@ Global rules. A control edge is 1px `border-control` with `shadow-card`, 2px `bo
 
 **Row menu.** `DotsThreeVertical` 24 `ink` in a 44px target with negative margins so the row does not grow, at the top right of every listing card, owner list row, vehicle card and payment-method card. It opens that item's actions and **never** the detail where there is one: the card itself is the tap target for the detail, so one gesture always means one thing. On vehicle and payment-method cards the menu is the only tap target. The popup it opens is a `surface` `radius-lg` panel with `shadow-card`, beside the ⋮, closing on a tap outside. Reservation cards do not have a row menu (see Reservation card). On a photo-first card the button is a 40px dark circle on the photo (Open question 27).
 
-**List row.** 56px min, 64px with two lines, `px-4`, a 1px `border` at the bottom except on the last. Optional leading icon 24 `ink-muted`, title `body` `ink`, subtitle `body-sm` `ink-muted`, and at the right a `CaretRight` 20 `ink-muted`, a value, or the row menu. Rows are grouped in a `radius-lg` container with a 1px `border`; groups are separated by `gap-6`.
+**List row.** 56px min, 64px with two lines, `px-4`, a 1px `border` at the bottom except on the last. Optional leading icon 24 `ink-muted`, title `body` `ink`, subtitle `body-sm` `ink-muted`, and at the right a `CaretRight` 20 `ink-muted`, a value, or the row menu. A value is 15/20 in `ink-soft`, on one line, before the caret. Rows are grouped in a `radius-lg` container with a 1px `border`; groups are separated by `gap-6`.
 
 **Status badge, and the quiet label.** A badge is 24px high, `px-2`, `radius-xs`, `caption`, with a tint fill, the word in `ink` and a 16 icon in the status colour, `gap-1`, not tappable. A tinted badge is for a status about something the user owns or must act on: a listing, Stripe verification. A **default badge** marks the default vehicle ("Predvolené") and the default payment method ("Predvolená"): the same 24px badge with a `surface-sunken` fill, the word in `ink` and a `CheckCircle` 16 in `ink-muted`; it is neutral, not a status colour. In the user's own reservation list the status is instead a **quiet label** — the same icon at 16 and the word in `label-sm`, both `ink-muted`, no fill — so a list of reservations does not become a wall of colour.
 
@@ -568,7 +612,7 @@ Global rules. A control edge is 1px `border-control` with `shadow-card`, 2px `bo
 
 **Bottom sheet.** `surface` fill, top corners `radius-lg` (`radius-xl` on the large payment-confirmed sheet), `shadow-sheet`, a `scrim` behind it down to the top of the bottom navigation, closing on a scrim tap. Content padding `gutter`, a close `X` 24 in a 44px target at the top right. One automatic height: there is no multi-detent sheet. The exception is the spot sheet, the filter sheet and the map type sheet on Mapa: they have no `X` but a drag handle (40 x 5px, `radius-full`, `border-control`, centred at the top, `aria-hidden`). Dragging down past about 40% of the sheet height, or a fast flick, closes the sheet, otherwise it snaps back (without animation under reduced motion); the gesture lives on the header row (handle and title), never on the scrolling body, and a tap on the `scrim` closes it too. There are no centered modals: every sheet rises from the bottom. Where a sheet offers two actions they are stacked and full width, the orange button above the text button. Every sheet title is `title`. The one exception to the stacked buttons is the confirm sheet below. It is the only form of an "are you sure?" question (there are no centered modals): deleting a spot, vehicle or card, cancelling a booking and removing a schedule window all use it.
 
-**Keyboard.** The on-screen keyboard slides over the app: the page, the map and the bottom navigation stay where they are, and the navigation is covered, never hidden (it takes no taps while a field has focus). An open sheet moves up and sits directly on the keyboard; if it does not fit, its header stays visible and its body scrolls. On a form screen with a sticky bar the bar sits on the keyboard and the body between the header and the bar scrolls; on the address search the list ends at the keyboard. The focused field, with its label, is scrolled into view. Built with the `pb-keyboard` utility.
+**Keyboard.** The on-screen keyboard looks as if it slid over the app: the page, the map and the bottom navigation stay where they are, and the navigation is covered, never hidden (it takes no taps while a field has focus). An open sheet moves up and sits directly on the keyboard; if it does not fit, its header stays visible and its body scrolls. On a form screen with a sticky bar the bar sits on the keyboard and the body between the header and the bar scrolls; on the address search the list ends at the keyboard. The focused field, with its label, is scrolled into view. It behaves the same over http and https: the window shrinks (`interactive-widget=resizes-content`), the app keeps its full height and is only cut off at the bottom (`#root` is fixed and clipped), and the `pb-keyboard` utility is the only thing that lifts content. A rotation while typing closes the keyboard. Because the keyboard shrinks the window, `vh`, `dvh`, `svh` and `position: fixed` follow it and are not used to size a screen.
 
 **Confirm sheet.** A bottom sheet that asks one question before an action takes effect (mockup 11j and 11k). It has the drag handle and no `X`, like the spot sheet. Then: the question in `title` (the title ends in a question mark: "Odstrániť pravidelné okno?"), 12px below it the consequences in `body-sm` `ink-muted`, and 24px below that the two buttons **side by side at the right**, 12px apart, never stacked: the cancel button "Ponechať" first (56px high, `px-6`, `radius-full`, `surface` fill, 1px `border-control`, label `button-sm` at 600 `ink`; it is "Ponechať" in every confirm sheet except "Nahradiť jednorazové okná?", where it is "Zrušiť") and the confirm button a little wider (56px high, `px-8`, solid `danger` fill, `on-danger` label in `button`). The title and the confirm button use the same verb as the action, and the confirm label is that verb alone ("Stornovať", "Odstrániť", "Nahradiť"), never "Áno, …". It closes, and nothing changes, on the cancel button, a tap on the `scrim`, a drag down and Escape; only the confirm button carries the action out. The sheet appears right after the tap that causes the consequence, not at a later "Uložiť". It is used only when the owner could lose something; an action without a consequence never asks.
 
@@ -713,6 +757,18 @@ Title ("Môj profil") and notification button in the header, plus the chip in ow
 A detail screen (56px header, no bottom navigation, the owner chip in owner mode). A 96px avatar centred at the top with a "Zmeniť fotografiu" button on its lower right corner: a 36px `surface` circle with a 1px `border-control` edge, `shadow-card` and `PencilSimple` 18, inside a 44px hit area. Below, `gap-4`: "Meno" and "Priezvisko" side by side (`gap-3`), then "E-mail" and "Telefón", all ordinary inputs. The primary "Uložiť zmeny" is pinned at the bottom in a sticky bar while the body scrolls.
 
 **Profile photo.** "Zmeniť fotografiu" in Upraviť profil opens a sheet titled "Profilová fotografia" (a drag handle and no `X`, like the spot sheet) with 64px list rows: `Images` "Vybrať z galérie", `Camera` "Odfotiť" and, only when there is a photo, `Trash` "Odstrániť fotografiu". After a photo is picked or taken, the same sheet changes to the preview "Náhľad fotografie": the photo in a 240px circular crop centred (drag or arrow keys move it, pinch or the slider under it zoom from 1× to 4×, the photo always fills the circle and the saved image is the square around it), the caption "Takto ju uvidia ostatní." in `caption` `ink-muted`, the primary "Uložiť fotografiu" and the text button "Vybrať inú", which returns to the options. The sheet closes with X or a tap on the scrim; nothing is saved until "Uložiť fotografiu".
+
+### Prihlásenie
+
+No header, no back button, no bottom navigation; `surface` page, `gutter` at the sides, safe areas at the top and bottom. The block from the name to the Google button is centred in the free space: "ParkPoint" in `title-login`, 40px below it the fields "E-mail" and "Heslo" (14px apart; the password has an eye button, `Eye` / `EyeOff` 22 in a 44px target, "Zobraziť heslo" / "Skryť heslo"), the right-aligned text link "Zabudli ste heslo?" (`label`, 44px), the primary "Prihlásiť sa", the divider "alebo" (1px `border` lines, `body-sm` `ink-soft`, 12px above and below) and the Google button. Pinned to the bottom: "Nemáte účet?" and the underlined link "Vytvoriť účet". The screen scrolls when it is short or the keyboard is open. Field errors show under the field after a submit; a failed sign-in shows the message block above the button that was pressed. While one way of signing in waits, its button is busy and the other disabled.
+
+### Nastavenia a bezpečnosť
+
+A detail screen on `surface-muted`, groups 22px apart, section labels in `segment` `ink-soft` 8px above their card. Vzhľad (`DarkTheme`, value: the current choice); "Prihlásenie": Heslo (`Key`, "Zmeniť"), Google (the logo at 20px, "Pripojené"); "Súkromie a zmluva": Povolenia aplikácie (`ShieldKeyhole`), Odstúpiť od zmluvy (`DocumentArrowLeft`, "do 24. 12. 2026", shown only for 14 days after registration); last, alone, Zrušiť účet (`Delete`, `danger`, no caret). In owner mode the title may truncate beside the chip.
+
+### Vzhľad
+
+A detail screen with one card (`surface`, 1px `border`, `radius-lg`, `shadow-card`, 18px top padding) and nothing else: three radio options side by side, "Svetlý", "Tmavý", "Predvolený". Each is a 100 x 128px drawing with `radius-preview` (they shrink on a narrow screen), 14px below it the label in `segment`, 8px below that a 20px radio. Not selected: a 1px `border` edge and a 2px `border-strong` ring. Selected: a 2px `accent` outline 2px away from the drawing, a 2px `accent` ring and a 10px `accent` dot. The drawings (tokens `preview-light-*` and `preview-dark-*`) show a small map, a card and the spot pin without its bottom shade; "Predvolený" is the light one with its right half dark. It is a native radio group with arrow keys.
 
 ## Content style
 

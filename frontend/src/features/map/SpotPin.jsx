@@ -3,7 +3,7 @@ import { useId } from "react";
 // The spot pin (design.md, Spot pin; mockup 16a): a white teardrop, an orange disc with a soft shade at the bottom and a white "P".
 // 40 x 48px by default, the tip is the bottom centre. The booked pin (mockup 2e) is the same drawing at 50 x 60px.
 // Only drawing here: the tap target and the position belong to the caller.
-export default function SpotPin({ width = 40, height = 48 }) {
+export default function SpotPin({ width = 40, height = 48, shade = true }) {
     // useId gives ":r1:"; colons are not safe inside url(#...).
     const shadeId = "pin-shade-" + useId().replaceAll(":", "");
 
@@ -24,7 +24,7 @@ export default function SpotPin({ width = 40, height = 48 }) {
                 className="fill-surface"
             />
             <circle cx="30" cy="30" r="25" className="fill-accent" />
-            <circle cx="30" cy="30" r="25" fill={"url(#" + shadeId + ")"} />
+            {shade && <circle cx="30" cy="30" r="25" fill={"url(#" + shadeId + ")"} />}
             <path
                 transform="translate(30 30) scale(1.5) translate(-20 -20)"
                 d="M15.75 27V13H20.5a4.5 4.5 0 0 1 0 9H15.75"

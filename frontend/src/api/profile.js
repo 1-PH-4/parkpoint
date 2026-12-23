@@ -11,6 +11,7 @@ let profile={
     last_name:mockUser.last_name,
     email:mockUser.email,
     phone:mockUser.phone,
+    registered_at:mockUser.registered_at,
     // The picture: a path of the mock image at first, an object URL (blob:...) after the user picks one, or null for the grey placeholder.
     photo_url:mockUser.photo,
 }
@@ -24,13 +25,16 @@ export function subscribeProfile(listener){
     return()=>listeners.delete(listener)
 }
 
+// One e-mail check for Upraviť profil and Prihlásenie.
+export const isEmail=(text)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text.trim())
+
 // The rules of the form. Returns {field:code} for every wrong field; an empty object means valid.
 // The screens turn the code into a Slovak text, and updateProfile checks again (the server never trusts the form).
 export function validateProfile(fields){
     const errors={}
     if(!fields.first_name.trim()) errors.first_name="required"
     if(!fields.last_name.trim()) errors.last_name="required"
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.trim())) errors.email="format"
+    if(!isEmail(fields.email)) errors.email="format"
     if(!/^\+421 \d{3} \d{3} \d{3}$/.test(fields.phone.trim())) errors.phone="format"
     return errors
 }

@@ -260,7 +260,7 @@ Dialóg vyvolaný z detailu konkrétnej rezervácie v Moje miesta. Opis situáci
 
 ### Návrhy z prototypu, čakajú na schválenie
 
-Body 13 až 21 vznikli pri stavbe prototypu. Nie sú záväzné, kým ich tím neschváli; do špecifikácie sa preto zatiaľ nezapísali ako pravidlá. Prototyp ich dodržiava, aby bolo vidno, ako by vyzerali.
+Body 13 až 24 vznikli pri stavbe prototypu. Nie sú záväzné, kým ich tím neschváli; do špecifikácie sa preto zatiaľ nezapísali ako pravidlá. Prototyp ich dodržiava, aby bolo vidno, ako by vyzerali.
 
 13. **Návrh: zmena rozvrhu sa kvôli rezervácii nikdy neodmietne.** Špecifikácia (časť 32) hovorí „pri uložení skontrolovať kolízie s rezerváciami“. Návrh: týždenný rozvrh sa dá vždy zmeniť, potvrdená rezervácia zostáva v platnosti a nové rezervácie v odstránenom okne už nie sú možné. Majiteľ to vidí vo vyskakovacom okne (potvrdzovacom liste) hneď po klepnutí na vypnutie dňa. Dotknuté je aj API (dnes odpovedá chybou 409).
 14. **Návrh: pravidelné okno prepíše jednorazové okná.** Ak nové pravidelné okno koliduje s jednorazovými oknami v tom istom dni, jednorazové okná sa nahradia. Majiteľ je vopred upozornený oknom s uvedením dátumov. Dnes špecifikácia hovorí len, že jednorazové okno sa pridáva na deň bez pravidelného okna (časť 32a).
@@ -271,3 +271,6 @@ Body 13 až 21 vznikli pri stavbe prototypu. Nie sú záväzné, kým ich tím n
 19. **Návrh: názov „Platobné karty“.** Maketa 2.0 volá obrazovku „Platobné metódy“. Prototyp používa „Platobné karty“ (riadok v profile, nadpis, menu aj potvrdenie vymazania), lebo sa ukladajú len karty. Pridanie karty pýta číslo (16 číslic), platnosť, CVV a meno; značka sa určí podľa prvých číslic (Mastercard 51 až 55 a 2221 až 2720, inak Visa). Ide len o prototyp: skutočná aplikácia použije Stripe Elements a číslo karty nikdy nespracuje.
 20. **Návrh: platba v Súhrne.** Súhrn má pod cenou riadok „Platba“ s vybraným spôsobom platby (najprv predvolená karta, a ak nie je žiadna uložená, Google Pay) a so slovom „Zmeniť“, ktoré otvorí list „Spôsob platby“ so všetkými uloženými kartami a s Google Pay. Po neúspešnej platbe tlačidlo „Zmeniť spôsob platby“ otvorí ten istý list. Nová karta sa v liste nepridáva, lebo odchod z rezervácie by stratil vybraný termín.
 21. **Návrh: Google Pay len pri platbe.** Google Pay nie je uložená platobná metóda, ale tlačidlo pri platbe, ktoré vráti token; ten aplikácia odovzdá Stripe. Prototyp ho ukazuje len ako jednu z možností v liste „Spôsob platby“, bez skutočného okna Google Pay. Ako sa Google Pay zapojí cez Stripe, treba rozhodnúť s tímom.
+22. **Návrh: prihlásenie cez Google.** Prihlasovacia obrazovka má okrem e-mailu a hesla aj tlačidlo „Pokračovať cez Google“. Nový používateľ, ktorý príde cez Google, musí aj tak potvrdiť, že má aspoň 18 rokov, a prijať podmienky.
+23. **Návrh: voľba vzhľadu v nastaveniach.** Nastavenia majú obrazovku „Vzhľad“ s voľbami Svetlý, Tmavý a Predvolený. V prototype sa voľba len zapamätá, tmavý vzhľad ešte neexistuje.
+24. **Návrh: zrušenie účtu a odstúpenie v nastaveniach.** „Zrušiť účet“ je priamo v nastaveniach. „Odstúpiť od zmluvy“ sa zobrazuje len 14 dní po registrácii.
