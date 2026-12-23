@@ -1,0 +1,89 @@
+/*
+
+DARKMODE
+
+
+.maplibregl-map {
+    --color-map-ground: var(--color-map-urban);
+    --color-map-forest: #075b59;
+    --color-map-park: #306b59;
+    --color-map-urban: #354757;
+
+    --color-map-meadow: var(--color-map-park);
+    --color-map-farmland: var(--color-map-park);
+    --color-map-rock: var(--color-map-urban);
+    --color-map-sand: var(--color-map-urban);
+    --color-map-paved: var(--color-map-urban);
+    --color-map-ice: var(--color-map-text);
+
+    --color-map-water: #203d76;
+    --color-map-water-label: #9ab6dc;
+
+    --color-map-road: #7d9095;
+    --color-map-major-road: #76657e;
+    --color-map-path: #71878a;
+
+    --color-map-building: #536678;
+    --color-map-building-edge: #788b99;
+
+    --color-map-text: #e4ecef;
+    --color-map-muted-text: #b6c8ce;
+    --color-map-label-halo: #243f4b;
+
+    --color-map-hill-shadow: #003e43;
+    --color-map-hill-light: #58957d;
+    --color-map-hill-accent: #164e4b;
+
+    background: var(--color-map-ground);
+}
+ */
+
+.maplibregl-map {
+    color-scheme: light;
+
+    --color-map-ground: var(--color-map-meadow);
+    --color-map-urban: #f5f2e9;
+    --color-map-forest: #c2dda7;
+    --color-map-park: #c7e5a5;
+    --color-map-meadow: #edf0df;
+    --color-map-farmland: var(--color-map-meadow);
+
+    --color-map-rock: #e8e5dc;
+    --color-map-sand: #f3ebd5;
+    --color-map-paved: var(--color-map-urban);
+    --color-map-ice: #ffffff;
+
+    --color-map-water: #9fd8e8;
+    --color-map-water-label: #37677c;
+
+    --color-map-road: #ffffff;
+    --color-map-road-edge: #929da5;
+    --color-map-major-road: #cdd2d5;
+    --color-map-major-road-edge: #a8afb5;
+    --color-map-path: #9aa799;
+
+    --color-map-building: #e8e7df;
+    --color-map-building-edge: #d4d1c7;
+
+    --color-map-text: #343b3e;
+    --color-map-muted-text: #566167;
+    --color-map-label-halo: #ffffff;
+
+    --color-map-hill-shadow: #98ab89;
+    --color-map-hill-light: #ffffff;
+    --color-map-hill-accent: #ccd9b9;
+
+    background: var(--color-map-ground);
+}
+
+/* MapLibre's attribution element lives in our own chip (MapAttribution.jsx): drop its default look, keep text and links. */
+.map-attribution .maplibregl-ctrl.maplibregl-ctrl-attrib {
+    padding: 0;
+    background: none;
+    color: inherit;
+}
+
+.map-attribution .maplibregl-ctrl-attrib a {
+    color: inherit;
+    text-decoration: underline;
+}

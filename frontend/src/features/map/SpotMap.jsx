@@ -1,434 +1,598 @@
+import { useMemo, useRef, useState } from "react";
 
-import { useState, useEffect } from "react";
-import {
-    MapContainer,
-    TileLayer,
-    Marker,
-    Popup,
-    useMap
-} from "react-leaflet";
+import { APP_NOW } from "../../api/clock";
+import { distanceMeters } from "../../lib/distance";
+import { strings } from "../../lib/strings";
 
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+import FilterSheet from "./FilterSheet";
+import { filterSpots } from "./filterSpots";
 
-// Súradnice Košíc
-const INITIAL_POSITION = [48.718950849, 21.251254255];
+import MapCanvas from "./MapCanvas";
+import MapControls, { PredictionPill } from "./MapControls";
+import MapHeader from "./MapHeader";
+import MapMessage from "./MapMessage";
+import MapTypeSheet from "./MapTypeSheet";
 
-// API kľúč nastav vo frontend/.env ako VITE_MAPY_API_KEY
-const MAPY_API_KEY = import.meta.env.VITE_MAPY_API_KEY;
+import RecommendedError from "./RecommendedError";
+import RecommendedSpots from "./RecommendedSpots";
 
-// Ikonka parkovacieho miesta
-const parkingIcon = new L.Icon({
-    iconUrl: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/marker-icon.png",
-    shadowUrl: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/marker-shadow.png",
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-});
+import SearchScreen from "./SearchScreen";
+import SpotPin from "./SpotPin";
+import SpotSheet from "./SpotSheet";
 
-// Ikonka vyhľadanej adresy
-const searchIcon = new L.Icon({
-    iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-orange.png",
-    shadowUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-orange.png",
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-});
+import useCurrentPosition from "./useCurrentPosition";
+import useFilters from "./useFilters";
+import useGeolocation from "./useGeolocation";
+import useMapType from "./useMapType";
 
-// Parkovacie miesta
-const parkingSpots = [
-    {
-        id: 1,
-        name: "Parkovacie miesto 1",
-        position: [48.718950849, 21.251254255],
-        price: "2,50 € / hodina",
-    },
-];
+import { useOnline, useSpots } from "./useMapData";
 
-// Mapy.com vracia názov miesta a doplňujúcu lokalitu.
-function getAddress(place) {
-    return [place.name, place.location]
-        .filter(Boolean)
-        .filter((value, index, array) => array.indexOf(value) === index)
-        .join(", ");
-}
+import useRecentSearches from "./useRecentSearches";
 
-// Komponent na presunutie mapy
-function MapMover({ position }) {
-    const map = useMap();
-
-    useEffect(() => {
-        if (position) {
-            map.flyTo(position, 17, {
-                duration: 1.2
-            });
-        }
-    }, [position, map]);
-
-    return null;
-}
+const locationMessages = {
+    denied: strings.map.locationDenied,
+    unavailable: strings.map.locationUnavailable,
+};
 
 export default function SpotMap() {
+    const online = useOnline();
 
-    const [inputValue, setInputValue] = useState("");
-    const [suggestions, setSuggestions] = useState([]);
-    const [selectedPlace, setSelectedPlace] = useState(null);
-    const [selectedPosition, setSelectedPosition] = useState(null);
+    const [searchedPlace, setSearchedPlace] = useState(null);
 
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+    const spots = useSpots(
+        online,
+        searchedPlace?.position ?? null,
+    );
 
-    // Automatické vyhľadávanie počas písania
-    useEffect(() => {
+    const location = useGeolocation();
 
-        if (selectedPlace || inputValue.trim().length < 3) {
-            setSuggestions([]);
-            setLoading(false);
-            return;
+    const filters = useFilters();
+
+    const {
+        recent,
+        addRecent,
+        clearRecent,
+    } = useRecentSearches();
+
+    // User position
+
+    const detected = useCurrentPosition(
+        !location.position,
+    );
+
+    const userPosition =
+        location.position ?? detected.position;
+
+    const positionStatus = userPosition
+        ? "ready"
+        : (
+            location.status === "denied" ||
+            location.status === "unavailable"
+        )
+            ? location.status
+            : detected.status;
+
+    const recommendationPosition =
+        searchedPlace?.position ?? userPosition;
+
+    const recommendationStatus = searchedPlace
+        ? "ready"
+        : positionStatus;
+
+    // Filtered parking spots
+
+    const visible = useMemo(
+        () => filterSpots(
+            spots.spots,
+            filters.applied,
+        ),
+        [spots.spots, filters.applied],
+    );
+
+    const filterEmpty =
+        spots.status === "ready" &&
+        filters.applied !== null &&
+        visible.length === 0;
+
+    // Recommended parking spots
+
+    const nearest = useMemo(() => {
+        if (!recommendationPosition) {
+            return [];
         }
 
-        const controller = new AbortController();
+        return visible
+            .map((spot) => ({
+                spot,
 
-        const timeout = setTimeout(async () => {
+                rank: distanceMeters(
+                    recommendationPosition,
+                    spot.position,
+                ),
 
-            try {
-                setLoading(true);
-                setError("");
+                distance: userPosition
+                    ? distanceMeters(
+                        userPosition,
+                        spot.position,
+                    )
+                    : null,
+            }))
+            .sort((a, b) => a.rank - b.rank)
+            .slice(0, 9);
 
-                if (!MAPY_API_KEY) {
-                    throw new Error("Chýba Mapy.com API kľúč. Skontroluj frontend/.env.");
-                }
+    }, [
+        visible,
+        recommendationPosition,
+        userPosition,
+    ]);
 
-                const params = new URLSearchParams({
-                    apikey: MAPY_API_KEY,
-                    query: inputValue.trim(),
-                    limit: "5",
-                    lang: "sk",
-                    locality: "SK",
-                    preferNear: `${INITIAL_POSITION[1]},${INITIAL_POSITION[0]}`
-                });
+    // Search
 
-                // Mapy.com Suggest API – našeptávanie počas písania.
-                const response = await fetch(
-                    `https://api.mapy.com/v1/suggest?${params}`,
-                    { signal: controller.signal }
-                );
+    const [searchOpen, setSearchOpen] =
+        useState(false);
 
-                if (!response.ok) {
-                    const errorText = await response.text();
+    // Filters
 
-                    console.error("Mapy.com API chyba:", {
-                        status: response.status,
-                        response: errorText
-                    });
+    const [filtersOpen, setFiltersOpen] =
+        useState(false);
 
-                    throw new Error(
-                        `Mapy.com API chyba ${response.status}: ${errorText}`
-                    );
-                }
+    const [filtersClosing, setFiltersClosing] =
+        useState(false);
 
-                const data = await response.json();
+    const [filtersKey, setFiltersKey] =
+        useState(0);
 
-                // Mapy.com vracia výsledky v poli "items".
-                const results = Array.isArray(data.items) ? data.items : [];
+    // Selected parking spot
 
-                setSuggestions(results);
+    const [selectedSpotId, setSelectedSpotId] =
+        useState(null);
 
-                if (results.length === 0) {
-                    setError("Nenašli sa žiadne adresy.");
-                }
+    const [spotClosing, setSpotClosing] =
+        useState(false);
 
-            } catch (err) {
-                if (err.name !== "AbortError") {
-                    console.error(err);
-                    setError(err.message);
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setLoading(false);
-                }
-            }
+    const [spotKey, setSpotKey] =
+        useState(0);
 
-        }, 400);
+    // Map type selector
 
-        return () => {
-            clearTimeout(timeout);
-            controller.abort();
-        };
+    const [mapTypeOpen, setMapTypeOpen] =
+        useState(false);
 
-    }, [inputValue, selectedPlace]);
+    const [mapTypeClosing, setMapTypeClosing] =
+        useState(false);
 
-    // Výber adresy
+    const [mapTypeKey, setMapTypeKey] =
+        useState(0);
+
+    // Recommended spots animation
+
+    const [rowIntro, setRowIntro] =
+        useState(true);
+
+    const sheetOpen =
+        (filtersOpen && !filtersClosing) ||
+        (selectedSpotId !== null && !spotClosing) ||
+        (mapTypeOpen && !mapTypeClosing);
+
+    // Map camera
+
+    const [focus, setFocus] = useState({
+        position: null,
+        key: 0,
+    });
+
+    const searchRef = useRef(null);
+
+    // Map instance and loading status
+
+    const [mapState, setMapState] = useState({
+        instance: null,
+        status: "loading",
+    });
+
+    // Default and satellite map switching
+
+    const {
+        mapType,
+        setMapType,
+        satelliteError,
+    } = useMapType(mapState.instance);
+
+    // Satellite attribution layout
+
+    const satelliteAttributionLayout =
+        mapType === "satellite"
+            ? `
+                [&_.map-attribution]:absolute
+                [&_.map-attribution]:bottom-full
+                [&_.map-attribution]:left-3
+                [&_.map-attribution]:mb-1
+                [&_.map-attribution]:max-w-[calc(100%_-_5rem)]
+            `
+            : "";
+
+    // Camera movement
+
+    const flyTo = (position) => {
+        setFocus((current) => ({
+            position,
+            key: current.key + 1,
+        }));
+    };
+
+    // Return to user position
+
+    const locate = () => {
+        setSearchedPlace(null);
+
+        if (userPosition) {
+            flyTo(userPosition);
+        }
+
+        location.locate(flyTo);
+    };
+
+    // Close search
+
+    const closeSearch = () => {
+        setSearchOpen(false);
+
+        requestAnimationFrame(() => {
+            searchRef.current?.focus();
+        });
+    };
+
+    // Select searched address
+
     const selectPlace = (place) => {
+        addRecent(place);
 
-        // Mapy.com vracia súradnice v place.position (lon, lat).
-        const position = [place.position.lat, place.position.lon];
+        setSearchedPlace(place);
 
-        const address = getAddress(place);
+        flyTo(place.position);
 
-        setInputValue(address);
-        setSelectedPlace(place);
-        setSelectedPosition(position);
-
-        setSuggestions([]);
-        setError("");
+        closeSearch();
     };
 
-    // Vymazanie adresy a vyhľadávacieho pinu
-    const clearSearch = () => {
-        setInputValue("");
-        setSelectedPlace(null);
-        setSelectedPosition(null);
-        setSuggestions([]);
-        setError("");
-        setLoading(false);
+    // Selected parking spot
+
+    const selectedSpot = spots.spots.find(
+        (spot) => spot.id === selectedSpotId,
+    );
+
+    const selectedPoint =
+        selectedSpot && mapState.instance
+            ? mapState.instance.project(
+                selectedSpot.position,
+            )
+            : null;
+
+    const selectSpot = (id) => {
+        setSpotClosing(false);
+
+        setSpotKey((key) => key + 1);
+
+        setSelectedSpotId(id);
     };
 
-    // Enter vyberie prvý návrh
-    const handleKeyDown = (event) => {
-        if (event.key === "Enter" && suggestions.length > 0) {
-            selectPlace(suggestions[0]);
-        }
+    // Open map type selector
 
-        if (event.key === "Escape") {
-            setSuggestions([]);
-        }
+    const openMapType = () => {
+        setSelectedSpotId(null);
+
+        setSpotClosing(false);
+
+        setFiltersOpen(false);
+
+        setFiltersClosing(false);
+
+        setMapTypeClosing(false);
+
+        setMapTypeKey((key) => key + 1);
+
+        setMapTypeOpen(true);
+    };
+
+    // Open filters
+
+    const openFilters = () => {
+        setMapTypeOpen(false);
+
+        setMapTypeClosing(false);
+
+        setSelectedSpotId(null);
+
+        setSpotClosing(false);
+
+        filters.open();
+
+        setFiltersClosing(false);
+
+        setFiltersKey((key) => key + 1);
+
+        setFiltersOpen(true);
     };
 
     return (
-        <div style={{
-            width: "100vw",
-            height: "100vh",
-            position: "fixed",
-            top: 0,
-            left: 0,
-            overflow: "hidden"
-        }}>
+        <section
+            aria-label={strings.nav.map}
+            className="relative flex h-full flex-col overflow-hidden bg-surface"
+        >
+            {/* Main map */}
 
-            {/* Mapa na celú obrazovku */}
-            <MapContainer
-                center={INITIAL_POSITION}
-                zoom={14}
-                zoomControl={true}
-                style={{
-                    width: "100%",
-                    height: "100%"
-                }}
+            <div
+                inert={searchOpen}
+                className={`
+                    relative
+                    min-h-0
+                    flex-1
+                    bg-surface-muted
+                    ${satelliteAttributionLayout}
+                `}
             >
-
-                <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                    className="dark-map"
+                <MapCanvas
+                    spots={visible}
+                    online={online}
+                    userPosition={userPosition}
+                    focusPosition={focus.position}
+                    focusKey={focus.key}
+                    onSpotClick={selectSpot}
+                    onMapState={setMapState}
                 />
 
-                <MapMover position={selectedPosition} />
+                {/* Search and top controls */}
 
-                {/* Pôvodné parkovacie miesta */}
-                {parkingSpots.map((spot) => (
-                    <Marker
-                        key={spot.id}
-                        position={spot.position}
-                        icon={parkingIcon}
-                    >
-                        <Popup>
-                            <strong>{spot.name}</strong>
-                            <br />
-                            Cena: {spot.price}
-                            <br />
-                            Ukážkové parkovacie miesto
-                        </Popup>
-                    </Marker>
-                ))}
-
-                {/* Vyhľadaná adresa */}
-                {selectedPosition && (
-                    <Marker
-                        position={selectedPosition}
-                        icon={searchIcon}
-                    >
-                        <Popup>
-                            <strong>Vyhľadané miesto</strong>
-                            <br />
-                            {inputValue}
-                        </Popup>
-                    </Marker>
-                )}
-
-            </MapContainer>
-
-            {/* Vyhľadávací panel */}
-            <div style={{
-                position: "absolute",
-                top: "16px",
-                left: "50%",
-                transform: "translateX(-50%)",
-                width: "min(600px, calc(100% - 32px))",
-                zIndex: 1000,
-                fontFamily: "Arial, sans-serif"
-            }}>
-
-                <div style={{
-                    display: "flex",
-                    alignItems: "center",
-                    background: "white",
-                    borderRadius: "12px",
-                    boxShadow: "0 2px 12px rgba(0,0,0,0.25)",
-                    padding: "5px 8px",
-                    gap: "8px"
-                }}>
-
-                    {/* Ikonka lupy */}
-                    <span style={{
-                        fontSize: "21px",
-                        paddingLeft: "8px",
-                        color: "#666"
-                    }}>
-                        <icon name="search" />
-                    </span>
-
-                    {/* Vstupné pole */}
-                    <input
-                        type="text"
-                        value={inputValue}
-                        onChange={(e) => {
-                            setInputValue(e.target.value);
-                            setSelectedPlace(null);
-                            setSelectedPosition(null);
-                            setError("");
-                        }}
-                        onKeyDown={handleKeyDown}
-                        placeholder="Vyhľadať miesto alebo adresu..."
-                        style={{
-                            flex: 1,
-                            minWidth: 0,
-                            padding: "13px 5px",
-                            border: "none",
-                            outline: "none",
-                            fontSize: "15px",
-                            background: "transparent",
-                            color: "#333"
-                        }}
+                <div
+                    className="pointer-events-none absolute inset-x-3 top-map-top z-10 flex flex-col items-start gap-3"
+                >
+                    <MapHeader
+                        placeName={searchedPlace?.name ?? null}
+                        searchRef={searchRef}
+                        onOpenSearch={() => setSearchOpen(true)}
+                        onOpenFilters={openFilters}
                     />
 
-                    {/* Načítavanie */}
-                    {loading && (
-                        <span style={{
-                            fontSize: "12px",
-                            color: "#777"
-                        }}>
-                            Hľadám...
-                        </span>
-                    )}
+                    {/* Prediction */}
 
-                    {/* Vymazanie */}
-                    {inputValue && (
-                        <button
-                            onClick={clearSearch}
-                            title="Vymazať vyhľadávanie"
-                            style={{
-                                border: "none",
-                                background: "transparent",
-                                fontSize: "22px",
-                                color: "#777",
-                                cursor: "pointer",
-                                padding: "5px 10px"
-                            }}
-                        >
-                            ×
-                        </button>
-                    )}
+                    <PredictionPill />
 
+                    {/* Map messages */}
+
+                    <div className="pointer-events-auto flex w-full flex-col gap-2">
+                        {satelliteError && (
+                            <MapMessage status="error">
+                                {strings.map.basemapError}
+                            </MapMessage>
+                        )}
+
+                        {!online && (
+                            <MapMessage status="offline">
+                                {strings.map.offline}
+                            </MapMessage>
+                        )}
+
+                        {spots.status === "empty" && (
+                            <MapMessage status="empty">
+                                {strings.map.empty}
+                            </MapMessage>
+                        )}
+
+                        {filterEmpty && (
+                            <MapMessage status="empty">
+                                {strings.map.filterEmpty}
+                            </MapMessage>
+                        )}
+
+                        {!searchedPlace &&
+                            locationMessages[location.status] && (
+                                <MapMessage
+                                    status="error"
+                                    onRetry={locate}
+                                >
+                                    {locationMessages[location.status]}
+                                </MapMessage>
+                            )}
+                    </div>
                 </div>
 
-                {/* Zoznam návrhov */}
-                {suggestions.length > 0 && (
-                    <div style={{
-                        background: "white",
-                        marginTop: "5px",
-                        borderRadius: "10px",
-                        boxShadow: "0 3px 12px rgba(0,0,0,0.2)",
-                        overflow: "hidden"
-                    }}>
+                {/* Bottom controls */}
 
-                        {suggestions.map((place, index) => (
-                            <button
-                                key={`${place.name}-${place.position?.lon}-${place.position?.lat}-${index}`}
-                                onClick={() => selectPlace(place)}
-                                style={{
-                                    width: "100%",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "14px",
-                                    padding: "13px 16px",
-                                    border: "none",
-                                    borderBottom: index !== suggestions.length - 1
-                                        ? "1px solid #eee"
-                                        : "none",
-                                    background: "white",
-                                    textAlign: "left",
-                                    cursor: "pointer",
-                                    color: "#333"
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.background = "#f3f6fa";
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.background = "white";
-                                }}
+                <MapControls
+                    onLocate={locate}
+                    locating={location.status === "locating"}
+                    onMapType={openMapType}
+                    map={mapState.instance}
+                    ready={mapState.status === "ready"}
+                >
+                    {/* Satellite attribution next to info button */}
+
+                    {mapType === "satellite" && (
+                        <div
+                            className="
+                                absolute
+                                left-12
+                                top-0
+                                flex
+                                h-touch
+                                items-center
+                            "
+                        >
+                            <div
+                                className="
+                                    pointer-events-auto
+                                    flex
+                                    items-center
+                                    rounded-xs
+                                    bg-surface/0
+                                    text-white
+                                "
                             >
+                                <a
+                                    href="https://mapy.com/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="block shrink-0"
+                                >
+                                    <img
+                                        src="https://api.mapy.com/img/api/logo.svg"
+                                        alt="Mapy.com"
+                                        width={100}
+                                        height={30}
+                                        className="
+                                            block
+                                            h-[30px]
+                                            w-[100px]
+                                            max-w-none
+                                        "
+                                    />
+                                </a>
 
-                                <span style={{
-                                    fontSize: "19px",
-                                    color: "#777"
-                                }}>
-                                    <icon name="map-pin" />
-                                </span>
-
-                                <span style={{
-                                    fontSize: "14px",
-                                    lineHeight: "1.5"
-                                }}>
-                                    {getAddress(place)}
-                                </span>
-
-                            </button>
-                        ))}
-
-                    </div>
-                )}
-
-                {/* Informácie o vyhľadávaní */}
-                {error && inputValue.length >= 3 && (
-                    <div style={{
-                        background: "white",
-                        marginTop: "5px",
-                        padding: "14px",
-                        borderRadius: "10px",
-                        boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-                        fontSize: "13px",
-                        color: "#666"
-                    }}>
-                        {error}
-                    </div>
-                )}
-
-                {!selectedPlace && inputValue.length > 0 &&
-                    inputValue.length < 3 && (
-                        <div style={{
-                            background: "white",
-                            marginTop: "5px",
-                            padding: "12px",
-                            borderRadius: "10px",
-                            fontSize: "13px",
-                            color: "#777"
-                        }}>
-                            Napíš aspoň 3 znaky.
+                                <a
+                                    href="https://api.mapy.com/copyright"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="
+                                        flex
+                                        min-h-[30px]
+                                        flex-col
+                                        justify-center
+                                        whitespace-nowrap
+                                        px-1
+                                        text-micro
+                                        font-medium
+                                        hover:underline
+                                    "
+                                >
+                                    <span>&copy; Seznam.cz, a. s., a &#271;al&scaron;&iacute;</span>
+                                </a>
+                            </div>
                         </div>
                     )}
 
+                    {/* Recommended spots error */}
+
+                    {!sheetOpen &&
+                        spots.status === "error" && (
+                            <RecommendedError
+                                onRetry={spots.retry}
+                            />
+                        )}
+
+                    {/* Recommended parking spots */}
+
+                    {!filterEmpty &&
+                        (
+                            spots.status === "ready" ||
+                            spots.status === "loading"
+                        ) && (
+                            <div
+                                className={
+                                    sheetOpen ? "invisible" : ""
+                                }
+                            >
+                                <RecommendedSpots
+                                    status={
+                                        spots.status === "loading"
+                                            ? "loading"
+                                            : recommendationStatus
+                                    }
+                                    items={nearest}
+                                    date={
+                                        filters.applied?.date ??
+                                        APP_NOW.slice(0, 10)
+                                    }
+                                    onSelect={selectSpot}
+                                    animate={rowIntro}
+                                    onIntroEnd={() => {
+                                        setRowIntro(false);
+                                    }}
+                                />
+                            </div>
+                        )}
+                </MapControls>
             </div>
 
-        </div>
+            {/* Search screen */}
+
+            {searchOpen && (
+                <SearchScreen
+                    online={online}
+                    recent={recent}
+                    onClearRecent={clearRecent}
+                    onSelect={selectPlace}
+                    onClose={closeSearch}
+                />
+            )}
+
+            {/* Filters */}
+
+            {filtersOpen && (
+                <FilterSheet
+                    key={filtersKey}
+                    filters={filters}
+                    onClosing={() => {
+                        setFiltersClosing(true);
+                    }}
+                    onClose={() => {
+                        setFiltersOpen(false);
+                        setFiltersClosing(false);
+                    }}
+                />
+            )}
+
+            {/* Map type selector */}
+
+            {mapTypeOpen && (
+                <MapTypeSheet
+                    key={mapTypeKey}
+                    value={mapType}
+                    onChange={setMapType}
+                    onClosing={() => {
+                        setMapTypeClosing(true);
+                    }}
+                    onClose={() => {
+                        setMapTypeOpen(false);
+                        setMapTypeClosing(false);
+                    }}
+                />
+            )}
+
+            {/* Parking spot detail */}
+
+            {selectedSpot && (
+                <SpotSheet
+                    key={spotKey}
+                    spot={selectedSpot}
+                    pin={
+                        selectedPoint && (
+                            <div
+                                className="absolute"
+                                style={{
+                                    left: selectedPoint.x - 20,
+                                    top: selectedPoint.y - 48,
+                                }}
+                            >
+                                <SpotPin />
+                            </div>
+                        )
+                    }
+                    distance={
+                        userPosition
+                            ? distanceMeters(
+                                userPosition,
+                                selectedSpot.position,
+                            )
+                            : null
+                    }
+                    onClosing={() => {
+                        setSpotClosing(true);
+                    }}
+                    onClose={() => {
+                        setSelectedSpotId(null);
+                        setSpotClosing(false);
+                    }}
+                />
+            )}
+        </section>
     );
 }

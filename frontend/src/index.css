@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 
 @theme {
@@ -5,72 +6,413 @@
   --color-surface: #ffffff;
   --color-surface-muted: #f5f5f5;
   --color-surface-sunken: #ebebeb;
+  --color-surface-search: #f1f3f4;
   --color-border: #e5e5e5;
   --color-border-strong: #767676;
+  --color-border-control: #d4d4d4;
+  --color-border-selected: #8f8f8f;
+  --color-avatar-placeholder: #c4c4c4;
   --color-ink: #171717;
   --color-ink-muted: #404040;
   --color-ink-subtle: #8a8a8a;
+  --color-ink-soft: #737373;
+  --color-ink-placeholder: #a3a3a3;
+  --color-ink-nav: #000000;
   --color-on-ink: #ffffff;
   --color-accent: #ff4d00;
   --color-on-accent: #ffffff;
-  --color-accent-tint: rgba(255, 77, 0, 0.12);
+  --color-accent-tint: #fff4ee; /* Pridať miesto only: selected type tile and price callout (design.md) */
   --color-success: #16a34a;
   --color-success-surface: #f0fdf4;
+  --color-success-on-dark: #22c55e;
   --color-on-success: #ffffff;
   --color-danger: #dc2626;
   --color-danger-surface: #fef2f2;
   --color-on-danger: #ffffff;
-  --color-map-spot-fill: rgba(255, 77, 0, 0.20);
-  --color-map-spot-stroke: rgba(255, 77, 0, 0.55);
+  --color-ink-on-dark: #a3a3a3;
+  --color-line-on-dark: #333333;
+  --color-perforation-on-dark: #525252;
+  --color-chip-on-photo: rgba(23, 23, 23, 0.72);
   --color-map-user-halo: rgba(23, 23, 23, 0.12);
   --color-map-pin-ground: rgba(23, 23, 23, 0.14);
+  /* Only the two previews in the "Typ mapy" sheet. */
+  --color-preview-shade: #171717;
+  --color-preview-street: #c9d0d6;
+  --color-preview-ground: #f1f2e6;
+  --color-preview-park: #c4e3a2;
+  --color-preview-water: #9fd0e6;
+  --color-preview-building: #d9d6cb;
+  --color-preview-asphalt: #85888a;
+  --color-preview-grass: #7b9161;
+  --color-preview-meadow: #6d8a52;
+  --color-preview-path: #c6b894;
+  --color-preview-pond: #47717c;
+  --color-preview-tile-light: #c07a5e;
+  --color-preview-tile-dark: #9f5f48;
+  --color-preview-slate-light: #a9a59b;
+  --color-preview-slate-dark: #8f8b82;
+  --color-preview-tree: #4d6b3c;
+  --color-preview-tree-light: #64864d;
+  /* Only the three drawings on Vzhľad (appearance). */
+  --color-preview-light-ground: #f5f2e9;
+  --color-preview-light-park: #c7e5a5;
+  --color-preview-light-street: #ffffff;
+  --color-preview-light-road: #cdd2d5;
+  --color-preview-light-card: #ffffff;
+  --color-preview-light-edge: #e3e3e3;
+  --color-preview-light-photo: #dfe1e3;
+  --color-preview-light-line: #404040;
+  --color-preview-light-subline: #b8b8b8;
+  --color-preview-dark-ground: #1e2125;
+  --color-preview-dark-park: #25382a;
+  --color-preview-dark-street: #3d4248;
+  --color-preview-dark-road: #565d65;
+  --color-preview-dark-card: #2d3136;
+  --color-preview-dark-edge: #3a3f45;
+  --color-preview-dark-photo: #4a5058;
+  --color-preview-dark-line: #dedede;
+  --color-preview-dark-subline: #7b8087;
   --color-pred-easy: rgba(22, 163, 74, 0.38);
   --color-pred-mid: rgba(201, 138, 0, 0.38);
   --color-pred-hard: rgba(220, 38, 38, 0.40);
   --color-scrim: rgba(23, 23, 23, 0.40);
+  --color-on-photo-muted: rgba(255, 255, 255, 0.78);
+  --color-handle-on-photo: rgba(255, 255, 255, 0.70);
+  /* Card backgrounds of Moje vozidlá and Platobné karty (2.0 mockup, sections 8 and 9): from / to of a 135deg gradient.
+     White text on the lightest stop has a contrast of at least 5.4 (see lib/cardGradient.js). */
+  --color-card-indigo-from: #3730a3;
+  --color-card-indigo-to: #1e1b4b;
+  --color-card-teal-from: #0f766e;
+  --color-card-teal-to: #134e4a;
+  --color-card-forest-from: #166534;
+  --color-card-forest-to: #052e16;
+  --color-card-burgundy-from: #9f1239;
+  --color-card-burgundy-to: #4c0519;
+  --color-card-ocean-from: #0369a1;
+  --color-card-ocean-to: #082f49;
+  --color-card-plum-from: #7e22ce;
+  --color-card-plum-to: #3b0764;
+  --color-card-slate-from: #475569;
+  --color-card-slate-to: #0f172a;
+  --color-card-umber-from: #92400e;
+  --color-card-umber-to: #451a03;
+  --color-card-emerald-from: #047857;
+  --color-card-emerald-to: #022c22;
+  --color-card-magenta-from: #a21caf;
+  --color-card-magenta-to: #4a044e;
+  /* The two payment cards of the mockup keep their drawn colours: Visa 4242 (black) and Mastercard 8817 (charcoal). */
+  --color-card-black-from: #2a2a2a;
+  --color-card-black-to: #0a0a0a;
+  --color-card-charcoal-from: #404040;
+  --color-card-charcoal-to: #262626;
+  /* The pale circle in the corner of a payment card. */
+  --color-card-sheen: rgba(255, 255, 255, 0.06);
 
   --text-*: initial;
-  --text-display: 30px;   --text-display--line-height: 36px;   --text-display--font-weight: 800;
-  --text-title-lg: 26px;  --text-title-lg--line-height: 32px;  --text-title-lg--font-weight: 700;
-  --text-title: 24px;     --text-title--line-height: 30px;     --text-title--font-weight: 700;
-  --text-heading: 18px;   --text-heading--line-height: 24px;   --text-heading--font-weight: 700;
-  --text-subhead: 16px;   --text-subhead--line-height: 22px;   --text-subhead--font-weight: 600;
-  --text-body: 16px;      --text-body--line-height: 24px;      --text-body--font-weight: 500;
-  --text-body-strong: 16px; --text-body-strong--line-height: 24px; --text-body-strong--font-weight: 600;
-  --text-body-sm: 14px;   --text-body-sm--line-height: 20px;   --text-body-sm--font-weight: 500;
-  --text-label: 14px;     --text-label--line-height: 20px;     --text-label--font-weight: 600;
-  --text-button: 19px;    --text-button--line-height: 24px;    --text-button--font-weight: 700;
-  --text-button-sm: 15px; --text-button-sm--line-height: 20px; --text-button-sm--font-weight: 600;
-  --text-segment: 15px;   --text-segment--line-height: 20px;   --text-segment--font-weight: 600;
-  --text-label-sm: 13px;  --text-label-sm--line-height: 16px;  --text-label-sm--font-weight: 600;
-  --text-caption: 12px;   --text-caption--line-height: 16px;   --text-caption--font-weight: 600;
-  --text-num-hero: 36px;  --text-num-hero--line-height: 42px;  --text-num-hero--font-weight: 600;
-  --text-num-xl: 34px;    --text-num-xl--line-height: 38px;    --text-num-xl--font-weight: 700;
-  --text-num-lg: 26px;    --text-num-lg--line-height: 30px;    --text-num-lg--font-weight: 700;
-  --text-num-md: 20px;    --text-num-md--line-height: 24px;    --text-num-md--font-weight: 700;
-  --text-num-card: 18px;  --text-num-card--line-height: 24px;  --text-num-card--font-weight: 700;
-  --text-num-total: 18px; --text-num-total--line-height: 24px; --text-num-total--font-weight: 600;
-  --text-num-sm: 15px;    --text-num-sm--line-height: 20px;    --text-num-sm--font-weight: 700;
-  --text-logo: 22px;      --text-logo--line-height: 28px;      --text-logo--font-weight: 800;
+  --text-title-login: 40px; /* the product name on Prihlásenie */
+  --text-title-login--line-height: 46px;
+  --text-title-login--font-weight: 800;
+  --text-display: 30px;
+  --text-display--line-height: 36px;
+  --text-display--font-weight: 800;
+  --text-title-lg: 26px;
+  --text-title-lg--line-height: 32px;
+  --text-title-lg--font-weight: 700;
+  --text-title-main: 32px;
+  --text-title-main--line-height: 38px;
+  --text-title-main--font-weight: 800;
+  --text-title-wizard: 28px;
+  --text-title-wizard--line-height: 34px;
+  --text-title-wizard--font-weight: 800;
+  /* 22/28/800: the month heading in História and the spot name on the ticket (design.md calls this size `title`). */
+  --text-title-section: 22px;
+  --text-title-section--line-height: 28px;
+  --text-title-section--font-weight: 800;
+  --text-title: 24px;
+  --text-title--line-height: 30px;
+  --text-title--font-weight: 700;
+  --text-heading: 18px;
+  --text-heading--line-height: 24px;
+  --text-heading--font-weight: 700;
+  --text-subhead: 16px;
+  --text-subhead--line-height: 22px;
+  --text-subhead--font-weight: 600;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-body--font-weight: 500;
+  --text-body-strong: 16px;
+  --text-body-strong--line-height: 24px;
+  --text-body-strong--font-weight: 600;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-body-sm--font-weight: 500;
+  --text-label: 14px;
+  --text-label--line-height: 20px;
+  --text-label--font-weight: 600;
+  --text-button: 19px;
+  --text-button--line-height: 24px;
+  --text-button--font-weight: 700;
+  --text-button-sm: 15px;
+  --text-button-sm--line-height: 20px;
+  --text-button-sm--font-weight: 600;
+  --text-segment: 15px;
+  --text-segment--line-height: 20px;
+  --text-segment--font-weight: 600;
+  --text-label-sm: 13px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--font-weight: 600;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--font-weight: 600;
+  --text-nav: 12px;
+  --text-nav--line-height: 16px;
+  --text-nav--font-weight: 800;
+  --text-wheel: 20px;
+  --text-wheel--line-height: 24px;
+  --text-wheel--font-weight: 500;
+  --text-micro: 11px;
+  --text-micro--line-height: 14px;
+  --text-micro--font-weight: 700;
+  --text-num-photo: 20px;
+  --text-num-photo--line-height: 26px;
+  --text-num-photo--font-weight: 800;
+  /* The remaining time on the active ticket: design.md calls it num-hero; kept apart because the owner's income card still uses the old num-hero. */
+  --text-num-ticket: 44px;
+  --text-num-ticket--line-height: 46px;
+  --text-num-ticket--font-weight: 800;
+  --text-num-hero: 36px;
+  --text-num-hero--line-height: 42px;
+  --text-num-hero--font-weight: 600;
+  --text-num-hero-unit: 22px;
+  --text-num-hero-unit--line-height: 28px;
+  --text-num-hero-unit--font-weight: 600;
+  --text-num-xl: 34px;
+  --text-num-xl--line-height: 38px;
+  --text-num-xl--font-weight: 700;
+  --text-num-lg: 26px;
+  --text-num-lg--line-height: 30px;
+  --text-num-lg--font-weight: 700;
+  --text-num-sheet: 28px;
+  --text-num-sheet--line-height: 32px;
+  --text-num-sheet--font-weight: 800;
+  --text-num-md: 20px;
+  --text-num-md--line-height: 24px;
+  --text-num-md--font-weight: 700;
+  --text-num-card: 18px;
+  --text-num-card--line-height: 24px;
+  --text-num-card--font-weight: 700;
+  --text-num-total: 18px;
+  --text-num-total--line-height: 24px;
+  --text-num-total--font-weight: 600;
+  --text-num-sm: 15px;
+  --text-num-sm--line-height: 20px;
+  --text-num-sm--font-weight: 700;
 
   --radius-*: initial;
   --radius-xs: 8px;
   --radius-sm: 12px;
   --radius-md: 16px;
+  --radius-preview: 18px; /* the previews of the "Typ mapy" sheet */
   --radius-lg: 20px;
+  --radius-thumb: 14px; /* the 52px thumbnail in História (2.0 mockup) */
+  --radius-photo: 26px;
   --radius-xl: 28px;
   --radius-full: 9999px;
 
   --shadow-*: initial;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-sheet: 0 -1px 2px rgba(0, 0, 0, 0.06), 0 -4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-map: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.10);
+  --shadow-switch-thumb: 0 1px 3px rgba(0, 0, 0, 0.10), 0 3px 8px rgba(0, 0, 0, 0.08);
+  --shadow-switch-on: 0 2px 4px rgba(0, 0, 0, 0.18), 0 8px 18px rgba(0, 0, 0, 0.16);
+
+  /* The active ticket: a filter, because a box-shadow would also fill the notches. Values from the 2.0 mockup. */
+  --drop-shadow-ticket: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.10)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.16));
+  --shadow-photo-button: 0 2px 8px rgba(0, 0, 0, 0.18); /* the white round button on a photo card (Uložené) */
+  --drop-shadow-pin: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.12)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.10));
+
+  --tracking-code: 0.32em;
+  --tracking-micro: 0.12em;
+  --tracking-plate: 0.04em;
+  --tracking-name: -0.01em;
+  --tracking-section: -0.015em;
+  --tracking-day: -0.02em;
+  --tracking-hero: -0.03em;
+
 
   --font-*: initial;
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --spacing-touch: 44px;
   --spacing-gutter: 16px;
+  --spacing-safe-top: env(safe-area-inset-top);
+  --spacing-safe-bottom: env(safe-area-inset-bottom);
+  /* Top of the floating search pill on Mapa: 16px below the safe area (0 in a desktop browser). */
+  --spacing-map-top: calc(env(safe-area-inset-top) + 16px);
+
+  --animate-skeleton: skeleton 1.2s ease-in-out infinite;
+  /* Motion (design.md, Motion): short entrances for things that pop up. Sheets use transitions in BottomSheet. */
+  --animate-fade-up: fade-up 150ms ease-out;
+  --animate-pop-in: pop-in 150ms ease-out;
+  --animate-row-in: row-in 200ms ease-out;
+  --animate-pin-in: pin-in 200ms ease-out;
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(-4px); }
+  }
+  @keyframes row-in {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+  @keyframes pin-in {
+    from { opacity: 0; }
+  }
+  @keyframes skeleton {
+    50% { opacity: 0.5; }
+  }
+}
+
+/* Darkens the lower part of a photo so white text on it is readable (design.md, photo-fade). */
+@utility bg-photo-fade {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.55) 70%, rgba(0, 0, 0, 0.88) 100%);
+}
+
+/* The lighter fade of a 208px photo card (Uložené): 0 to 0.70 over the lower 55 %. */
+@utility bg-photo-fade-card {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.7) 100%);
+}
+
+/* The fade over the photo of a ticket; it ends in solid ink, so the photo meets the dark body without an edge. */
+@utility bg-photo-fade-ticket {
+  background-image: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--color-ink) 38%, transparent) 78%, var(--color-ink) 100%);
+}
+
+/* The tear lines of tickets and stubs. A CSS border cannot set the dash length, so it is a repeated tile with the dash centred
+   (20 % to 80 %); `round` resizes the tile so only whole dashes fit. */
+@utility bg-perforation-dark {
+  background-image: linear-gradient(90deg, transparent 20%, var(--color-perforation-on-dark) 20% 80%, transparent 80%);
+  background-size: 30px 100%;
+  background-repeat: round no-repeat;
+}
+@utility bg-perforation-stub {
+  background-image: linear-gradient(180deg, transparent 20%, var(--color-border-control) 20% 80%, transparent 80%);
+  background-size: 100% 16px;
+  background-repeat: no-repeat round;
+}
+
+/* The ten card gradients (sections 8 and 9), 135 degrees as the drawn cards. One utility each, used by lib/cardGradient.js. */
+@utility bg-card-indigo {
+  background-image: linear-gradient(135deg, var(--color-card-indigo-from), var(--color-card-indigo-to));
+}
+@utility bg-card-teal {
+  background-image: linear-gradient(135deg, var(--color-card-teal-from), var(--color-card-teal-to));
+}
+@utility bg-card-forest {
+  background-image: linear-gradient(135deg, var(--color-card-forest-from), var(--color-card-forest-to));
+}
+@utility bg-card-burgundy {
+  background-image: linear-gradient(135deg, var(--color-card-burgundy-from), var(--color-card-burgundy-to));
+}
+@utility bg-card-ocean {
+  background-image: linear-gradient(135deg, var(--color-card-ocean-from), var(--color-card-ocean-to));
+}
+@utility bg-card-plum {
+  background-image: linear-gradient(135deg, var(--color-card-plum-from), var(--color-card-plum-to));
+}
+@utility bg-card-slate {
+  background-image: linear-gradient(135deg, var(--color-card-slate-from), var(--color-card-slate-to));
+}
+@utility bg-card-umber {
+  background-image: linear-gradient(135deg, var(--color-card-umber-from), var(--color-card-umber-to));
+}
+@utility bg-card-emerald {
+  background-image: linear-gradient(135deg, var(--color-card-emerald-from), var(--color-card-emerald-to));
+}
+@utility bg-card-magenta {
+  background-image: linear-gradient(135deg, var(--color-card-magenta-from), var(--color-card-magenta-to));
+}
+
+@utility bg-card-black {
+  background-image: linear-gradient(135deg, var(--color-card-black-from), var(--color-card-black-to));
+}
+@utility bg-card-charcoal {
+  background-image: linear-gradient(135deg, var(--color-card-charcoal-from), var(--color-card-charcoal-to));
+}
+
+/* The 1.5px edge of the price recommendation in Pridať miesto (design.md); Tailwind has no half-pixel border width. */
+@utility border-callout {
+  border-width: 1.5px;
+}
+
+/* Keeps the content of a screen or sheet above the on-screen keyboard. --keyboard-height comes from hooks/useKeyboardOpen;
+   --nav-height (AppLayout) is the part of the keyboard that lies over the bottom navigation, so it is not added. */
+@utility pb-keyboard {
+  padding-bottom: max(0px, var(--keyboard-height, 0px) - var(--nav-height, 0px));
+}
+
+/* Press feedback of buttons and chips (design.md, Components): darker and, unless motion is reduced, slightly smaller. */
+@utility press {
+  transition: scale 120ms, filter 120ms;
+  &:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+    filter: brightness(0.9);
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.97;
+    }
+  }
+}
+/* The same feedback for a whole card whose link or button (marked data-card-tap) is laid over it. */
+@utility press-card {
+  transition: scale 120ms, filter 120ms;
+  &:has([data-card-tap]:active) {
+    filter: brightness(0.9);
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.97;
+    }
+  }
+}
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
 }
 
 @layer base {
-  body { @apply bg-surface-muted font-sans text-body text-ink; }
-  .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+  /* The document itself never scrolls or rubber-bands, so the bars stay put; inner containers scroll on their own. */
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  /* The on-screen keyboard shrinks the window, and the app keeps its full height (AppLayout). Fixed and clipped, so the
+     bottom is only cut off: unlike `hidden`, `clip` cannot be scrolled, not even by the browser revealing a focused field. */
+  #root {
+    position: fixed;
+    inset: 0;
+    overflow: clip;
+  }
+
+  body {
+    @apply bg-surface-muted font-sans text-body text-ink;
+  }
+
+  /* No pinch or double-tap zoom of the page: iOS ignores user-scalable=no in index.html. The map and PhotoCropper read the fingers in JavaScript, so their pinch still works. */
+  html {
+    touch-action: pan-x pan-y;
+  }
+
+  /* Taps fire at once (no wait for a possible double-tap zoom) and there is no grey flash on iOS and old Android. */
+  a, button, [role="button"], [role="switch"], input, select, textarea, label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input, textarea {
+    caret-color: var(--color-accent);
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
 }

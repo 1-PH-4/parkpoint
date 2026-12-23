@@ -13,7 +13,7 @@ frontend/          React web app (has its own CLAUDE.md and design.md)
 backend/           FastAPI + PostgreSQL (has its own CLAUDE.md)
 ```
 
-When you work inside `frontend/` or `backend/`, also follow the `CLAUDE.md` in that folder. Until the backend is ready, the frontend uses mock data. The API shape (field names, price as a number, ISO dates) is agreed between frontend and backend before either side builds on it; do not guess field names.
+When you work inside `frontend/` or `backend/`, also follow the `CLAUDE.md` in that folder. Frontend features without a ready backend endpoint use mock data; nearby spot search can use the backend. The API shape (field names, price as a number, ISO dates with the Europe/Bratislava offset) is agreed between frontend and backend before either side builds on it; do not guess field names.
 
 ## Source of truth
 
@@ -33,8 +33,8 @@ Parking-availability prediction is not a tab. It is a layer on the map, switched
 Rules that affect every part of the code:
 
 - Booking is instant, payment happens before entering the spot.
-- Free cancellation is possible only until X minutes before the start (X is not decided yet, at least 5).
-- The exact location of a spot is secret until payment. The entry code is secret until it is released (5 minutes before the start, or right after payment if paid later). Both are enforced by the server: the API must never send them earlier, and the frontend must never be trusted to hide them.
+- Free cancellation is possible only until 60 minutes before the start.
+- The exact position of a spot is public on the map. The street address and the description stay secret until payment, and the entry code until it is released (5 minutes before the start, or right after payment if paid later). These rules are enforced by the server; the frontend must never be trusted to hide private fields.
 - Owners can block specific time windows of a spot, but not over confirmed reservations. This is different from pausing the whole listing.
 - There is no two-factor authentication.
 

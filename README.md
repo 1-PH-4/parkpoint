@@ -6,7 +6,7 @@ P2P marketplace for renting private and company parking spots in Košice, Slovak
 
 ```
 backend/     FastAPI + PostgreSQL (PostGIS)
-frontend/    React web app (JavaScript, Tailwind 4, Leaflet)
+frontend/    React web app (JavaScript, Tailwind 4, MapLibre)
 .github/     CI, PR template, CODEOWNERS, Copilot instructions
 docs/                specification, setup guide, team
 docker-compose.yml   local database
