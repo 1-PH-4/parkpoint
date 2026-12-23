@@ -3,137 +3,333 @@ import { useMemo, useRef, useState } from "react";
 import { APP_NOW } from "../../api/clock";
 import { distanceMeters } from "../../lib/distance";
 import { strings } from "../../lib/strings";
+
 import FilterSheet from "./FilterSheet";
 import { filterSpots } from "./filterSpots";
+
 import MapCanvas from "./MapCanvas";
 import MapControls, { PredictionPill } from "./MapControls";
 import MapHeader from "./MapHeader";
 import MapMessage from "./MapMessage";
 import MapTypeSheet from "./MapTypeSheet";
+
 import RecommendedError from "./RecommendedError";
 import RecommendedSpots from "./RecommendedSpots";
+
 import SearchScreen from "./SearchScreen";
 import SpotPin from "./SpotPin";
 import SpotSheet from "./SpotSheet";
+
 import useCurrentPosition from "./useCurrentPosition";
 import useFilters from "./useFilters";
 import useGeolocation from "./useGeolocation";
+import useMapType from "./useMapType";
+
 import { useOnline, useSpots } from "./useMapData";
+
 import useRecentSearches from "./useRecentSearches";
 
-const locationMessages={
-    denied:strings.map.locationDenied,
-    unavailable:strings.map.locationUnavailable,
-}
+const locationMessages = {
+    denied: strings.map.locationDenied,
+    unavailable: strings.map.locationUnavailable,
+};
 
-export default function SpotMap(){
-    const online=useOnline()
-    const [searchedPlace,setSearchedPlace]=useState(null)
-    const spots=useSpots(online,searchedPlace?.position??null)
-    const location=useGeolocation()
-    const filters=useFilters()
-    const {recent,addRecent,clearRecent}=useRecentSearches()
+export default function SpotMap() {
+    const online = useOnline();
 
-    // One effective user position for the whole screen: a click on the locate button wins over auto-detection.
-    const detected=useCurrentPosition(!location.position)
-    const userPosition=location.position??detected.position
-    const positionStatus=userPosition?"ready":(location.status==="denied"||location.status==="unavailable")?location.status:detected.status
-    const recommendationPosition=searchedPlace?.position??userPosition
-    const recommendationStatus=searchedPlace?"ready":positionStatus
+    const [searchedPlace, setSearchedPlace] = useState(null);
 
-    // Nothing is filtered until the first "Použiť"; after that the applied filter controls the pins and the row.
-    const visible=useMemo(()=>filterSpots(spots.spots,filters.applied),[spots.spots,filters.applied])
-    const filterEmpty=spots.status==="ready"&&filters.applied!==null&&visible.length===0
+    const spots = useSpots(
+        online,
+        searchedPlace?.position ?? null,
+    );
 
-    // A selected address takes priority for the ORDER (the spots nearest to it come first); otherwise the device position orders them.
-    // The distance on every card and sheet is always from the user (null while the user position is unknown), never from the searched place.
-    const nearest=useMemo(()=>{
-        if(!recommendationPosition) return []
+    const location = useGeolocation();
+
+    const filters = useFilters();
+
+    const {
+        recent,
+        addRecent,
+        clearRecent,
+    } = useRecentSearches();
+
+    // User position
+
+    const detected = useCurrentPosition(
+        !location.position,
+    );
+
+    const userPosition =
+        location.position ?? detected.position;
+
+    const positionStatus = userPosition
+        ? "ready"
+        : (
+            location.status === "denied" ||
+            location.status === "unavailable"
+        )
+            ? location.status
+            : detected.status;
+
+    const recommendationPosition =
+        searchedPlace?.position ?? userPosition;
+
+    const recommendationStatus = searchedPlace
+        ? "ready"
+        : positionStatus;
+
+    // Filtered parking spots
+
+    const visible = useMemo(
+        () => filterSpots(
+            spots.spots,
+            filters.applied,
+        ),
+        [spots.spots, filters.applied],
+    );
+
+    const filterEmpty =
+        spots.status === "ready" &&
+        filters.applied !== null &&
+        visible.length === 0;
+
+    // Recommended parking spots
+
+    const nearest = useMemo(() => {
+        if (!recommendationPosition) {
+            return [];
+        }
+
         return visible
-            .map((spot)=>({spot,rank:distanceMeters(recommendationPosition,spot.position),distance:userPosition?distanceMeters(userPosition,spot.position):null}))
-            .sort((a,b)=>a.rank-b.rank)
-            .slice(0,9)
-    },[visible,recommendationPosition,userPosition])
+            .map((spot) => ({
+                spot,
 
-    const [searchOpen,setSearchOpen]=useState(false)
-    const [filtersOpen,setFiltersOpen]=useState(false)
-    const [selectedSpotId,setSelectedSpotId]=useState(null)
-    // A sheet stays mounted while it slides out; "closing" tells the rest of the screen it is already gone.
-    // The keys give every new open a fresh sheet, so a tap during a slide-out never reuses the closing one.
-    const [filtersClosing,setFiltersClosing]=useState(false)
-    const [spotClosing,setSpotClosing]=useState(false)
-    const [filtersKey,setFiltersKey]=useState(0)
-    const [spotKey,setSpotKey]=useState(0)
-    // The choice does not change the map until a satellite source is chosen.
-    const [mapType,setMapType]=useState("default")
-    const [mapTypeOpen,setMapTypeOpen]=useState(false)
-    const [mapTypeClosing,setMapTypeClosing]=useState(false)
-    const [mapTypeKey,setMapTypeKey]=useState(0)
-    // The row slides in only the first time it appears, not every time a sheet closes.
-    const [rowIntro,setRowIntro]=useState(true)
-    const sheetOpen=(filtersOpen&&!filtersClosing)||(selectedSpotId!==null&&!spotClosing)||(mapTypeOpen&&!mapTypeClosing)
-    // `key` changes on every request, so MapCanvas can re-fly to the same coordinates.
-    const [focus,setFocus]=useState({position:null,key:0})
-    const searchRef=useRef(null)
-    // The map instance and its status, reported by MapCanvas; the attribution needs both.
-    const [mapState,setMapState]=useState({instance:null,status:"loading"})
+                rank: distanceMeters(
+                    recommendationPosition,
+                    spot.position,
+                ),
 
-    const flyTo=(position)=>setFocus((current)=>({position,key:current.key+1}))
-    // The address picked in search is shown in the map pill; the locate button clears it (back to the placeholder).
-    const locate=()=>{
-        setSearchedPlace(null)
-        if(userPosition) flyTo(userPosition)
-        location.locate(flyTo)
-    }
+                distance: userPosition
+                    ? distanceMeters(
+                        userPosition,
+                        spot.position,
+                    )
+                    : null,
+            }))
+            .sort((a, b) => a.rank - b.rank)
+            .slice(0, 9);
 
-    const closeSearch=()=>{
-        setSearchOpen(false)
-        // Wait until the map screen is no longer inert, then give focus back.
-        requestAnimationFrame(()=>searchRef.current?.focus())
-    }
+    }, [
+        visible,
+        recommendationPosition,
+        userPosition,
+    ]);
 
-    const selectPlace=(place)=>{
-        addRecent(place)
-        setSearchedPlace(place)
-        flyTo(place.position)
-        closeSearch()
-    }
+    // Search
 
-    const selectedSpot=spots.spots.find((spot)=>spot.id===selectedSpotId)
-    // The selected pin is drawn again above the scrim, with its tip on the spot. The map cannot be panned, so the place stays right.
-    const selectedPoint=selectedSpot&&mapState.instance?mapState.instance.project(selectedSpot.position):null
+    const [searchOpen, setSearchOpen] =
+        useState(false);
 
-    const selectSpot=(id)=>{
-        setSpotClosing(false)
-        setSpotKey((key)=>key+1)
-        setSelectedSpotId(id)
-    }
+    // Filters
 
-    const openMapType=()=>{
-        setSelectedSpotId(null)
-        setSpotClosing(false)
-        setFiltersOpen(false)
-        setFiltersClosing(false)
-        setMapTypeClosing(false)
-        setMapTypeKey((key)=>key+1)
-        setMapTypeOpen(true)
-    }
+    const [filtersOpen, setFiltersOpen] =
+        useState(false);
 
-    const openFilters=()=>{
-        setMapTypeOpen(false)
-        setMapTypeClosing(false)
-        setSelectedSpotId(null)
-        setSpotClosing(false)
-        filters.open()
-        setFiltersClosing(false)
-        setFiltersKey((key)=>key+1)
-        setFiltersOpen(true)
-    }
+    const [filtersClosing, setFiltersClosing] =
+        useState(false);
 
-    return(
-        <section aria-label={strings.nav.map} className="relative flex h-full flex-col overflow-hidden bg-surface">
-            {/* The map stays mounted under the search screen; inert keeps keyboard focus out of it. */}
-            <div inert={searchOpen} className="relative min-h-0 flex-1 bg-surface-muted">
+    const [filtersKey, setFiltersKey] =
+        useState(0);
+
+    // Selected parking spot
+
+    const [selectedSpotId, setSelectedSpotId] =
+        useState(null);
+
+    const [spotClosing, setSpotClosing] =
+        useState(false);
+
+    const [spotKey, setSpotKey] =
+        useState(0);
+
+    // Map type selector
+
+    const [mapTypeOpen, setMapTypeOpen] =
+        useState(false);
+
+    const [mapTypeClosing, setMapTypeClosing] =
+        useState(false);
+
+    const [mapTypeKey, setMapTypeKey] =
+        useState(0);
+
+    // Recommended spots animation
+
+    const [rowIntro, setRowIntro] =
+        useState(true);
+
+    const sheetOpen =
+        (filtersOpen && !filtersClosing) ||
+        (selectedSpotId !== null && !spotClosing) ||
+        (mapTypeOpen && !mapTypeClosing);
+
+    // Map camera
+
+    const [focus, setFocus] = useState({
+        position: null,
+        key: 0,
+    });
+
+    const searchRef = useRef(null);
+
+    // Map instance and loading status
+
+    const [mapState, setMapState] = useState({
+        instance: null,
+        status: "loading",
+    });
+
+    // Default and satellite map switching
+
+    const {
+        mapType,
+        setMapType,
+        satelliteError,
+    } = useMapType(mapState.instance);
+
+    // Satellite attribution layout
+
+    const satelliteAttributionLayout =
+        mapType === "satellite"
+            ? `
+                [&_.map-attribution]:absolute
+                [&_.map-attribution]:bottom-full
+                [&_.map-attribution]:left-3
+                [&_.map-attribution]:mb-1
+                [&_.map-attribution]:max-w-[calc(100%_-_5rem)]
+            `
+            : "";
+
+    // Camera movement
+
+    const flyTo = (position) => {
+        setFocus((current) => ({
+            position,
+            key: current.key + 1,
+        }));
+    };
+
+    // Return to user position
+
+    const locate = () => {
+        setSearchedPlace(null);
+
+        if (userPosition) {
+            flyTo(userPosition);
+        }
+
+        location.locate(flyTo);
+    };
+
+    // Close search
+
+    const closeSearch = () => {
+        setSearchOpen(false);
+
+        requestAnimationFrame(() => {
+            searchRef.current?.focus();
+        });
+    };
+
+    // Select searched address
+
+    const selectPlace = (place) => {
+        addRecent(place);
+
+        setSearchedPlace(place);
+
+        flyTo(place.position);
+
+        closeSearch();
+    };
+
+    // Selected parking spot
+
+    const selectedSpot = spots.spots.find(
+        (spot) => spot.id === selectedSpotId,
+    );
+
+    const selectedPoint =
+        selectedSpot && mapState.instance
+            ? mapState.instance.project(
+                selectedSpot.position,
+            )
+            : null;
+
+    const selectSpot = (id) => {
+        setSpotClosing(false);
+
+        setSpotKey((key) => key + 1);
+
+        setSelectedSpotId(id);
+    };
+
+    // Open map type selector
+
+    const openMapType = () => {
+        setSelectedSpotId(null);
+
+        setSpotClosing(false);
+
+        setFiltersOpen(false);
+
+        setFiltersClosing(false);
+
+        setMapTypeClosing(false);
+
+        setMapTypeKey((key) => key + 1);
+
+        setMapTypeOpen(true);
+    };
+
+    // Open filters
+
+    const openFilters = () => {
+        setMapTypeOpen(false);
+
+        setMapTypeClosing(false);
+
+        setSelectedSpotId(null);
+
+        setSpotClosing(false);
+
+        filters.open();
+
+        setFiltersClosing(false);
+
+        setFiltersKey((key) => key + 1);
+
+        setFiltersOpen(true);
+    };
+
+    return (
+        <section
+            aria-label={strings.nav.map}
+            className="relative flex h-full flex-col overflow-hidden bg-surface"
+        >
+            {/* Main map */}
+
+            <div
+                inert={searchOpen}
+                className={`
+                    relative
+                    min-h-0
+                    flex-1
+                    bg-surface-muted
+                    ${satelliteAttributionLayout}
+                `}
+            >
                 <MapCanvas
                     spots={visible}
                     online={online}
@@ -143,69 +339,261 @@ export default function SpotMap(){
                     onSpotClick={selectSpot}
                     onMapState={setMapState}
                 />
-                {/* No header: the map fills the screen and the search row floats over it, below the status bar (safe area). */}
-                <div className="pointer-events-none absolute inset-x-3 top-map-top z-10 flex flex-col items-start gap-3">
-                    <MapHeader placeName={searchedPlace?.name??null} searchRef={searchRef} onOpenSearch={()=>setSearchOpen(true)} onOpenFilters={openFilters}/>
-                    <PredictionPill/>
+
+                {/* Search and top controls */}
+
+                <div
+                    className="pointer-events-none absolute inset-x-3 top-map-top z-10 flex flex-col items-start gap-3"
+                >
+                    <MapHeader
+                        placeName={searchedPlace?.name ?? null}
+                        searchRef={searchRef}
+                        onOpenSearch={() => setSearchOpen(true)}
+                        onOpenFilters={openFilters}
+                    />
+
+                    {/* Prediction */}
+
+                    <PredictionPill />
+
+                    {/* Map messages */}
+
                     <div className="pointer-events-auto flex w-full flex-col gap-2">
-                        {!online&&<MapMessage status="offline">{strings.map.offline}</MapMessage>}
-                        {spots.status==="empty"&&<MapMessage status="empty">{strings.map.empty}</MapMessage>}
-                        {filterEmpty&&<MapMessage status="empty">{strings.map.filterEmpty}</MapMessage>}
-                        {!searchedPlace&&locationMessages[location.status]&&(
-                            <MapMessage status="error" onRetry={locate}>{locationMessages[location.status]}</MapMessage>
+                        {satelliteError && (
+                            <MapMessage status="error">
+                                {strings.map.basemapError}
+                            </MapMessage>
                         )}
+
+                        {!online && (
+                            <MapMessage status="offline">
+                                {strings.map.offline}
+                            </MapMessage>
+                        )}
+
+                        {spots.status === "empty" && (
+                            <MapMessage status="empty">
+                                {strings.map.empty}
+                            </MapMessage>
+                        )}
+
+                        {filterEmpty && (
+                            <MapMessage status="empty">
+                                {strings.map.filterEmpty}
+                            </MapMessage>
+                        )}
+
+                        {!searchedPlace &&
+                            locationMessages[location.status] && (
+                                <MapMessage
+                                    status="error"
+                                    onRetry={locate}
+                                >
+                                    {locationMessages[location.status]}
+                                </MapMessage>
+                            )}
                     </div>
                 </div>
-                <MapControls onLocate={locate} locating={location.status==="locating"} onMapType={openMapType} map={mapState.instance} ready={mapState.status==="ready"}>
-                    {!sheetOpen&&spots.status==="error"&&<RecommendedError onRetry={spots.retry}/>}
-                    {/* Stays mounted while a sheet is open (only hidden), so the row keeps the card it was on: its position lives in the component's state, and unmounting would reset it to the first card. invisible also removes it from taps and the accessibility tree. */}
-                    {!filterEmpty&&(spots.status==="ready"||spots.status==="loading")&&(
-                        <div className={sheetOpen?"invisible":""}>
-                            <RecommendedSpots
-                                status={spots.status==="loading"?"loading":recommendationStatus}
-                                items={nearest}
-                                date={filters.applied?.date??APP_NOW.slice(0,10)}
-                                onSelect={selectSpot}
-                                animate={rowIntro}
-                                onIntroEnd={()=>setRowIntro(false)}
-                            />
+
+                {/* Bottom controls */}
+
+                <MapControls
+                    onLocate={locate}
+                    locating={location.status === "locating"}
+                    onMapType={openMapType}
+                    map={mapState.instance}
+                    ready={mapState.status === "ready"}
+                >
+                    {/* Satellite attribution next to info button */}
+
+                    {mapType === "satellite" && (
+                        <div
+                            className="
+                                absolute
+                                left-12
+                                top-0
+                                flex
+                                h-touch
+                                items-center
+                            "
+                        >
+                            <div
+                                className="
+                                    pointer-events-auto
+                                    flex
+                                    items-center
+                                    rounded-xs
+                                    bg-surface/0
+                                    text-ink
+                                "
+                            >
+                                <a
+                                    href="https://mapy.com/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="block shrink-0"
+                                >
+                                    <img
+                                        src="https://api.mapy.com/img/api/logo.svg"
+                                        alt="Mapy.com"
+                                        width={100}
+                                        height={30}
+                                        className="
+                                            block
+                                            h-[30px]
+                                            w-[100px]
+                                            max-w-none
+                                        "
+                                    />
+                                </a>
+
+                                <a
+                                    href="https://api.mapy.com/copyright"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="
+                                        flex
+                                        min-h-[30px]
+                                        flex-col
+                                        justify-center
+                                        whitespace-nowrap
+                                        px-1
+                                        text-micro
+                                        font-medium
+                                        hover:underline
+                                    "
+                                >
+                                    <span>&copy; Seznam.cz</span>
+                                    <span>a.s. a dal&scaron;&iacute;</span>
+                                </a>
+                            </div>
                         </div>
                     )}
+
+                    {/* Recommended spots error */}
+
+                    {!sheetOpen &&
+                        spots.status === "error" && (
+                            <RecommendedError
+                                onRetry={spots.retry}
+                            />
+                        )}
+
+                    {/* Recommended parking spots */}
+
+                    {!filterEmpty &&
+                        (
+                            spots.status === "ready" ||
+                            spots.status === "loading"
+                        ) && (
+                            <div
+                                className={
+                                    sheetOpen ? "invisible" : ""
+                                }
+                            >
+                                <RecommendedSpots
+                                    status={
+                                        spots.status === "loading"
+                                            ? "loading"
+                                            : recommendationStatus
+                                    }
+                                    items={nearest}
+                                    date={
+                                        filters.applied?.date ??
+                                        APP_NOW.slice(0, 10)
+                                    }
+                                    onSelect={selectSpot}
+                                    animate={rowIntro}
+                                    onIntroEnd={() => {
+                                        setRowIntro(false);
+                                    }}
+                                />
+                            </div>
+                        )}
                 </MapControls>
             </div>
 
-            {searchOpen&&(
-                <SearchScreen online={online} recent={recent} onClearRecent={clearRecent} onSelect={selectPlace} onClose={closeSearch}/>
+            {/* Search screen */}
+
+            {searchOpen && (
+                <SearchScreen
+                    online={online}
+                    recent={recent}
+                    onClearRecent={clearRecent}
+                    onSelect={selectPlace}
+                    onClose={closeSearch}
+                />
             )}
-            {filtersOpen&&(
+
+            {/* Filters */}
+
+            {filtersOpen && (
                 <FilterSheet
                     key={filtersKey}
                     filters={filters}
-                    onClosing={()=>setFiltersClosing(true)}
-                    onClose={()=>{setFiltersOpen(false);setFiltersClosing(false)}}
+                    onClosing={() => {
+                        setFiltersClosing(true);
+                    }}
+                    onClose={() => {
+                        setFiltersOpen(false);
+                        setFiltersClosing(false);
+                    }}
                 />
             )}
-            {mapTypeOpen&&(
+
+            {/* Map type selector */}
+
+            {mapTypeOpen && (
                 <MapTypeSheet
                     key={mapTypeKey}
                     value={mapType}
                     onChange={setMapType}
-                    onClosing={()=>setMapTypeClosing(true)}
-                    onClose={()=>{setMapTypeOpen(false);setMapTypeClosing(false)}}
+                    onClosing={() => {
+                        setMapTypeClosing(true);
+                    }}
+                    onClose={() => {
+                        setMapTypeOpen(false);
+                        setMapTypeClosing(false);
+                    }}
                 />
             )}
-            {selectedSpot&&(
+
+            {/* Parking spot detail */}
+
+            {selectedSpot && (
                 <SpotSheet
                     key={spotKey}
                     spot={selectedSpot}
-                    pin={selectedPoint&&(
-                        <div className="absolute" style={{left:selectedPoint.x-20,top:selectedPoint.y-48}}><SpotPin/></div>
-                    )}
-                    distance={userPosition?distanceMeters(userPosition,selectedSpot.position):null}
-                    onClosing={()=>setSpotClosing(true)}
-                    onClose={()=>{setSelectedSpotId(null);setSpotClosing(false)}}
+                    pin={
+                        selectedPoint && (
+                            <div
+                                className="absolute"
+                                style={{
+                                    left: selectedPoint.x - 20,
+                                    top: selectedPoint.y - 48,
+                                }}
+                            >
+                                <SpotPin />
+                            </div>
+                        )
+                    }
+                    distance={
+                        userPosition
+                            ? distanceMeters(
+                                userPosition,
+                                selectedSpot.position,
+                            )
+                            : null
+                    }
+                    onClosing={() => {
+                        setSpotClosing(true);
+                    }}
+                    onClose={() => {
+                        setSelectedSpotId(null);
+                        setSpotClosing(false);
+                    }}
                 />
             )}
         </section>
-    )
+    );
 }
