@@ -127,3 +127,21 @@ def test_demo_reservations_fit_the_owner_schedule(now: str) -> None:
         for item in reservations
     )
     assert all(item.customer_id != 1 for item in reservations)
+
+
+@pytest.mark.anyio
+async def test_customer_phone_is_hidden_24_hours_after_the_end() -> None:
+    repository = repository_with(
+        reservation(1, 1, "2098-12-15T17:00:00+01:00", "2098-12-15T18:00:00+01:00"),  # ended 42 h ago
+        reservation(2, 1, "2098-12-16T11:30:00+01:00", "2098-12-16T12:00:00+01:00"),  # ended exactly 24 h ago
+        reservation(3, 6, "2098-12-17T09:00:00+01:00", "2098-12-17T10:00:00+01:00"),  # ended 2 h ago
+        reservation(4, 1, "2098-12-20T17:00:00+01:00", "2098-12-20T18:00:00+01:00"),  # upcoming
+    )
+    overview = await get_owner_overview(repository, now=NOW)
+
+    customers = {item.id: item.customer for item in overview.reservations}
+    assert customers[1].phone is None
+    assert customers[2].phone is None
+    assert customers[3].phone == "+421 900 123 456"
+    assert customers[4].phone == "+421 900 123 456"
+    assert all(customer.first_name == "Marek" for customer in customers.values())

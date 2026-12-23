@@ -69,10 +69,15 @@ class Spot:
     blocked_dates: tuple[date, ...] = ()
     status: SpotListingStatus = "active"
     confirmed_bookings: tuple[ConfirmedBooking, ...] = ()
-    # The municipality, next to the district (a district is not a city).
-    city: str = "Košice"
+    # The municipality, next to the district (a district is not a city). None when the address lookup found none.
+    city: str | None = None
     # Soft delete: the owner removed the listing, but past reservations still point to it.
     deleted: bool = False
+
+    @property
+    def street_address(self) -> str:
+        """The address without its trailing city, for owner screens that show the city separately."""
+        return self.address.removesuffix(f", {self.city}") if self.city else self.address
 
     @property
     def is_active(self) -> bool:

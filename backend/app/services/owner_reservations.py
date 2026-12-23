@@ -18,6 +18,9 @@ from app.services.availability_rules import LOCAL_ZONE
 from app.services.spot_status import OwnerSpotNotFound
 
 INCOME_DAYS = 7
+# How long the owner still sees the customer's phone after the end, e.g. to report an overstay (specification 9).
+# A placeholder until the team decides open point 7 (GDPR).
+PHONE_VISIBLE_AFTER_END = timedelta(hours=24)
 
 
 async def get_owner_overview(
@@ -29,7 +32,8 @@ async def get_owner_overview(
 
     A reservation's earnings belong to the Košice date on which it starts.
     """
-    today = (now or datetime.now(UTC)).astimezone(LOCAL_ZONE).date()
+    current_time = (now or datetime.now(UTC)).astimezone(UTC)
+    today = current_time.astimezone(LOCAL_ZONE).date()
     reservations = [
         reservation
         for reservation in await repository.get_owner_reservations()
@@ -41,7 +45,7 @@ async def get_owner_overview(
         if spot is None:
             raise RuntimeError(f"Reservation {reservation.id}: spot is missing")
         contact = await repository.get_customer_contact(reservation.customer_id)
-        rows.append(_owner_reservation(reservation, spot, contact))
+        rows.append(_owner_reservation(reservation, spot, contact, current_time))
     return OwnerOverviewRead(income=_income(reservations, today), reservations=rows)
 
 
@@ -84,7 +88,9 @@ def _owner_reservation(
     reservation: Reservation,
     spot: Spot,
     contact: CustomerContact | None,
+    now: datetime,
 ) -> OwnerReservationRead:
+    phone_visible = now < reservation.ends_at + PHONE_VISIBLE_AFTER_END
     return OwnerReservationRead(
         id=reservation.id,
         spot_id=spot.id,
@@ -93,12 +99,15 @@ def _owner_reservation(
         earnings=reservation.owner_earnings,
         vehicle=VehicleRead(plate=reservation.vehicle_plate),
         customer=(
-            CustomerRead(first_name=contact.first_name, phone=contact.phone)
+            CustomerRead(
+                first_name=contact.first_name,
+                phone=contact.phone if phone_visible else None,
+            )
             if contact is not None
             else None
         ),
         spot_name=spot.name,
-        address=spot.address.removesuffix(f", {spot.city}"),
+        address=spot.street_address,
         district=spot.district,
         city=spot.city,
         photos=list(spot.photos),

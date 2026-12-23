@@ -22,6 +22,7 @@ async def create_spot(repository: SpotRepository, payload: SpotCreate) -> Spot:
         latitude=payload.latitude,
         longitude=payload.longitude,
         address=payload.address,
+        city=payload.city,
         description=payload.description,
         entry_code=payload.entry_code,
         price=payload.price,

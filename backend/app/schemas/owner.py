@@ -28,7 +28,8 @@ class VehicleRead(BaseModel):
 
 class CustomerRead(BaseModel):
     first_name: str
-    phone: str
+    # null once the reservation ended more than 24 hours ago (specification, open point 7).
+    phone: str | None
 
 
 class OwnerReservationRead(BaseModel):
@@ -43,7 +44,7 @@ class OwnerReservationRead(BaseModel):
     # The owner knows the street address: street without the city, and the city separately (like OwnerSpotRead).
     address: str
     district: str
-    city: str
+    city: str | None
     photos: list[str]
 
 

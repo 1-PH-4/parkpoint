@@ -1,6 +1,9 @@
-from app.repositories.spots import DEMO_CUSTOMER_ID
+import pytest
+
+from app.repositories.spots import DEMO_CUSTOMER_ID, MemorySpotRepository
 from app.tests.nearby_helpers import search_nearby
 from app.tests.owner_helpers import client_for, repository_with, reservation
+from app.tests.test_spot_creation import _payload, _registration_payload
 
 
 def test_public_spot_matches_the_nearby_result() -> None:
@@ -96,3 +99,30 @@ def test_public_spot_sends_its_own_city() -> None:
         response = client.get("/api/spots/11")
     assert response.status_code == 200
     assert response.json()["city"] == "Margecany"
+
+
+@pytest.mark.parametrize(
+    ("city", "expected"),
+    [("Margecany", "Margecany"), ("", None), (None, None), ("missing", None)],
+)
+def test_created_spot_keeps_the_city_it_was_sent(city, expected) -> None:
+    payload = _payload()
+    if city == "missing":
+        del payload["city"]
+    else:
+        payload["city"] = city
+    with client_for(MemorySpotRepository(())) as client:
+        client.post("/api/spots/owner/registration/complete", json=_registration_payload())
+        created = client.post("/api/spots", json=payload)
+        public = client.get(f"/api/spots/{created.json()['id']}")
+
+    assert created.status_code == 201
+    assert created.json()["city"] == expected
+    assert created.json()["address"] == "Trieda SNP 12"
+    assert public.json()["city"] == expected
+
+
+def test_city_longer_than_100_characters_is_rejected() -> None:
+    with client_for(MemorySpotRepository(())) as client:
+        response = client.post("/api/spots", json=_payload() | {"city": "x" * 101})
+    assert response.status_code == 422

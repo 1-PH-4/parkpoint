@@ -39,8 +39,8 @@ class SpotPublic(BaseModel):
     position: tuple[float, float]
     price: float
     district: str
-    # The municipality next to the district (frontend mock spots.js).
-    city: str
+    # The municipality next to the district (frontend mock spots.js); null when unknown.
+    city: str | None
     spot_type: SpotType
     entry_method: EntryMethod
     max_vehicle_height_cm: int | None

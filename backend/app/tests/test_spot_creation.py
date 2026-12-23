@@ -11,6 +11,7 @@ def _payload() -> dict:
         "name": "Garage Centre",
         "address": "Trieda SNP 12",
         "district": "Staré Mesto",
+        "city": "Košice",
         "latitude": 48.719,
         "longitude": 21.251,
         "photos": ["/mock-images/spot-20.jpg"],
