@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Marker } from "maplibre-gl";
-import { LocationFilled } from "@fluentui/react-icons";
 
 import { isPosition } from "./mapPosition";
+import SpotPin from "./SpotPin";
 
 function PositionMarker({ map, position, booked = false }) {
     const longitude = position[0];
@@ -22,7 +22,6 @@ function PositionMarker({ map, position, booked = false }) {
         const marker = new Marker({
             element,
             anchor: booked ? "bottom" : "center",
-            offset: booked ? [0, 4] : [0, 0],
         })
             .setLngLat([longitude, latitude])
             .addTo(map);
@@ -34,16 +33,10 @@ function PositionMarker({ map, position, booked = false }) {
 
     return createPortal(
         booked ? (
-            <div className="relative size-15">
-                <div
-                    className="absolute bottom-1 left-1/2 size-7.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-map-pin-ground"
-                />
-
-                <LocationFilled
-                    fontSize={60}
-                    aria-hidden="true"
-                    className="relative z-10 block text-accent"
-                />
+            // The booked pin (mockup 2e): the 50 x 60 pin and a flat ground mark centred on its tip.
+            <div className="relative h-15 w-12.5">
+                <div className="absolute -bottom-1.75 left-1/2 h-3.5 w-7 -translate-x-1/2 rounded-full bg-map-pin-ground"/>
+                <div className="relative"><SpotPin width={50} height={60}/></div>
             </div>
         ) : (
             <svg
@@ -87,16 +80,15 @@ export default function MapPositionMarkers({
                                            }) {
     if (!map) return null;
 
+    // After payment the map shows the user dot and the one booked pin.
     if (mode === "booked") {
-        if (!isPosition(bookedSpot?.position)) return null;
-
         return (
-            <PositionMarker
-                key="booked"
-                map={map}
-                position={bookedSpot.position}
-                booked
-            />
+            <>
+                {isPosition(userPosition) && <PositionMarker key="user" map={map} position={userPosition} />}
+                {isPosition(bookedSpot?.position) && (
+                    <PositionMarker key="booked" map={map} position={bookedSpot.position} booked />
+                )}
+            </>
         );
     }
 

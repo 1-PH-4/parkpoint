@@ -1,73 +1,87 @@
-import { PersonRegular } from "@fluentui/react-icons";
+import {
+    BuildingMultipleRegular, DialpadRegular, HomeRegular, LocationRegular, PersonRegular, RulerRegular, VehicleCarProfileRegular,
+} from "@fluentui/react-icons";
+import { useNavigate } from "react-router-dom";
 
+import BookmarkButton from "../../components/BookmarkButton";
 import Button from "../../components/Button";
 import { formatDistance } from "../../lib/distance";
+import useSavedSpots from "../../hooks/useSavedSpots";
 import { formatAmount } from "../../lib/formatPrice";
+import StickyBar from "../booking/StickyBar";
 import { strings } from "../../lib/strings";
+import AvailabilityDays from "./AvailabilityDays";
 import PhotoSwiper from "./PhotoSwiper";
-import { formatCapacity, formatHeight } from "./spotFormat";
+import { formatArea, formatCapacity, formatHeight } from "./spotFormat";
 
 const t=strings.spotDetail
 
-function FactRow({label,value}){
+function FactRow({icon:Icon,label,value}){
     return(
-        <div className="flex min-h-14 items-center gap-3 border-b border-border px-4">
-            <span className="min-w-0 flex-1 text-body">{label}</span>
-            <span className="shrink-0 text-body-sm text-ink-muted">{value}</span>
+        <div className="flex min-h-13 items-center gap-3 border-b border-border last:border-b-0">
+            <Icon fontSize={20} aria-hidden="true" className="shrink-0 text-ink-muted"/>
+            <span className="flex-1 text-body">{label}</span>
+            <span className="text-body-strong">{value}</span>
         </div>
     )
 }
 
-// Body of the spot detail, shown before payment: it has a district and an approximate position only,
-// never a street address or the exact location (the server does not send them yet either).
+// Detail of a spot before payment (mockup 2a): its map pin has exact coordinates, but it does not show the street address.
 // `distance` is in metres, or null while the user position is unknown.
 export default function SpotDetail({spot,distance}){
+    const navigate=useNavigate()
+    // The bookmark is the shared saved list: the same spots appear in Rezervácie, Uložené.
+    const {isSaved,toggle}=useSavedSpots()
+    const saved=isSaved(spot.id)
+    const ProviderIcon=spot.provider_type==="business"?BuildingMultipleRegular:PersonRegular
+
     return(
         <div className="flex h-full flex-col">
-            <div className="min-h-0 flex-1 overflow-y-auto">
-                <div className="mx-gutter mt-2">
-                    <PhotoSwiper spot={spot}/>
-                </div>
-                <div className="flex flex-col gap-6 p-4">
-                    <div className="flex flex-col gap-2">
-                        <div className="flex flex-col gap-0.5">
-                            <h2 className="text-heading">{spot.name}</h2>
-                            <p className="text-body-sm text-ink-muted">{spot.district}</p>
+            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-4">
+                <article className="flex-none border-b border-border bg-surface">
+                    <div className="relative text-on-ink">
+                        <PhotoSwiper spot={spot}/>
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-photo-fade"/>
+                        <BookmarkButton saved={saved} pressed={saved} label={saved?t.saved:t.save} onClick={()=>toggle(spot.id)}/>
+                        <div className="pointer-events-none absolute inset-x-5 bottom-4 flex flex-col gap-0.5">
+                            <h2 className="text-title-lg font-extrabold">{spot.name}</h2>
+                            <p className="text-body-sm text-on-photo-muted">{formatArea(spot.district,spot.city)}</p>
                         </div>
-                        <p className="text-body-sm text-ink-muted">{t.exactLocation}</p>
-                        <div className="flex items-baseline justify-between gap-3">
-                            <span className="flex items-baseline gap-1.5">
-                                <span className="text-num-md">{formatAmount(spot.price)}</span>
-                                <span className="text-body-sm text-ink-muted">{strings.common.perHour}</span>
+                    </div>
+                    <div className="flex items-center justify-between px-5 py-4">
+                        <span className="flex items-baseline gap-1.5">
+                            <span className="text-display">{formatAmount(spot.price)}</span>
+                            <span className="text-body-sm text-ink-soft">{strings.common.perHour}</span>
+                        </span>
+                        {distance!==null&&(
+                            <span className="flex h-9 items-center gap-1.5 rounded-full bg-surface-muted pr-3.5 pl-2.5 text-num-sm whitespace-nowrap">
+                                <LocationRegular fontSize={16} aria-hidden="true" className="shrink-0"/>
+                                {formatDistance(distance)}
                             </span>
-                            {distance!==null&&<span className="text-body-sm text-ink-muted">{formatDistance(distance)+" "+t.fromYou}</span>}
-                        </div>
-                        <div className="flex items-center gap-1.5 text-label-sm text-ink-muted">
-                            <PersonRegular fontSize={16} aria-hidden="true"/>
-                            {t.provider[spot.provider_type]}
-                        </div>
+                        )}
                     </div>
-                    <div className="rounded-lg border border-border bg-surface shadow-card">
-                        <FactRow label={t.type} value={t.types[spot.spot_type]}/>
-                        <FactRow label={t.entry} value={t.entryMethods[spot.entry_method]}/>
-                        <FactRow label={t.height} value={formatHeight(spot.max_vehicle_height_cm)}/>
-                        <FactRow label={t.capacity} value={formatCapacity(spot.capacity)}/>
-                        <div className="flex flex-col gap-1 p-4">
-                            <span className="text-body">{t.availability}</span>
-                            <span className="text-body-sm text-ink-muted">{t.availableNow}</span>
-                            <span className="mt-1 text-caption text-ink-muted">{t.availabilityHint}</span>
-                        </div>
+                </article>
+
+                <section className="border-y border-border bg-surface px-5">
+                    <FactRow icon={HomeRegular} label={t.type} value={t.types[spot.spot_type]}/>
+                    <FactRow icon={DialpadRegular} label={t.entry} value={t.entryMethods[spot.entry_method]}/>
+                    <FactRow icon={RulerRegular} label={t.height} value={formatHeight(spot.max_vehicle_height_cm)}/>
+                    <FactRow icon={VehicleCarProfileRegular} label={t.capacity} value={formatCapacity(spot.capacity)}/>
+                </section>
+
+                <section className="flex flex-col gap-3.5 border-y border-border bg-surface px-5 py-4">
+                    <AvailabilityDays spot={spot}/>
+                    <div className="flex items-center gap-3 border-t border-border pt-3.5">
+                        <span className="flex size-10 items-center justify-center rounded-full bg-surface-muted">
+                            <ProviderIcon fontSize={20} aria-hidden="true"/>
+                        </span>
+                        <span className="flex-1 text-subhead">{t.provider[spot.provider_type]}</span>
                     </div>
-                </div>
+                </section>
             </div>
-            {/* Sticky bar: the amount at the left, the one orange button takes the rest. Look-only until Rezervovať exists. */}
-            <div className="flex flex-none items-center gap-3 border-t border-border bg-surface p-4">
-                <span className="flex shrink-0 items-baseline gap-1.5">
-                    <span className="text-num-lg">{formatAmount(spot.price)}</span>
-                    <span className="text-body-sm text-ink-muted">{strings.common.perHour}</span>
-                </span>
-                <div className="flex flex-1 flex-col"><Button>{strings.map.reserve}</Button></div>
-            </div>
+            <StickyBar amount={spot.price} suffix={strings.common.perHour}>
+                <Button onClick={()=>navigate("/spots/"+spot.id+"/book")}>{strings.map.reserve}</Button>
+            </StickyBar>
         </div>
     )
 }

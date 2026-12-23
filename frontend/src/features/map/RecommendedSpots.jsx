@@ -1,12 +1,17 @@
 import { useRef, useState } from "react";
 import { ImageRegular } from "@fluentui/react-icons";
 
+import BookmarkButton from "../../components/BookmarkButton";
+import useOwnTouchMove from "../../hooks/useOwnTouchMove";
+import useSavedSpots from "../../hooks/useSavedSpots";
 import { formatDistance } from "../../lib/distance";
 import { formatAmount } from "../../lib/formatPrice";
 import { strings } from "../../lib/strings";
+import { isAllDay } from "../../lib/timeWindow";
+import { windowOn } from "./filterSpots";
 
 // 110px high (design.md, Nearest-spot card): the photo is flush with the left edge and clipped by the card.
-// The width follows the row (screen width minus 12px left and 18px right padding = 360px at 390px), so 10px of the next card shows on any screen.
+// The width follows the row (screen width minus 18px padding on each side = 354px at 390px), so 10px of the next card shows on any screen.
 const card =
     "flex h-27.5 w-full items-center gap-3 overflow-hidden rounded-lg border border-border bg-surface pr-3 text-left shadow-map";
 
@@ -41,28 +46,37 @@ export function SpotPhoto({ spot, className, iconSize }) {
 const SWIPE_RATIO = 0.2;
 const FLICK_SPEED = 0.4;
 // Below this many pixels a touch is still a tap on the card.
-const TAP_SLOP = 6;
-// The row is padded 12px left and 18px right and the cards are 8px apart, so one step = row width - 30 + 8.
-const stepOffset = "calc(100% - 22px)";
+const TAP_SLOP = 12;
+// The row is padded 18px on each side and the cards are 8px apart, so one step = row width - 36 + 8.
+const stepOffset = "calc(100% - 28px)";
+
+// "voľné do 18:00" for the spot's window of the day; nothing when there is none.
+const freeText = (window) =>
+    window && (isAllDay(window) ? strings.map.freeAllDay : strings.map.freeUntil + " " + window.to);
 
 export default function RecommendedSpots({
                                              status,
                                              items = [],
+                                             date,
                                              onSelect,
+                                             animate = false,
+                                             onIntroEnd,
                                          }) {
+    const { isSaved, toggle } = useSavedSpots();
     const viewRef = useRef(null);
     const touch = useRef(null);
     const suppressClick = useRef(false);
+    useOwnTouchMove(viewRef, "x");
 
     const [index, setIndex] = useState(0);
     const [dragX, setDragX] = useState(0);
     const [dragging, setDragging] = useState(false);
 
-    // The nearest spot is the first card, at the left edge: start over whenever the nearest spot changes.
-    const nearestId = items[0]?.spot.id;
-    const [seenNearestId, setSeenNearestId] = useState(nearestId);
-    if (seenNearestId !== nearestId) {
-        setSeenNearestId(nearestId);
+    // The nearest spot is the first card, at the left edge: start over whenever the list changes (a new filter).
+    const listKey = items.map(({ spot }) => spot.id).join(",");
+    const [seenListKey, setSeenListKey] = useState(listKey);
+    if (seenListKey !== listKey) {
+        setSeenListKey(listKey);
         setIndex(0);
     }
     const last = Math.max(items.length - 1, 0);
@@ -111,7 +125,7 @@ export default function RecommendedSpots({
 
         const dx = event.clientX - start.x;
         const speed = dx / Math.max(1, event.timeStamp - start.time);
-        const step = viewRef.current.clientWidth - 22;
+        const step = viewRef.current.clientWidth - 28;
         const forward = dx < -SWIPE_RATIO * step || speed < -FLICK_SPEED;
         const backward = dx > SWIPE_RATIO * step || speed > FLICK_SPEED;
 
@@ -140,19 +154,21 @@ export default function RecommendedSpots({
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
             onClickCapture={handleClickCapture}
-            className="pointer-events-auto touch-pan-y overflow-x-clip motion-safe:animate-row-in"
+            // Only the row's own entrance counts, not an animation that bubbles up from a child.
+            onAnimationEnd={(event) => event.target === event.currentTarget && onIntroEnd?.()}
+            className={"pointer-events-auto touch-pan-y overflow-x-clip" + (animate ? " motion-safe:animate-row-in" : "")}
         >
             <ul
                 aria-label={strings.map.recommended}
                 aria-busy={loading}
                 // The one inline style: Tailwind cannot express a value that changes while the finger moves.
                 style={{ transform: "translateX(calc(" + -current + " * " + stepOffset + " + " + dragX + "px))" }}
-                className={"flex gap-2 pl-3 pr-4.5 " + (dragging ? "" : "motion-safe:transition-transform motion-safe:duration-200")}
+                className={"flex gap-2 px-4.5 " + (dragging ? "" : "motion-safe:transition-transform motion-safe:duration-200")}
             >
                 {status === "ready" && items.map(({ spot, distance }, position) => (
                     <li
                         key={spot.id}
-                        className="w-full shrink-0"
+                        className="relative w-full shrink-0"
                     >
                         <button
                             type="button"
@@ -161,7 +177,7 @@ export default function RecommendedSpots({
                             onFocus={() => setIndex(position)}
                             className={
                                 card +
-                                " active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                " press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                             }
                         >
                             <SpotPhoto
@@ -171,14 +187,17 @@ export default function RecommendedSpots({
                             />
 
                             <span className="flex min-w-0 flex-1 flex-col gap-1">
-                                <span className="truncate text-heading">
+                                {/* pr-11 keeps a long name clear of the save button in the corner. */}
+                                <span className="truncate pr-11 text-heading">
                                     {spot.name}
                                 </span>
 
-                                {/* The mockup adds "· voľné do 20:00"; the spots have no free-until field yet, so only the distance is shown. */}
-                                {/* Weight 500, not 400: Inter 400 is not loaded (design.md, Open question 24). */}
-                                <span className="text-body-sm text-border-strong">
-                                    {formatDistance(distance)}
+                                {/* "voľné do" is the end of the spot's window on the chosen day; on a day without a window only the distance shows. The distance is from the user, so it is missing while the user position is unknown. */}
+                                <span className="text-body-sm text-ink-soft">
+                                    {[
+                                        distance !== null && formatDistance(distance),
+                                        freeText(windowOn(spot, date)),
+                                    ].filter(Boolean).join(" · ")}
                                 </span>
 
                                 <span className="flex items-baseline gap-1.5">
@@ -192,6 +211,14 @@ export default function RecommendedSpots({
                                 </span>
                             </span>
                         </button>
+                        {/* The shared saved list, the same button as on the cards of Uložené. A sibling of the card button, not inside it. */}
+                        <BookmarkButton
+                            small
+                            saved={isSaved(spot.id)}
+                            pressed={isSaved(spot.id)}
+                            label={isSaved(spot.id) ? strings.spotDetail.saved : strings.spotDetail.save}
+                            onClick={() => toggle(spot.id)}
+                        />
                     </li>
                 ))}
 

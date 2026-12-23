@@ -23,7 +23,7 @@ export default function PlaceRow({place,icon:Icon,onSelect,onFill}){
                 type="button"
                 onClick={()=>onFill(place)}
                 aria-label={strings.search.fill+" "+place.name}
-                className="flex h-touch w-touch shrink-0 items-center justify-center rounded-full text-ink-muted active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className="press flex h-touch w-touch shrink-0 items-center justify-center rounded-full text-ink-muted active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
                 <ArrowUpLeftRegular fontSize={20} aria-hidden="true"/>
             </button>

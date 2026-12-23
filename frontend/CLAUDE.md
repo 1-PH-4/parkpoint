@@ -1,6 +1,6 @@
 # ParkPoint: frontend
 
-React web app for ParkPoint. Shared project rules (what to build, language, git and PR workflow) are in the root `../CLAUDE.md`; read it first. The backend (FastAPI + PostgreSQL) is built separately; until it is ready, the frontend uses mock data.
+React web app for ParkPoint. Shared project rules (what to build, language, git and PR workflow) are in the root `../CLAUDE.md`; read it first. The backend (FastAPI + PostgreSQL) is built separately; features without a ready backend endpoint use mock data.
 
 ## Read before you build
 
@@ -13,12 +13,12 @@ React web app for ParkPoint. Shared project rules (what to build, language, git 
 - React + Vite, **plain JavaScript** (`.jsx` / `.js`, no TypeScript; the Vite template is `react`, not `react-ts`). No `tsc` in the build.
 - Tailwind CSS **4** with the Vite plugin `@tailwindcss/vite`. There is no `tailwind.config.js`; the design tokens live in the `@theme` block in `src/index.css`, which is a verbatim copy of `design.md`. If a token changes, change both in the same commit.
 - React Router for navigation
-- Map: MapLibre GL JS (`maplibre-gl`) over the OpenFreeMap Positron vector style (no tile key). The style is recoloured in code from the `@theme` CSS variables so the base map is black and white and the orange discs are the only colour (see `design.md`, Map). The attribution from the style stays visible and unaltered. MapLibre wants `[longitude, latitude]`, the same order as PostGIS and the opposite of Leaflet. Default map center is Košice, `[21.2611, 48.7164]`. Use `100dvh`, not `100vh`, for full-height maps. MapLibre runs in the browser and in a Capacitor wrapper; if the app ever becomes React Native, the map must be replaced.
+- Map: MapLibre GL JS (`maplibre-gl`) over the OpenFreeMap Positron vector style (no tile key). The style is recoloured in code from the `@theme` CSS variables so the base map is black and white and the orange spot pins are the only colour (see `design.md`, Map). The attribution from the style is never altered: it is visible when the map first loads in an app session (collapsed on later visits, shown again after a full reload), collapses after 5 seconds and reopens from the info button (see `design.md`, Map attribution). MapLibre wants `[longitude, latitude]`, the same order as PostGIS and the opposite of Leaflet. Default map center is Košice, `[21.2611, 48.7164]`. Use `100dvh`, not `100vh`, for full-height maps. MapLibre runs in the browser and in a Capacitor wrapper; if the app ever becomes React Native, the map must be replaced.
 - Address search uses the Mapy.com Suggest API with the key in `VITE_MAPY_API_KEY`. Anything starting with `VITE_` is public in the browser, so restrict the key to our domains in the Mapy.com account, and never put a secret in a `VITE_` variable, paste the key into a chat or commit it.
 - No Google API key and no Google API calls until the team decides which Google API is needed and why (each has separate billing and key restrictions). Navigation to a spot is a plain Google Maps link with the exact location and needs no key.
 - `fetch` for API calls (no axios, no TanStack Query yet)
-- Backend API: every route lives under `/api` (for example `GET /api/health`). The base URL comes from `VITE_API_URL`. In development, forward `/api` to the FastAPI server with `server.proxy` in `vite.config.js` instead of fighting CORS. Field names in API data are `snake_case` (FastAPI default); mock data uses the same names, so switching from mock to real is one change inside `src/api/`. Agree the JSON shape with the API owner before building on it.
-- Environment: variables live in `frontend/.env`. Only variables starting with `VITE_` reach the browser. `.env.example` lists every variable without values. After changing `.env`, restart `npm run dev`.
+- Backend API: every route lives under `/api` (for example `GET /api/health`). Nearby spots use `GET /api/spots/nearby` when `VITE_SPOTS_SOURCE=backend`; the default source is the frontend mock. The base URL comes from `VITE_API_URL`. In development, forward `/api` to the FastAPI server with `server.proxy` in `vite.config.js` instead of fighting CORS. The selected address may be sent as the search center; device GPS coordinates stay on the device. Field names in API data are `snake_case` (FastAPI default); mock data uses the same names, so switching from mock to real is one change inside `src/api/`. Agree the JSON shape with the API owner before building on it.
+- Environment: variables live in `frontend/.env`. Only variables starting with `VITE_` reach the browser. Copy the frontend settings from `../.env.example`; `VITE_SPOTS_SOURCE` is `mock` by default or `backend` to use the nearby-spots API. After changing `.env`, restart `npm run dev`.
 - Approved dependencies: `react`, `react-dom`, `react-router-dom`, `tailwindcss`, `@tailwindcss/vite`, `maplibre-gl`, `@fluentui/react-icons` and `@phosphor-icons/react` (icons) and a self-hosted Inter font package (latin-ext subset, weights 500 to 800; the exact package is chosen in the PR that adds it). Dev tools: `vite`, `@vitejs/plugin-react`, `oxlint`. Do NOT add any other dependency without asking first.
 
 ## Design rules (short version of design.md)
@@ -27,7 +27,7 @@ React web app for ParkPoint. Shared project rules (what to build, language, git 
 - One orange (`accent`). One orange button per screen; never orange text or a solid orange card.
 - Almost flat: no gradients, blur or glass. Separate surfaces with a 1px `border` and whitespace. The only shadows are the five tokens `shadow-card`, `shadow-map` (floating controls and cards over the map), `shadow-sheet`, `shadow-switch-thumb` and `shadow-switch-on`, used only where `design.md` (Elevation and focus) lists them, always on top of the border and never below a button or on the map layer.
 - Always name the color on a border (`border border-border`). Focus is `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`, never `ring` and never bare `focus:`.
-- Icons: Fluent System Icons (`@fluentui/react-icons`), Regular variant by default, Filled where design.md says so, imported by name (`MapRegular`, `MapFilled`) and sized with `fontSize`. Exceptions: `CarProfile`, `SignOut` and `SlidersHorizontal` come from Phosphor (`@phosphor-icons/react`, Regular weight, except `SlidersHorizontal`: `bold`, 24, `text-ink`), and two drawn glyphs exist (locate button, avatar placeholder). Moje miesta uses Fluent `Location`. No emoji as icons, no other icon set.
+- Icons: Fluent System Icons (`@fluentui/react-icons`), Regular variant by default, Filled where design.md says so, imported by name (`MapRegular`, `MapFilled`) and sized with `fontSize`. Exceptions: `SignOut` and `SlidersHorizontal` come from Phosphor (`@phosphor-icons/react`, Regular weight, except `SlidersHorizontal`: `bold`, 24, `text-ink`), and two drawn glyphs exist (locate button, avatar placeholder). Moje miesta uses Fluent `Location`. No emoji as icons, no other icon set.
 - Every amount of money uses a `num-*` text style and `formatPrice`.
 
 ## Project structure
@@ -51,10 +51,12 @@ Where does a new file go? If it knows nothing about parking (a button), it goes 
 - Components are small and do one thing. If a file grows past ~150 lines, propose a split.
 - Prefer the simplest solution that works. No clever abstractions, no premature optimization.
 - No API calls or business logic inside JSX components: put them in `api/` and `hooks/`.
+- Only files in `src/api/` import from `src/api/mock/`. Screens get spots by id from `api/spots.js` and the prototype's fixed "now" from `api/clock.js` (`APP_NOW`), so replacing the mocks stays a change inside `src/api/`.
 - Every screen handles four states: loading, error, empty and offline (see `design.md`, Screen patterns and states).
 - Mobile-first. Build for 390px width first, then scale up. Check every screen at 390px.
 - Semantic HTML, visible focus states, text contrast at least 4.5:1, touch targets at least 44px.
 - UI text (Slovak) lives in one dictionary file, `src/lib/strings.js`, never inline in components.
+- Times from the API carry the Europe/Bratislava offset. Read them only through `lib/formatDate` (`localDate`, `formatTime`, `minutesOfDay`), never by cutting the string, and build times you send with `localIso`, never with a fixed `+01:00`.
 - Prices are numbers in code and formatted in one helper (`lib/formatPrice`) as Slovak currency, e.g. `0,80 €` (use `Intl.NumberFormat('sk-SK', ...)`).
 - Do not store anything important in localStorage.
 - CI runs `npm ci` and `npm run build` on every pull request, so `package-lock.json` must be committed in sync with `package.json`, and the build must pass.

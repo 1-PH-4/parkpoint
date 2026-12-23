@@ -15,7 +15,7 @@ export default function MapHeader({placeName,onOpenSearch,onOpenFilters,searchRe
                 ref={searchRef}
                 type="button"
                 onClick={onOpenSearch}
-                className={"flex h-full min-w-0 flex-1 items-center gap-2 rounded-full pl-4 text-left text-body outline-none "+(placeName?"text-ink":"text-ink-muted")}
+                className={"active:bg-surface-muted flex h-full min-w-0 flex-1 items-center gap-2 rounded-full pl-4 text-left text-body outline-none "+(placeName?"text-ink":"text-ink-muted")}
             >
                 <SearchRegular fontSize={20} aria-hidden="true" className="shrink-0 stroke-current stroke-1"/>
                 <span className="truncate">{placeName??strings.map.headerPlaceholder}</span>
@@ -25,7 +25,7 @@ export default function MapHeader({placeName,onOpenSearch,onOpenFilters,searchRe
                 onClick={onOpenFilters}
                 aria-label={strings.map.filters}
                 aria-haspopup="dialog"
-                className="flex h-10 w-touch shrink-0 items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className="press flex h-full w-12 shrink-0 items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
                 <SlidersHorizontal size={24} weight="bold" aria-hidden="true" className="text-ink"/>
             </button>

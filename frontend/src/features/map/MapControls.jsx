@@ -1,6 +1,9 @@
-import { strings } from "../../lib/strings";
+import { Stack } from "@phosphor-icons/react";
 
-const base="pointer-events-auto flex items-center justify-center border shadow-map focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+import { strings } from "../../lib/strings";
+import MapAttribution from "./MapAttribution";
+
+const base="press pointer-events-auto flex items-center justify-center border shadow-map focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 const off="border-border bg-surface text-ink active:bg-surface-muted";
 const on="border-transparent bg-accent text-on-accent";
 
@@ -15,25 +18,44 @@ export function PredictionPill({active=false}){
     )
 }
 
-// Locate button and, under it, the recommended-spots row (`children`).
-// bottom-12 (48px) keeps the row above the always-visible attribution strip (up to two lines = 40px) with an 8px gap.
-// The row has no negative bottom margin, otherwise it would reach into the attribution.
-export default function MapControls({onLocate,locating,children}){
+// One line above the recommended-spots row (`children`): info button + attribution text on the left, locate button on the right.
+// The line is always 44px high and the row sits 12px (bottom-3) above the bottom of the map, so nothing moves when the text hides.
+// The text is squeezed between the two buttons, so it can never go under the locate button.
+// With `onMapType` the map type button floats 8px above the locate button. It is positioned outside the flow, so nothing else moves
+// and the map beside it still takes taps.
+export default function MapControls({onLocate,locating,onMapType,map,ready,children}){
     return(
-        <div className="pointer-events-none absolute inset-x-0 bottom-12 z-10 flex flex-col gap-3">
+        <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex flex-col gap-2">
+            <div className="flex items-center pl-1 pr-3">
+            <MapAttribution map={map} ready={ready}/>
+            <div className="relative ml-auto shrink-0">
+            {onMapType&&(
+                <button
+                    type="button"
+                    aria-label={strings.map.type}
+                    aria-haspopup="dialog"
+                    // Some browsers do not focus a tapped button; the sheet gives the focus back to whatever had it.
+                    onClick={(event)=>{event.currentTarget.focus();onMapType()}}
+                    className={base+" absolute right-0 bottom-full mb-2 size-touch rounded-md "+off}
+                >
+                    <Stack size={20} weight="bold" aria-hidden="true"/>
+                </button>
+            )}
             <button
                 type="button"
                 onClick={onLocate}
                 disabled={locating}
                 aria-busy={locating}
                 aria-label={strings.map.locate}
-                className={base+" mr-3 size-touch self-end rounded-md "+off}
+                className={base+" size-touch rounded-md "+off}
             >
                 {/* Drawn glyph (the one icon not from the icon libraries, design.md): echoes the user dot. */}
                 <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-full bg-surface-sunken">
                     <span aria-hidden="true" className="size-2.5 rounded-full bg-ink outline-2 outline-surface"/>
                 </span>
             </button>
+            </div>
+            </div>
             {children}
         </div>
     )

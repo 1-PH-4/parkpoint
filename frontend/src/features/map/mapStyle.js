@@ -63,9 +63,6 @@ export function getMapColors(container) {
         hillShadow: token("map-hill-shadow"),
         hillLight: token("map-hill-light"),
         hillAccent: token("map-hill-accent"),
-
-        spotFill: token("map-spot-fill"),
-        spotStroke: token("map-spot-stroke"),
     };
 }
 
@@ -512,9 +509,11 @@ export function configureBasemap(map, container) {
  */
 
 
+import { MAP_CENTER } from "../../lib/mapDefaults";
+
 import "./mapTheme.css";
 
-export const MAP_CENTER = [21.2611, 48.7164];
+export { MAP_CENTER };
 
 export const MAP_STYLE_URL =
     "https://tiles.openfreemap.org/styles/positron";
@@ -576,9 +575,6 @@ export function getMapColors(container) {
         hillShadow: token("map-hill-shadow"),
         hillLight: token("map-hill-light"),
         hillAccent: token("map-hill-accent"),
-
-        spotFill: token("map-spot-fill"),
-        spotStroke: token("map-spot-stroke"),
     };
 }
 

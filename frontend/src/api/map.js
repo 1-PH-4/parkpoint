@@ -1,6 +1,8 @@
 import { mockSpots, mockSpotsMode } from "./mock/spots";
+import { MAP_CENTER } from "../lib/mapDefaults";
 
 const MAPY_API_KEY = import.meta.env.VITE_MAPY_API_KEY;
+const SPOTS_SOURCE = import.meta.env.VITE_SPOTS_SOURCE ?? "mock";
 
 function isValidSpot(spot) {
     return (
@@ -18,8 +20,36 @@ function isValidSpot(spot) {
     );
 }
 
-export async function getSpots(signal) {
-    // Replace this mock implementation once the real API is agreed.
+export async function getSpots(signal, searchPosition = null) {
+    if (SPOTS_SOURCE === "backend") {
+        const [longitude, latitude] = searchPosition ?? MAP_CENTER;
+        const params = new URLSearchParams({
+            center_latitude: String(latitude),
+            center_longitude: String(longitude),
+            radius_m: "50000",
+            limit: "100",
+        });
+        const response = await fetch(
+            `/api/spots/nearby?${params}`,
+            { signal },
+        );
+
+        if (!response.ok) {
+            throw new Error(`Nearby spot request failed with status ${response.status}`);
+        }
+
+        const spots = await response.json();
+        if (!Array.isArray(spots) || !spots.every(isValidSpot)) {
+            throw new Error("Invalid nearby spot response");
+        }
+
+        return spots;
+    }
+
+    if (SPOTS_SOURCE !== "mock") {
+        throw new Error(`Unsupported spot data source: ${SPOTS_SOURCE}`);
+    }
+
     await Promise.resolve();
     signal.throwIfAborted();
 
@@ -61,7 +91,7 @@ export async function searchAddresses(query, signal) {
         limit: "5",
         lang: "sk",
         locality: "SK",
-        preferNear: "21.2611,48.7164",
+        preferNear: `${MAP_CENTER[0]},${MAP_CENTER[1]}`,
     });
 
     const response = await fetch(
