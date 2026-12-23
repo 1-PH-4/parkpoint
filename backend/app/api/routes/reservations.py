@@ -29,7 +29,7 @@ router = APIRouter(prefix="/api/reservations", tags=["reservations"])
 )
 async def add_reservation(
     payload: ReservationCreate,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
 ) -> ReservationRead:
     try:
         return await create_reservation(repository, payload)
@@ -43,7 +43,7 @@ async def add_reservation(
 
 @router.get("", response_model=list[ReservationRead])
 async def customer_reservations(
-    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
 ) -> list[ReservationRead]:
     return await list_reservations(repository)
 
@@ -51,7 +51,7 @@ async def customer_reservations(
 @router.get("/{reservation_id}", response_model=ReservationRead)
 async def customer_reservation(
     reservation_id: int,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
 ) -> ReservationRead:
     try:
         return await get_reservation(repository, reservation_id)
@@ -69,7 +69,7 @@ async def customer_reservation(
 )
 async def cancel_customer_reservation(
     reservation_id: int,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
 ) -> ReservationRead:
     try:
         return await cancel_reservation(repository, reservation_id)

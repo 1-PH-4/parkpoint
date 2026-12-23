@@ -16,6 +16,6 @@ router = APIRouter(prefix="/api/owner", tags=["owner"])
     description="Income (last seven days, this week, this month) and the reservations of the demo owner's spots.",
 )
 async def owner_overview(
-    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
 ) -> OwnerOverviewRead:
     return await get_owner_overview(repository)

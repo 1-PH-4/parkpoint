@@ -19,9 +19,11 @@ async def get_spot_repository() -> AsyncIterator[SpotRepository]:
     """One repository per request.
 
     With DATA_SOURCE=db, every request gets its own session and transaction: it is
-    committed when the route succeeds and rolled back when it raises. Routes
-    depend on this with scope="function", so the commit happens before the
-    response is sent and a failed commit is not reported as a success.
+    committed when the route succeeds and rolled back when it raises. FastAPI
+    0.115 (requirements.txt) ends a yield dependency before it sends the
+    response, so a failed commit is never reported as a success. Newer FastAPI
+    versions end it after the response by default: when upgrading, add
+    scope="function" to every Depends(get_spot_repository).
     """
     if settings.DATA_SOURCE == "mock":
         yield memory_spot_repository

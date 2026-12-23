@@ -12,7 +12,7 @@ router = APIRouter(prefix="/api/notifications", tags=["notifications"])
 
 @router.get("", response_model=list[NotificationRead])
 async def customer_notifications(
-    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
 ) -> list[NotificationRead]:
     await repository.release_due_entry_codes(datetime.now(UTC))
     notifications = await repository.get_notifications(DEMO_CUSTOMER_ID)
@@ -23,7 +23,7 @@ async def customer_notifications(
 async def update_customer_notification(
     notification_id: int,
     payload: NotificationUpdate,
-    repository: Annotated[SpotRepository, Depends(get_spot_repository, scope="function")],
+    repository: Annotated[SpotRepository, Depends(get_spot_repository)],
 ) -> NotificationRead:
     notification = await repository.mark_notification_read(
         DEMO_CUSTOMER_ID,
