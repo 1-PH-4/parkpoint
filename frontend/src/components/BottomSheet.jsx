@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { DismissRegular } from "@fluentui/react-icons";
 
+import useOwnTouchMove from "../hooks/useOwnTouchMove";
 import { strings } from "../lib/strings";
 
 const FOCUSABLE="button:not(:disabled), input:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])";
@@ -26,6 +27,7 @@ const CLOSE_MS=160
 // (the selected pin of the spot sheet stays bright there).
 export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,overlay,titleAction,onDismiss,onClosing,onClose,locked=false,children}){
     const dialogRef=useRef(null)
+    const handleRef=useRef(null)
     const dragStart=useRef(null)
     const onCloseRef=useRef(onClose)
     const onClosingRef=useRef(onClosing)
@@ -36,6 +38,7 @@ export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,ov
     const [reduceMotion]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches)
     const [phase,setPhase]=useState(()=>reduceMotion?"open":"enter")
 
+    useOwnTouchMove(handleRef)
     useEffect(()=>{
         onCloseRef.current=onClose
         onClosingRef.current=onClosing
@@ -86,7 +89,8 @@ export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,ov
         if(event.key==="Escape") dismiss()
         if(event.key!=="Tab") return
 
-        const items=[...dialogRef.current.querySelectorAll(FOCUSABLE)]
+        // tabIndex -1 (for example the unchecked radio of a group) is not reachable by Tab, so it must not end the loop.
+        const items=[...dialogRef.current.querySelectorAll(FOCUSABLE)].filter((item)=>item.tabIndex>=0)
         const first=items[0]
         const last=items.at(-1)
         const active=document.activeElement
@@ -140,8 +144,9 @@ export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,ov
     const transform=phase==="open"?(handle?"translateY("+dragY+"px)":"none"):"translateY(100%)"
 
     return(
-        // While closing, taps pass through to the screen underneath.
-        <div className={"absolute inset-0 z-30 flex flex-col justify-end pt-8"+(closing?" pointer-events-none":"")}>
+        // While closing, taps pass through to the screen underneath. pb-keyboard lifts the sheet onto the open keyboard; a sheet that
+        // no longer fits gets shorter (max-h-full), so its header stays visible and its body scrolls.
+        <div className={"absolute inset-0 z-30 flex flex-col justify-end pt-8 pb-keyboard"+(closing?" pointer-events-none":"")}>
             <div aria-hidden="true" onClick={dismiss}className={"absolute inset-0 bg-scrim "+scrimMotion+(phase==="open"?" opacity-100":" opacity-0")}/>
             {overlay&&<div aria-hidden="true" className="pointer-events-none absolute inset-0">{overlay}</div>}
             <div
@@ -158,6 +163,7 @@ export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,ov
                 {handle?(
                     // The drag gesture lives on this header only, never on the scrolling body.
                     <div
+                        ref={handleRef}
                         onPointerDown={startDrag}
                         onPointerMove={moveDrag}
                         onPointerUp={endDrag}
@@ -186,7 +192,7 @@ export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,ov
                             type="button"
                             onClick={close}
                             aria-label={strings.common.close}
-                            className="flex h-touch w-touch items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                            className="press flex h-touch w-touch items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                         >
                             <DismissRegular fontSize={24} aria-hidden="true"/>
                         </button>

@@ -7,7 +7,8 @@ export default function Avatar({active=false,size=28,photo=null}){
     return(
         <span className={"flex rounded-full "+(active?"outline-2 outline-offset-2 outline-accent":"")}>
             {photo?(
-                <img src={photo} alt="" width={size} height={size} className="block rounded-full object-cover"/>
+                // style, not width/height attributes: Tailwind's img{height:auto} overrides the height attribute.
+                <img src={photo} alt="" style={{width:size,height:size}} className="block rounded-full object-cover"/>
             ):(
                 <svg aria-hidden="true" width={size} height={size} viewBox="0 0 28 28" className="block overflow-hidden rounded-full">
                     <rect width="28" height="28" className="fill-avatar-placeholder"/>

@@ -33,34 +33,36 @@ export default function UpcomingStack({reservations}){
                         aria-expanded={expanded}
                         aria-label={expanded?t.upcomingCollapse:t.upcomingExpand}
                         onClick={()=>setExpanded(!expanded)}
-                        className="flex size-9 items-center justify-center rounded-full bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                        className="press flex size-9 items-center justify-center rounded-full bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                     >
                         <ChevronDownRegular fontSize={18} aria-hidden="true" className={"motion-safe:transition-transform motion-safe:duration-300 "+(expanded?"rotate-180":"")}/>
                     </button>
                 )}
             </div>
-            <div className="relative" style={{height}}>
-                {reservations.map((reservation,i)=>{
-                    const behind=Math.min(i,PEEKED)
-                    return(
-                        <div
-                            key={reservation.id}
-                            // Closed, the cards are only a picture: the tap button below opens the stack, and nothing behind it can be focused.
-                            inert={!open||undefined}
-                            className="absolute inset-x-0 top-0 origin-bottom motion-safe:transition motion-safe:duration-300 motion-safe:ease-out"
-                            style={{
-                                zIndex:n-i,
-                                opacity:open||i<=PEEKED?1:0,
-                                transform:open?"translateY("+i*(CARD+GAP)+"px)":"translateY("+behind*PEEK+"px) scale("+(1-0.05*behind)+")",
-                            }}
-                        >
-                            <OwnerReservationRow reservation={reservation}/>
-                        </div>
-                    )
-                })}
-                {!open&&(
-                    <button type="button" aria-label={t.upcomingExpand} onClick={()=>setExpanded(true)} className="absolute inset-0 z-50 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"/>
-                )}
+            <div className="press-card">
+                <div className="relative motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out" style={{height}}>
+                    {reservations.map((reservation,i)=>{
+                        const behind=Math.min(i,PEEKED)
+                        return(
+                            <div
+                                key={reservation.id}
+                                // Closed, the cards are only a picture: the tap button below opens the stack, and nothing behind it can be focused.
+                                inert={!open||undefined}
+                                className="absolute inset-x-0 top-0 origin-bottom motion-safe:transition motion-safe:duration-300 motion-safe:ease-out"
+                                style={{
+                                    zIndex:n-i,
+                                    opacity:open||i<=PEEKED?1:0,
+                                    transform:open?"translateY("+i*(CARD+GAP)+"px)":"translateY("+behind*PEEK+"px) scale("+(1-0.05*behind)+")",
+                                }}
+                            >
+                                <OwnerReservationRow reservation={reservation}/>
+                            </div>
+                        )
+                    })}
+                    {!open&&(
+                        <button data-card-tap type="button" aria-label={t.upcomingExpand} onClick={()=>setExpanded(true)} className="absolute inset-0 z-50 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"/>
+                    )}
+                </div>
             </div>
         </section>
     )

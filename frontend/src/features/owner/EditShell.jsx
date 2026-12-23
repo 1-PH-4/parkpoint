@@ -13,6 +13,7 @@ const t=strings.owner
 // The screen works on a draft; `onSave` (async) writes it into the store. On success the shell just leaves the screen (`onBack`),
 // with no message; on failure it shows the error in the 11i message block. `draftKey` is any string that changes whenever the draft
 // changes: the error is shown only for the draft it belongs to, so it disappears as soon as the owner edits again.
+// With the keyboard open the body gets shorter (pb-keyboard), so the sticky bar sits on the keyboard and every field can be scrolled into view.
 // `missing` (the spot does not exist) swaps the body for the error state and hides the bar.
 // `owner` adds the "Majiteľ" chip to the header (the availability screens have it, 15a-c do not); `saveLabel` replaces "Uložiť"; `saveError` and `notFound` replace the text of the error block and of the missing state.
 // `sheet` is a BottomSheet to draw over the whole screen: it must sit directly in the root, which is "relative" for that reason.
@@ -38,7 +39,7 @@ export default function EditShell({title,onBack,onSave,onSaved,header,saveLabel=
     }
 
     return(
-        <div className="relative flex h-full flex-col bg-surface-muted motion-safe:animate-fade-up">
+        <div className="relative flex h-full flex-col bg-surface-muted pb-keyboard motion-safe:animate-fade-up">
             {header??<DetailHeader title={title} onBack={onBack} owner={owner}/>}
             <div className="min-h-0 flex-1 overflow-y-auto">{missing?<ErrorState message={notFound}/>:children}</div>
             {!missing&&(

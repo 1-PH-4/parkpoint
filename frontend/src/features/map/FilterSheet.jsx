@@ -81,7 +81,7 @@ export default function FilterSheet({filters,onClosing,onClose}){
             title={text.title}
             onDismiss={open?closeWindow:undefined}
             titleAction={(close)=>(
-                <button type="button" onClick={()=>{reset();close()}} className="min-h-touch rounded-full px-4 text-button-sm text-ink active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">{text.clear}</button>
+                <button type="button" onClick={()=>{reset();close()}} className="press min-h-touch rounded-full px-4 text-button-sm text-ink active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">{text.clear}</button>
             )}
             onClosing={onClosing}
             onClose={onClose}

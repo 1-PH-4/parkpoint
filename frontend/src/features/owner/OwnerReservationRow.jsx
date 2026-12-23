@@ -12,7 +12,7 @@ export default function OwnerReservationRow({reservation,occupied=false}){
         <Link
             to={"/owner/reservations/"+reservation.id}
             aria-label={reservation.spot_name+", "+t.showDetail}
-            className="flex h-21 items-center gap-3 overflow-hidden rounded-lg border border-border bg-surface pr-4 text-ink shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="press flex h-21 items-center gap-3 overflow-hidden rounded-lg border border-border bg-surface pr-4 text-ink shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
             <img src={reservation.photos[0]} alt="" className="h-full w-26 shrink-0 object-cover"/>
             <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5">

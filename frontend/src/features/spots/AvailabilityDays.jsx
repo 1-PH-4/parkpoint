@@ -4,11 +4,12 @@ import { WEEKDAYS, weeklyWindow } from "../../api/availability";
 import { APP_NOW } from "../../api/clock";
 import { weekday } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
+import { windowText } from "../../lib/timeWindow";
 
 const t=strings.spotDetail
 const KEYS=["mon","tue","wed","thu","fri","sat","sun"]
 
-const chip="relative flex h-9 flex-1 items-center justify-center rounded-sm text-label-sm font-bold before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+const chip="press relative flex h-9 flex-1 items-center justify-center rounded-sm text-label-sm font-bold before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 
 // The "Voľné" block of the spot detail: the window of the selected weekday and seven day chips.
 // Informational only: it is not carried into the booking form (a weekday is not a date; one-off windows, blocks and
@@ -31,7 +32,7 @@ export default function AvailabilityDays({spot}){
         <div className="flex flex-col gap-2.5">
             <div className="flex items-baseline justify-between">
                 <h3 className="text-heading">{t.free}</h3>
-                <span className="tnum text-num-sm">{current?current.from+" – "+current.to:t.noFreeTime}</span>
+                <span className="tnum text-num-sm">{current?windowText(current):t.noFreeTime}</span>
             </div>
             <div role="group" aria-label={t.free} className="flex gap-1.5">
                 {KEYS.map((key,i)=>{
@@ -50,7 +51,7 @@ export default function AvailabilityDays({spot}){
                             key={key}
                             type="button"
                             aria-pressed={isSelected}
-                            aria-label={name+", "+t.dayFree+" "+window.from+" – "+window.to}
+                            aria-label={name+", "+t.dayFree+" "+windowText(window)}
                             onClick={()=>setSelected(key)}
                             className={chip+" "+(isSelected?"bg-accent text-on-accent":"bg-ink text-on-ink")}
                         >

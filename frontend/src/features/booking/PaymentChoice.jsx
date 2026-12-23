@@ -33,7 +33,7 @@ export function PaymentRow({method,disabled,onOpen}){
                 disabled={disabled}
                 onClick={onOpen}
                 aria-label={t.changeMethod+": "+nameOf(method)}
-                className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-35"
+                className="press flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-35"
             >
                 <LogoTile method={method}/>
                 <span className="tnum flex-1 text-subhead">{nameOf(method)}</span>

@@ -32,7 +32,7 @@ function ScheduleForm({spot}){
         if(window){
             const known=previewWeeklySchedule(spot.id,windowsOf(week)).overwritten.map((w)=>w.date)
             const added=previewWeeklySchedule(spot.id,windowsOf({...week,[key]:window})).overwritten.filter((w)=>!known.includes(w.date))
-            if(added.length) return {title:t.confirmReplaceTitle,lines:[t.confirmReplaceText.replace("{dates}",added.map((w)=>shortDate(w.date)).join(", "))],yes:t.confirmReplaceYes}
+            if(added.length) return {title:t.confirmReplaceTitle,lines:[t.confirmReplaceText.replace("{dates}",added.map((w)=>shortDate(w.date)).join(", "))],yes:t.confirmReplaceYes,no:t.confirmReplaceNo}
         }
         return null
     }
@@ -46,7 +46,7 @@ function ScheduleForm({spot}){
             onSave={(windows)=>replaceWeeklySchedule(spot.id,windows)}
             getQuestion={getQuestion}
             renderLink={(week)=>(
-                <Link to={"/owner/spots/"+spot.id+"/availability/calendar"} onClick={()=>setWeeklyDraft(spot.id,week)} className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-4 py-2.5 shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+                <Link to={"/owner/spots/"+spot.id+"/availability/calendar"} onClick={()=>setWeeklyDraft(spot.id,week)} className="press flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-4 py-2.5 shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
                     <CalendarRegular fontSize={24} aria-hidden="true" className="flex-none text-ink-muted"/>
                     <span className="flex min-w-0 flex-1 flex-col">
                         <span className="text-body">{t.calendar}</span>

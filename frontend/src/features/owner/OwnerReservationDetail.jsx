@@ -71,7 +71,7 @@ function Ticket({reservation,variant}){
     )
 }
 
-const roundButton="flex size-touch shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+const roundButton="press flex size-touch shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 
 // Detail of a reservation for the owner: one screen, two variants by status (4b in progress, 4c upcoming).
 // The owner sees the vehicle and the customer's first name and phone, never the customer's other data (specification 9a).

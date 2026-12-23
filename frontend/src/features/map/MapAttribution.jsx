@@ -88,7 +88,7 @@ export default function MapAttribution({map,ready}){
                 onClick={()=>setClosedFor(open?map:null)}
                 aria-label={strings.map.attribution}
                 aria-expanded={show}
-                className="pointer-events-auto flex size-touch shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className="press pointer-events-auto flex size-touch shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
                 <span className="flex size-7 items-center justify-center rounded-full border border-border bg-surface text-ink-muted shadow-map">
                     <InfoRegular fontSize={16} aria-hidden="true"/>

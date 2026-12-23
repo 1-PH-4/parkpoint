@@ -5,7 +5,7 @@ import { strings } from "../../lib/strings";
 
 const t=strings.owner.photosScreen
 const MAX_PHOTOS=3
-const roundButton="absolute flex size-6.5 items-center justify-center rounded-full bg-surface text-ink shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+const roundButton="press absolute flex size-6.5 items-center justify-center rounded-full bg-surface text-ink shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 
 // One photo: the cover is the big one. One small round button, replace (bottom right). In the edit screen (15a) a photo is replaced,
 // never removed; the add-a-spot wizard (6d) passes `onRemove`, which adds a second round button (top right).
@@ -30,7 +30,7 @@ export function Photo({url,cover,onReplace,onRemove}){
 // for a screen whose filled photo has another height (the vehicle photo).
 export function EmptySlot({label,cover,height,onClick}){
     return(
-        <button type="button" onClick={onClick} className={"flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-border-strong text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(height??(cover?"h-50":"h-37.5"))}>
+        <button type="button" onClick={onClick} className={"press flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-border-strong text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(height??(cover?"h-50":"h-37.5"))}>
             <CameraRegular fontSize={24} aria-hidden="true"/>
             <span className="text-label">{label}</span>
         </button>

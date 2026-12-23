@@ -27,7 +27,7 @@ function SpotMarker({ map, spot, onSpotClick }) {
             type="button"
             aria-label={spot.name}
             onClick={() => onSpotClick?.(spot.id)}
-            className="block h-12 w-10 cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-safe:animate-pin-in"
+            className="press block h-12 w-10 cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-safe:animate-pin-in"
         >
             <SpotPin />
         </button>,

@@ -1,5 +1,6 @@
 import { formatTime, localDate } from "../lib/formatDate";
 import { toMinutes } from "./availability";
+import { isAllDay } from "../lib/timeWindow";
 import { MOCK_NOW } from "./mock/now";
 import { mockOwnerAvailability } from "./mock/ownerAvailability";
 import { simulateSave } from "./ownerSave";
@@ -121,10 +122,10 @@ const oneOffSpans = (calendar) => calendar.one_off_windows.map((w) => span(w.dat
 export const hasReservationOnWeekday = (spotId, key) =>
     reservationSpans(spotId).some(([start]) => weekdayKey(dateOf(Math.floor(start / DAY))) === key);
 
-// 30-minute steps, from and to differ (HTTP 422 in the backend).
+// 30-minute steps, from and to differ, except 00:00 to 00:00 = the whole day (the backend does not allow that yet).
 function checkWindow({ from, to }) {
     const valid = (time) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time ?? "") && toMinutes(time) % 30 === 0;
-    if (!valid(from) || !valid(to) || from === to) throw conflict("invalid_window", 422);
+    if (!valid(from) || !valid(to) || (from === to && !isAllDay({ from, to }))) throw conflict("invalid_window", 422);
 }
 
 // PUT /api/spots/{id}/availability/weekly — replace the weekly schedule with [{day,from,to}] (at most one window per day).

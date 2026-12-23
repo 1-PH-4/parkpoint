@@ -6,14 +6,14 @@ import { SpinnerIosRegular } from "@fluentui/react-icons";
 // `href` makes it a link that opens in a new tab (for the navigation to Google Maps); it has the same look.
 // `busy` is the loading state: it keeps the colour, shows a spinner and ignores taps; `busyLabel` is what a screen reader hears.
 const variants={
-    primary:"h-14 px-6 bg-accent text-on-accent text-button active:scale-95 disabled:bg-surface-muted disabled:text-ink-subtle disabled:active:scale-100",
+    primary:"h-14 px-6 bg-accent text-on-accent text-button disabled:bg-surface-muted disabled:text-ink-subtle",
     // Only the final confirm of a destructive sheet (design.md, Buttons).
-    danger:"h-14 px-6 bg-danger text-on-danger text-button active:scale-95 disabled:bg-surface-muted disabled:text-ink-subtle disabled:active:scale-100",
+    danger:"h-14 px-6 bg-danger text-on-danger text-button disabled:bg-surface-muted disabled:text-ink-subtle",
     text:"min-h-touch px-4 text-ink text-button-sm active:bg-surface-muted disabled:text-ink-subtle"
 }
 
 export default function Button({children,onClick,variant="primary",disabled=false,type="button",className="",href,busy=false,busyLabel}){
-    const classes="inline-flex items-center justify-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+variants[variant]+(className?" "+className:"")
+    const classes="press inline-flex items-center justify-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+variants[variant]+(className?" "+className:"")
     if(href){
         return <a href={href} onClick={onClick} target="_blank" rel="noopener noreferrer" className={classes}>{children}</a>
     }
@@ -24,7 +24,7 @@ export default function Button({children,onClick,variant="primary",disabled=fals
             disabled={disabled}
             aria-disabled={disabled||undefined}
             aria-busy={busy||undefined}
-            className={classes+(busy?" cursor-default active:scale-100":"")}
+            className={classes+(busy?" cursor-default":"")}
         >
             {busy?(
                 <>

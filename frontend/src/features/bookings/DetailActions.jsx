@@ -12,7 +12,7 @@ import { canCancel, freeCancelUntil } from "./bookingTimes";
 const t=strings.bookings.detail
 
 // The sticky bar of the reservation detail, per variant:
-// live: Navigovať. upcoming: Navigovať, "Zrušiť rezerváciu" and the free-cancellation line. completed: Rezervovať znova.
+// live: Navigovať. upcoming: Navigovať, "Stornovať rezerváciu" and the free-cancellation line. completed: Rezervovať znova.
 // After the free-cancellation deadline the cancel button is removed (not disabled) and the line says it was possible until then.
 export default function DetailActions({booking,variant}){
     const navigate=useNavigate()

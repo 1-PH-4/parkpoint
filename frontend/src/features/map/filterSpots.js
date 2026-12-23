@@ -31,7 +31,7 @@ function fitsWindow(availability,date,from,to){
         for(const window of windows){
             const start=toMinutes(window.from)
             let end=toMinutes(window.to)
-            if(end<start) end+=DAY // runs past midnight
+            if(end<=start) end+=DAY // runs past midnight; 00:00 to 00:00 is the whole day
 
             if(from>=offset+start&&to<=offset+end) return true
         }
@@ -55,13 +55,12 @@ export function filterSpots(spots,filters){
     })
 }
 
-// The end of the spot's availability window on the given day ("2026-12-14" -> "18:00"), or null when the spot has no window that day.
-// Used for "voľné do" on the recommended cards. Only a window that starts on that day counts.
-export function freeUntil(spot,date){
+// The spot's availability window that starts on the given day ({from,to}, for "voľné do"), or null when there is none.
+export function windowOn(spot,date){
     const availability=availabilityForSpot(spot)
     const weekday=DAYS[new Date(date+"T00:00:00Z").getUTCDay()]
     const window=Array.isArray(availability.windows)
         ? availability.windows.find((item)=>item.day===weekday)
         : availability.days.includes(weekday)?availability:null
-    return window?window.to:null
+    return window??null
 }

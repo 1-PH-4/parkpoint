@@ -87,7 +87,7 @@ export default function AddSpotLocationPage(){
         go("details")
     }
 
-    const round="pointer-events-auto flex size-12.5 flex-none items-center justify-center rounded-full border border-border bg-surface shadow-map focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+    const round="press pointer-events-auto flex size-12.5 flex-none items-center justify-center rounded-full border border-border bg-surface shadow-map focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 
     return(
         <div className="relative flex h-full flex-col bg-surface-muted motion-safe:animate-fade-up">
@@ -103,7 +103,7 @@ export default function AddSpotLocationPage(){
                         <button type="button" onClick={close} aria-label={strings.owner.wizard.close} className={round}>
                             <DismissRegular fontSize={22} aria-hidden="true"/>
                         </button>
-                        <button type="button" onClick={()=>setSearchOpen(true)} aria-label={strings.map.searchLabel} className="pointer-events-auto flex h-12.5 min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-surface px-4 text-left text-body shadow-map focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+                        <button type="button" onClick={()=>setSearchOpen(true)} aria-label={strings.map.searchLabel} className="press pointer-events-auto flex h-12.5 min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-surface px-4 text-left text-body shadow-map focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
                             <SearchRegular fontSize={20} aria-hidden="true" className="flex-none stroke-current stroke-1"/>
                             {loading
                                 ?<span aria-hidden="true" className="h-3.5 w-44 rounded-sm bg-border motion-safe:animate-skeleton"/>
