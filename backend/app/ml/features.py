@@ -13,6 +13,10 @@ from zoneinfo import ZoneInfo
 from app.ml.holidays import is_bridge_day, is_day_off, is_holiday
 
 KOSICE = ZoneInfo("Europe/Bratislava")
+# A box around Slovakia. It keeps out mistyped positions; days off and the clock are
+# Slovak, so a spot far abroad would only disturb the model.
+SLOVAKIA_LAT = (47.73, 49.62)
+SLOVAKIA_LON = (16.83, 22.57)
 ONE_DAY = dt.timedelta(days=1)
 
 FEATURE_NAMES = (
@@ -80,8 +84,15 @@ def hourly_slots(start: dt.datetime, end: dt.datetime) -> Iterator[dt.datetime]:
         slot += dt.timedelta(hours=1)
 
 
+def in_slovakia(latitude: float, longitude: float) -> bool:
+    return (
+        SLOVAKIA_LAT[0] <= latitude <= SLOVAKIA_LAT[1]
+        and SLOVAKIA_LON[0] <= longitude <= SLOVAKIA_LON[1]
+    )
+
+
 def usable_rows(rows: Iterable[dict]) -> Iterator[dict]:
-    """Rows that say whether a spot was really free or taken.
+    """Rows of spots in Slovakia that say whether the spot was really free or taken.
 
     A cancelled booking leaves two rows, "reserved" and later "available". The
     first one did not come true, so it is left out.
@@ -90,6 +101,8 @@ def usable_rows(rows: Iterable[dict]) -> Iterator[dict]:
         if row["status"] not in LABELS:
             continue
         if row["status"] == "reserved" and row.get("cancelled_at") is not None:
+            continue
+        if not in_slovakia(float(row["latitude"]), float(row["longitude"])):
             continue
         yield row
 

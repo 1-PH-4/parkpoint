@@ -71,6 +71,13 @@ export function localIso(date,minutes){
     return wall+offsetAt(Date.parse(wall+"Z")) // the skipped hour of the spring change: take the offset after it
 }
 
+// The next (step 1) or the previous (step -1) full hour: 09:11 -> 10:00 or 09:00. The result is in UTC, which every helper here
+// reads as Košice time. Counting real hours also passes the night when the clocks change.
+export function shiftHour(iso,step){
+    const hours=Date.parse(iso)/3600000
+    return new Date((step>0?Math.floor(hours)+1:Math.ceil(hours)-1)*3600000).toISOString()
+}
+
 // Day of the week in Košice, 0 = Sunday.
 export function weekday(iso){
     const t=read(iso)

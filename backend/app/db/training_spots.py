@@ -1,89 +1,238 @@
-"""Mock parking spots in Košice for the availability-prediction training data.
+"""Mock parking spots in Slovak cities for the availability-prediction training data.
 
-Pure Python with no database access. Every spot is placed in a real district of
-Košice, a few hundred meters around its centre, so all coordinates are inside
-the city. The street names are illustrative: a street may not exist in that
-exact district, and the house numbers are made up.
+Pure Python with no database access. Every spot is placed in a real district, a few
+hundred meters around its centre. The street names are illustrative: a street may not
+exist in that exact district, and the house numbers are made up.
 """
 
 import datetime as dt
 import random
 from dataclasses import dataclass, field
 
-# Košice lies roughly inside this box. The tests check every spot against it.
-KOSICE_LAT = (48.62, 48.80)
-KOSICE_LON = (21.15, 21.36)
 
-# district -> (kind, latitude, longitude, streets, number of spots in the plan)
-# The kind decides the daily demand pattern, see app/db/prediction_data.py.
-DISTRICTS = {
-    "Staré Mesto": (
+@dataclass(frozen=True)
+class Area:
+    city: str
+    district: str
+    # "centre", "estate" or "outskirts": the daily demand pattern, see DEMAND in
+    # app/db/prediction_data.py.
+    kind: str
+    latitude: float
+    longitude: float
+    streets: tuple[str, ...]
+    spots: int  # how many spots of the plan are here
+
+
+AREAS = (
+    Area(
+        "Košice",
+        "Staré Mesto",
         "centre",
         48.7208,
         21.2575,
         ("Hlavná", "Mlynská", "Štúrova", "Alžbetina", "Kováčska", "Moyzesova"),
         6,
     ),
-    "Sever": (
+    Area(
+        "Košice",
+        "Sever",
         "centre",
         48.7344,
         21.2508,
         ("Trieda SNP", "Watsonova", "Rastislavova", "Tolstého"),
         3,
     ),
-    "Západ": (
+    Area(
+        "Košice",
+        "Západ",
         "centre",
         48.7199,
         21.2287,
         ("Moyzesova", "Americká trieda", "Mojmírova"),
         3,
     ),
-    "Terasa": (
+    Area(
+        "Košice",
+        "Terasa",
         "estate",
         48.7124,
         21.2402,
         ("Hemerkova", "Rovníková", "Jazdecká", "Hlinkova"),
         4,
     ),
-    "KVP": ("estate", 48.7058, 21.2266, ("Wuppertálska", "Jenisejská", "Moskovská"), 4),
-    "Juh": ("estate", 48.6984, 21.2633, ("Južná trieda", "Ďumbierska", "Jahodná"), 4),
-    "Nad jazerom": ("estate", 48.7075, 21.2816, ("Zuzkin park", "Hradová", "Poľná"), 3),
-    "Ťahanovce": (
+    Area(
+        "Košice",
+        "KVP",
         "estate",
-        48.7540,
+        48.7058,
+        21.2266,
+        ("Wuppertálska", "Jenisejská", "Moskovská"),
+        4,
+    ),
+    Area(
+        "Košice",
+        "Juh",
+        "estate",
+        48.6984,
+        21.2633,
+        ("Južná trieda", "Ďumbierska", "Jahodná"),
+        4,
+    ),
+    Area(
+        "Košice",
+        "Nad jazerom",
+        "estate",
+        48.7075,
+        21.2816,
+        ("Zuzkin park", "Hradová", "Poľná"),
+        3,
+    ),
+    Area(
+        "Košice",
+        "Ťahanovce",
+        "estate",
+        48.754,
         21.2985,
         ("Ťahanovské riadky", "Bukovecká", "Toryská"),
         2,
     ),
-    "Furča": ("estate", 48.7535, 21.2689, ("Furčianska", "Ružová", "Jarná"), 2),
-    "Krásna": (
+    Area(
+        "Košice",
+        "Furča",
+        "estate",
+        48.7535,
+        21.2689,
+        ("Furčianska", "Ružová", "Jarná"),
+        2,
+    ),
+    Area(
+        "Košice",
+        "Krásna",
         "outskirts",
         48.6725,
         21.3188,
         ("Krásna", "Ludvika Svobodu", "Ľudová"),
         1,
     ),
-    "Barca": ("outskirts", 48.6730, 21.2520, ("Barca", "Rastislavova", "Lúčna"), 2),
-    "Šebastovce": (
+    Area(
+        "Košice",
+        "Barca",
+        "outskirts",
+        48.673,
+        21.252,
+        ("Barca", "Rastislavova", "Lúčna"),
+        2,
+    ),
+    Area(
+        "Košice",
+        "Šebastovce",
         "outskirts",
         48.6826,
         21.2921,
         ("Šebastovce", "Pri trati", "Dlhá"),
         1,
     ),
-    "Pereš": ("outskirts", 48.7290, 21.2130, ("Pereš", "Nižná", "Pri háji"), 1),
-    "Košická Nová Ves": (
+    Area(
+        "Košice",
+        "Pereš",
         "outskirts",
-        48.7440,
-        21.2840,
+        48.729,
+        21.213,
+        ("Pereš", "Nižná", "Pri háji"),
+        1,
+    ),
+    Area(
+        "Košice",
+        "Košická Nová Ves",
+        "outskirts",
+        48.744,
+        21.284,
         ("Nová Ves", "Hlavná", "Cintorínska"),
         2,
     ),
-    "Kavečany": ("outskirts", 48.7639, 21.2250, ("Kavečany", "Lesná", "Zelená"), 1),
-    "Šaca": ("outskirts", 48.6480, 21.2020, ("Šaca", "Železiarenská", "Gagarinova"), 1),
-}
-# The same plan, one district per spot. Spot i of the dataset uses PLAN[i % 40].
-PLAN = tuple(name for name, (*_, n) in DISTRICTS.items() for _ in range(n))
+    Area(
+        "Košice",
+        "Kavečany",
+        "outskirts",
+        48.7639,
+        21.225,
+        ("Kavečany", "Lesná", "Zelená"),
+        1,
+    ),
+    Area(
+        "Košice",
+        "Šaca",
+        "outskirts",
+        48.648,
+        21.202,
+        ("Šaca", "Železiarenská", "Gagarinova"),
+        1,
+    ),
+    Area(
+        "Bratislava",
+        "Staré Mesto",
+        "centre",
+        48.144,
+        17.112,
+        ("Obchodná", "Dunajská", "Grösslingová"),
+        3,
+    ),
+    Area(
+        "Bratislava",
+        "Petržalka",
+        "estate",
+        48.113,
+        17.111,
+        ("Znievska", "Budatínska", "Romanova"),
+        3,
+    ),
+    Area("Trnava", "Centrum", "centre", 48.3774, 17.5883, ("Hlavná", "Štefánikova"), 2),
+    Area("Trnava", "Družba", "estate", 48.385, 17.575, ("Starohájska", "Mozartova"), 2),
+    Area(
+        "Nitra",
+        "Staré mesto",
+        "centre",
+        48.311,
+        18.087,
+        ("Štefánikova trieda", "Farská"),
+        2,
+    ),
+    Area(
+        "Nitra",
+        "Klokočina",
+        "estate",
+        48.299,
+        18.064,
+        ("Hviezdoslavova trieda", "Benkova"),
+        2,
+    ),
+    Area(
+        "Trenčín", "Stred", "centre", 48.893, 18.04, ("Palackého", "Hviezdoslavova"), 2
+    ),
+    Area("Trenčín", "Juh", "estate", 48.878, 18.042, ("Východná", "Halalovka"), 2),
+    Area(
+        "Žilina", "Staré mesto", "centre", 49.2231, 18.7394, ("Národná", "Hodžova"), 2
+    ),
+    Area("Žilina", "Vlčince", "estate", 49.213, 18.76, ("Obchodná", "Tulská"), 2),
+    Area(
+        "Banská Bystrica", "Centrum", "centre", 48.7363, 19.1462, ("Dolná", "Horná"), 2
+    ),
+    Area(
+        "Banská Bystrica",
+        "Sásová",
+        "estate",
+        48.76,
+        19.154,
+        ("Rudohorská", "Tatranská"),
+        2,
+    ),
+    Area("Prešov", "Staré Mesto", "centre", 48.9984, 21.24, ("Hlavná", "Jarková"), 2),
+    Area(
+        "Prešov", "Sekčov", "estate", 49.001, 21.265, ("Sibírska", "Martina Benku"), 2
+    ),
+)
+# One area per spot, Košice first: spot i is in PLAN[i % len(PLAN)].
+PLAN = tuple(area for area in AREAS for _ in range(area.spots))
 
 # Share of spots that are business garages, per kind of district.
 BUSINESS_SHARE = {"centre": 0.5, "estate": 0.3, "outskirts": 0.1}
@@ -110,7 +259,9 @@ MIDNIGHT = dt.time(0, 0)
 class SpotDraft:
     key: int  # 1, 2, 3, ... The database gives the real id.
     name: str
+    city: str
     district: str
+    kind: str
     address: str
     latitude: float
     longitude: float
@@ -127,10 +278,6 @@ class SpotDraft:
     # Monday is 0. A missing day is not offered. 00:00 to 00:00 is the whole day,
     # an end before the start continues into the next day.
     windows: dict[int, Window] = field(default_factory=dict)
-
-    @property
-    def kind(self) -> str:
-        return DISTRICTS[self.district][0]
 
 
 def _t(hhmm: str) -> dt.time:
@@ -160,16 +307,16 @@ def _windows(rng: random.Random, kind: str, business: bool) -> dict[int, Window]
     return {day: (_t("07:00"), _t("22:00")) for day in range(7)}
 
 
-def make_spots(count: int, seed: int = 42) -> list[SpotDraft]:
-    """`count` spots spread over the districts by PLAN, the same for the same seed."""
+def make_spots(count: int = len(PLAN), seed: int = 42) -> list[SpotDraft]:
+    """`count` spots spread over the areas by PLAN, the same for the same seed."""
     rng = random.Random(f"spots-{seed}")
     spots = []
     for index in range(count):
-        district = PLAN[index % len(PLAN)]
-        kind, lat, lon, streets, _ = DISTRICTS[district]
+        area = PLAN[index % len(PLAN)]
+        kind = area.kind
         business = rng.random() < BUSINESS_SHARE[kind]
         covered = business or rng.random() < 0.3
-        street = rng.choice(streets)
+        street = rng.choice(area.streets)
         capacity = rng.randint(3, 8) if business else rng.choice((1, 1, 1, 2))
         entry = (
             rng.choice(("barrier", "barrier", "doorman"))
@@ -181,10 +328,12 @@ def make_spots(count: int, seed: int = 42) -> list[SpotDraft]:
             SpotDraft(
                 key=index + 1,
                 name=f"{'Garáž' if covered else 'Parkovanie'} {street}",
-                district=district,
-                address=f"{street} {rng.randint(1, 60)}, Košice",
-                latitude=round(lat + rng.uniform(-0.003, 0.003), 6),
-                longitude=round(lon + rng.uniform(-0.0045, 0.0045), 6),
+                city=area.city,
+                district=area.district,
+                kind=kind,
+                address=f"{street} {rng.randint(1, 60)}, {area.city}",
+                latitude=round(area.latitude + rng.uniform(-0.003, 0.003), 6),
+                longitude=round(area.longitude + rng.uniform(-0.0045, 0.0045), 6),
                 spot_type="covered" if covered else "outdoor",
                 entry_method=entry,
                 entry_code=f"{rng.randint(0, 9999):04d}" if entry == "code" else None,

@@ -3,17 +3,24 @@ cells and GET /api/predictions/availability. They use the mock data of
 app/db/prediction_data.py and need no database."""
 
 import datetime as dt
+import tracemalloc
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.db.prediction_data import generate_dataset
+from app.core.config import settings
+from app.db import seed_prediction
+from app.db.prediction_data import MOCK_ROWS, generate_dataset, training_rows
+from app.db.training_spots import AREAS, PLAN
 from app.main import app
 from app.ml.features import (
     FEATURE_NAMES,
     KOSICE,
+    SLOVAKIA_LAT,
+    SLOVAKIA_LON,
     feature_vector,
     hourly_slots,
+    in_slovakia,
     samples_from_rows,
 )
 from app.ml.holidays import easter_sunday, is_bridge_day, is_day_off, is_holiday
@@ -32,30 +39,12 @@ def kosice(year: int, month: int, day: int, hour: int) -> dt.datetime:
 
 @pytest.fixture(scope="module")
 def rows() -> list[dict]:
-    data = generate_dataset(40, 10000, now=NOW, days=365, seed=42)
-    spots = {spot.key: spot for spot in data.spots}
-    bookings = {booking.key: booking for booking in data.bookings}
-    return [
-        {
-            "spot_id": row.spot_key,
-            "latitude": spots[row.spot_key].latitude,
-            "longitude": spots[row.spot_key].longitude,
-            "price": spots[row.spot_key].price,
-            "spot_type": spots[row.spot_key].spot_type,
-            "start_time": row.starts_at,
-            "end_time": row.ends_at,
-            "status": row.status,
-            "cancelled_at": bookings[row.booking_key].cancelled_at
-            if row.booking_key
-            else None,
-        }
-        for row in data.rows
-    ]
+    return training_rows(generate_dataset(len(PLAN), MOCK_ROWS, now=NOW, days=365))
 
 
 @pytest.fixture(scope="module")
 def bundle(rows) -> dict:
-    return train(rows)
+    return train(rows, is_mock=True)
 
 
 @pytest.fixture
@@ -66,14 +55,18 @@ def client(bundle):
     app.state.availability_model = None
 
 
-def centre_taken(bundle: dict, when: dt.datetime) -> float:
-    """The likelihood in the cell nearest to the main street."""
+def nearest_cell(bundle: dict, when: dt.datetime, position: tuple) -> dict:
     return min(
         heat_cells(bundle, when),
         key=lambda c: (
-            abs(c["position"][0] - CENTRE[0]) + abs(c["position"][1] - CENTRE[1])
+            abs(c["position"][0] - position[0]) + abs(c["position"][1] - position[1])
         ),
-    )["taken"]
+    )
+
+
+def centre_taken(bundle: dict, when: dt.datetime) -> float:
+    """The likelihood in the cell nearest to the main street of Košice."""
+    return nearest_cell(bundle, when, CENTRE)["taken"]
 
 
 def test_days_off_follow_the_law():
@@ -126,6 +119,76 @@ def test_cancelled_and_switched_off_rows_are_not_learned(rows):
     assert samples_from_rows([{**row, "status": "blocked"}])[1] == []
 
 
+def test_spots_abroad_are_not_learned(rows):
+    vienna = [
+        {**row, "spot_id": -1, "latitude": 48.208, "longitude": 16.373} for row in rows
+    ]
+    assert samples_from_rows(vienna) == ([], [], [])
+    spots = train(rows + vienna, is_mock=True)["spots"]
+    assert len(spots) == len(PLAN)
+    assert all(in_slovakia(spot["latitude"], spot["longitude"]) for spot in spots)
+
+
+@pytest.mark.parametrize(
+    "city", ["Bratislava", "Trnava", "Nitra", "Trenčín", "Žilina", "Prešov"]
+)
+def test_the_whole_country_is_covered(bundle, city):
+    """Every city gets its own blobs, busy at work and calm at night."""
+    centre = next(area for area in AREAS if area.city == city)
+    position = (centre.longitude, centre.latitude)
+    cell = nearest_cell(bundle, kosice(2026, 12, 14, 10), position)
+    assert abs(cell["position"][0] - position[0]) < 0.01
+    assert abs(cell["position"][1] - position[1]) < 0.01
+
+
+def test_far_spots_cost_no_memory(bundle):
+    """The grid once covered the box around all spots: one spot in Bratislava made a
+    single request take 1 GB."""
+    spot = bundle["spots"][0]
+    corners = [
+        {**spot, "latitude": lat, "longitude": lon}
+        for lat in SLOVAKIA_LAT
+        for lon in SLOVAKIA_LON
+    ]
+    tracemalloc.start()
+    cells = heat_cells({**bundle, "spots": corners}, kosice(2026, 12, 14, 10))
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert cells
+    assert peak < 5_000_000
+
+
+def test_a_long_history_does_not_make_a_blob_bigger(bundle):
+    when = kosice(2026, 12, 14, 10)
+
+    def cells(hours: int) -> int:
+        spot = {**bundle["spots"][0], "hours": [hours] * 24}
+        return len(heat_cells({**bundle, "spots": [spot]}, when))
+
+    assert cells(24) == cells(365)
+
+
+def test_without_bookings_every_spot_is_simply_free(rows):
+    """The layer is about ParkPoint spots, so an unused ParkPoint is all free."""
+    free = [row for row in rows if row["status"] == "available"]
+    taken = next(row for row in rows if row["status"] == "reserved")
+    quiet = train([*free, {**taken, "cancelled_at": None}], is_mock=False)
+    cells = heat_cells(quiet, kosice(2026, 12, 14, 10))
+    assert cells
+    assert all(cell["taken"] < 0.05 for cell in cells)
+
+
+@pytest.mark.anyio
+async def test_mock_seed_refuses_a_shared_database(monkeypatch, capsys):
+    url = "postgresql+asyncpg://user:secret@db.example.supabase.co:5432/postgres"
+    monkeypatch.setattr(settings, "DATABASE_URL", url)
+    with pytest.raises(SystemExit):
+        await seed_prediction.run(spots=2, rows=20, days=30, seed=1, dry_run=False)
+    output = capsys.readouterr().out
+    assert "nothing was changed" in output
+    assert "secret" not in output
+
+
 def test_model_beats_guessing_on_the_newest_hours(bundle):
     scores = bundle["scores"]
     assert scores["auc"] > 0.68
@@ -134,7 +197,7 @@ def test_model_beats_guessing_on_the_newest_hours(bundle):
 
 def test_too_little_data_is_refused(rows):
     with pytest.raises(ValueError, match="Not enough data"):
-        train(rows[:5])
+        train(rows[:5], is_mock=True)
 
 
 def test_centre_is_busy_at_work_time_and_calmer_on_days_off(bundle):
@@ -164,12 +227,20 @@ def test_endpoint_returns_the_agreed_shape(client):
     response = client.get(URL, params={"at": "2026-12-25T09:00:00Z"})
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"at", "is_day_off", "cell_size", "trained_at", "cells"}
+    assert set(body) == {
+        "at",
+        "is_day_off",
+        "cell_size",
+        "trained_at",
+        "is_mock",
+        "cells",
+    }
+    assert body["is_mock"] is True
     assert body["at"] == "2026-12-25T10:00:00+01:00"
     assert body["is_day_off"] is True
     for cell in body["cells"]:
         longitude, latitude = cell["position"]
-        assert 21.1 < longitude < 21.4 and 48.6 < latitude < 48.9
+        assert in_slovakia(latitude, longitude)
         assert 0 <= cell["taken"] <= 1 and 0 <= cell["confidence"] <= 1
     assert client.get(URL).status_code == 200  # now
 

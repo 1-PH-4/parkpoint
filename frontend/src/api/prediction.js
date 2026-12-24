@@ -10,8 +10,9 @@ const isShare = (value) => Number.isFinite(value) && value >= 0 && value <= 1;
 const isValidCell = (cell) =>
     isPair(cell?.position) && isShare(cell.taken) && isShare(cell.confidence);
 
-// How likely parking is taken around the city at `at` (ISO with an offset).
+// How likely the ParkPoint spots around the city are taken at `at` (ISO with an offset). It says nothing about the street.
 // `cells` is a regular grid; places without enough data are missing from it.
+// `is_mock` is true while the numbers come from made-up data.
 export async function getPrediction(at, signal) {
     if (PREDICTION_SOURCE === "mock") {
         await Promise.resolve();

@@ -40,6 +40,7 @@ export function mockPrediction(at) {
     return {
         at,
         cell_size: CELL_SIZE,
+        is_mock: true,
         cells: [...cells.values()]
             .filter((cell) => cell.weight > 0.15)
             .map((cell) => ({

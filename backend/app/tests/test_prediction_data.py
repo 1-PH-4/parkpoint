@@ -5,7 +5,8 @@ from decimal import Decimal
 import pytest
 
 from app.db.prediction_data import TZ, generate_dataset, offered
-from app.db.training_spots import KOSICE_LAT, KOSICE_LON, make_spots
+from app.db.training_spots import PLAN, make_spots
+from app.ml.features import in_slovakia
 
 NOW = dt.datetime(2026, 12, 23, 22, 0, tzinfo=dt.UTC)
 
@@ -15,13 +16,13 @@ def data():
     return generate_dataset(spot_count=40, row_count=2000, now=NOW)
 
 
-def test_spots_are_in_kosice_and_valid():
-    spots = make_spots(40)
+def test_spots_are_in_slovakia_and_valid():
+    spots = make_spots()
 
-    assert len(spots) == 40
+    assert len(spots) == len(PLAN)
+    assert len({spot.city for spot in spots}) == 8
     for spot in spots:
-        assert KOSICE_LAT[0] < spot.latitude < KOSICE_LAT[1]
-        assert KOSICE_LON[0] < spot.longitude < KOSICE_LON[1]
+        assert in_slovakia(spot.latitude, spot.longitude)
         assert 1 <= spot.capacity <= 10
         assert 0.1 <= spot.price <= 20
         assert len(spot.description) <= 200

@@ -1,6 +1,6 @@
 """Fill the database with mock training data for the availability prediction.
 
-It adds Košice spots (with photos and weekly windows), their bookings and
+It adds spots in Slovak cities (with photos and weekly windows), their bookings and
 the rows of parking_prediction_data, all made from one simulation, so the three
 tables agree. See app/db/prediction_data.py for how the data is made.
 
@@ -9,14 +9,16 @@ demo data is seeded (python -m app.db.seed), because the spots belong to the
 seed's owners (users 5 and 6) and the bookings to its customers (users 2 to 4):
 
     python -m app.db.seed_prediction --dry-run     # only print what it would add
-    python -m app.db.seed_prediction               # 40 spots, a year, 10000 rows
+    python -m app.db.seed_prediction               # 70 spots, a year, 17500 rows
     python -m app.db.seed_prediction --rows 2000   # a smaller history
 
-It only works on a local database unless --allow-remote is given, so mock data
-cannot reach Supabase by accident. It only adds rows, never deletes or changes any. The history table is
-append-only, so a second run needs --append and a different --seed (the booking
-numbers PP-T00001, ... would repeat). To start again, run python -m app.db.seed
---reset. Reserved rows point to a booking, so every row can be traced. Bookings
+NEVER for Supabase: the spots are active and could be booked, and the history table
+is append-only, so mock rows could not be told from real ones and removed. It refuses
+every database that is not on this computer, and there is no option to change that.
+A server that only needs a demo model runs python -m app.ml.train_availability --mock.
+
+It also refuses a history table that already has rows. To start again, run
+python -m app.db.seed --reset. Reserved rows point to a booking, so every row can be traced. Bookings
 that no history row points to are not written, the model would never see them.
 """
 
@@ -31,9 +33,10 @@ from sqlalchemy import func, insert, select
 from sqlalchemy.engine import make_url
 
 from app.core.config import settings
-from app.db.prediction_data import generate_dataset
+from app.db.prediction_data import MOCK_ROWS, generate_dataset
 from app.db.seed import BUSINESS_OWNER_ID, LOCAL_HOSTS, PRIVATE_OWNER_ID
 from app.db.session import AsyncSessionLocal, engine
+from app.db.training_spots import PLAN
 from app.models import (
     Booking,
     ParkingPredictionData,
@@ -52,16 +55,13 @@ async def run(
     rows: int,
     days: int,
     seed: int,
-    append: bool,
     dry_run: bool,
-    allow_remote: bool = False,
 ) -> None:
     url = make_url(settings.DATABASE_URL)
     print(f"Database: {url.host}:{url.port}/{url.database}")
-    # Mock data must never reach a shared database (for example Supabase) by accident.
-    if not dry_run and not allow_remote and url.host not in LOCAL_HOSTS:
+    if not dry_run and url.host not in LOCAL_HOSTS:
         print("This is not a local database, so nothing was changed.")
-        print("Run with --allow-remote only if you really mean to add mock data here.")
+        print("For a demo model run python -m app.ml.train_availability --mock.")
         raise SystemExit(1)
 
     data = generate_dataset(
@@ -91,11 +91,11 @@ async def run(
                 select(func.count()).select_from(ParkingPredictionData)
             )
         ).scalar_one()
-        if existing and not append:
+        if existing:
             print(
                 f"The history table already has {existing} rows, nothing was changed."
             )
-            print("Run with --append and a different --seed to add more.")
+            print("Run python -m app.db.seed --reset first to start again.")
             raise SystemExit(1)
 
         spot_rows = {
@@ -103,6 +103,7 @@ async def run(
                 owner_id=OWNER_IDS[draft.provider_type],
                 name=draft.name,
                 district=draft.district,
+                city=draft.city,
                 address=draft.address,
                 location=WKTElement(
                     f"POINT({draft.longitude} {draft.latitude})", srid=4326
@@ -181,24 +182,14 @@ async def run(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Seed mock training data.")
-    parser.add_argument("--spots", type=int, default=40, help="new spots in Košice")
-    parser.add_argument("--rows", type=int, default=10000, help="history rows")
+    parser.add_argument("--spots", type=int, default=len(PLAN), help="new spots")
+    parser.add_argument("--rows", type=int, default=MOCK_ROWS, help="history rows")
     parser.add_argument("--days", type=int, default=365, help="how far back to go")
     parser.add_argument("--seed", type=int, default=42, help="random seed")
-    parser.add_argument(
-        "--append",
-        action="store_true",
-        help="add to a history table that already has rows",
-    )
     parser.add_argument(
         "--dry-run",
         action="store_true",
         help="print what would be added and change nothing",
-    )
-    parser.add_argument(
-        "--allow-remote",
-        action="store_true",
-        help="allow a database that is not on this computer",
     )
     args = parser.parse_args()
 
@@ -209,9 +200,7 @@ def main() -> None:
                 rows=args.rows,
                 days=args.days,
                 seed=args.seed,
-                append=args.append,
                 dry_run=args.dry_run,
-                allow_remote=args.allow_remote,
             )
         finally:
             await engine.dispose()

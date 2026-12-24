@@ -1,4 +1,4 @@
-import { ChevronDownRegular } from "@fluentui/react-icons";
+import { ChevronDownRegular, ChevronLeftRegular, ChevronRightRegular } from "@fluentui/react-icons";
 import { Stack } from "@phosphor-icons/react";
 
 import { strings } from "../../lib/strings";
@@ -21,9 +21,20 @@ export function PredictionPill({active,onToggle}){
     )
 }
 
-// Shows the time the prediction is for ("dnes 09:11") and opens the sheet that changes it.
-export function PredictionTimePill({time,onOpen}){
+function HourButton({label,icon:Icon,disabled,onClick}){
     return(
+        <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className={base+pill+"w-9.5 disabled:text-ink-subtle "+off}>
+            <Icon fontSize={16} aria-hidden="true" className="shrink-0"/>
+        </button>
+    )
+}
+
+// Shows the time the prediction is for ("dnes 09:11") and opens the sheet that changes it.
+// The arrows beside it move by an hour, so one can watch how the city fills up. Without `onEarlier` the left one is disabled.
+export function PredictionTimePill({time,onOpen,onEarlier,onLater}){
+    return(
+        <div className="flex gap-1.5">
+        <HourButton label={strings.map.predictionEarlier} icon={ChevronLeftRegular} disabled={!onEarlier} onClick={onEarlier}/>
         <button
             type="button"
             aria-label={strings.map.predictionTime+": "+time}
@@ -34,6 +45,8 @@ export function PredictionTimePill({time,onOpen}){
             {time}
             <ChevronDownRegular fontSize={16} aria-hidden="true"/>
         </button>
+        <HourButton label={strings.map.predictionLater} icon={ChevronRightRegular} onClick={onLater}/>
+        </div>
     )
 }
 

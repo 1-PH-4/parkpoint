@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 
 import { APP_NOW } from "../../api/clock";
 import { distanceMeters } from "../../lib/distance";
-import { formatDay, formatTime, localIso } from "../../lib/formatDate";
+import { dayDiff, formatDay, formatTime, localIso, shiftHour } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
 
 import FilterSheet from "./FilterSheet";
@@ -232,13 +232,19 @@ export default function SpotMap() {
         predictionAt = filterTime(filters.applied);
     }
 
+    const pickTime = (at) => {
+        setPickedTime({ filter: filters.applied, at });
+    };
+
+    const hourEarlier = shiftHour(predictionAt, -1);
+
     const prediction = usePrediction(
         predictionOn,
         predictionAt,
         online,
     );
 
-    usePredictionLayer(
+    const nothingInView = usePredictionLayer(
         mapState.instance,
         mapState.status === "ready",
         prediction.prediction,
@@ -416,6 +422,15 @@ export default function SpotMap() {
                                 onOpen={() => {
                                     setPredictionTimeOpen(true);
                                 }}
+                                onEarlier={
+                                    // Not before today, like in the calendar.
+                                    dayDiff(hourEarlier, APP_NOW) >= 0
+                                        ? () => pickTime(hourEarlier)
+                                        : undefined
+                                }
+                                onLater={() => {
+                                    pickTime(shiftHour(predictionAt, 1));
+                                }}
                             />
                         )}
                     </div>
@@ -444,7 +459,7 @@ export default function SpotMap() {
                             </MapMessage>
                         )}
 
-                        {online && prediction.status === "empty" && (
+                        {online && (prediction.status === "empty" || nothingInView) && (
                             <MapMessage status="empty">
                                 {strings.map.predictionEmpty}
                             </MapMessage>
@@ -482,7 +497,7 @@ export default function SpotMap() {
                     onMapType={openMapType}
                     map={mapState.instance}
                     ready={mapState.status === "ready"}
-                    legend={predictionOn && <PredictionLegend />}
+                    legend={predictionOn && <PredictionLegend mock={prediction.prediction?.is_mock} />}
                 >
                     {/* Satellite attribution next to info button */}
 
@@ -624,9 +639,7 @@ export default function SpotMap() {
             {predictionTimeOpen && (
                 <PredictionTimeSheet
                     at={predictionAt}
-                    onChange={(at) => {
-                        setPickedTime({ filter: filters.applied, at });
-                    }}
+                    onChange={pickTime}
                     onClose={() => {
                         setPredictionTimeOpen(false);
                     }}

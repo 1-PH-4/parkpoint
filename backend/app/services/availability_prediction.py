@@ -52,5 +52,7 @@ def predict_availability(
         is_day_off=is_day_off(local.date()),
         cell_size=CELL_SIZE,
         trained_at=bundle["trained_at"].astimezone(KOSICE),
+        # A model from before the mark was trained on mock data.
+        is_mock=bundle.get("is_mock", True),
         cells=heat_cells(bundle, local),
     )

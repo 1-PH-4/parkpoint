@@ -29,10 +29,13 @@ from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 from zoneinfo import ZoneInfo
 
-from app.db.training_spots import SpotDraft, make_spots
+from app.db.training_spots import PLAN, SpotDraft, make_spots
 from app.ml.holidays import is_day_off
 
 TZ = ZoneInfo("Europe/Bratislava")
+# Real bookings are PP-000123, so a mock one is always recognised by its number.
+MOCK_REFERENCE_PREFIX = "PP-T"
+MOCK_ROWS = 250 * len(PLAN)  # enough hours for every spot of the plan
 
 # Local hour 0 to 23 -> how busy a spot of that kind is, 0 to 1.
 CENTRE_WEEKDAY = (
@@ -327,7 +330,7 @@ def _booking(
         spot_price=spot_price,
         platform_fee=fee,
         amount=spot_price + fee,
-        reference=f"PP-T{key:05d}",
+        reference=f"{MOCK_REFERENCE_PREFIX}{key:05d}",
     )
 
 
@@ -414,3 +417,25 @@ def generate_dataset(
         )
     data.rows.sort(key=lambda r: (r.starts_at, r.recorded_at, r.spot_key))
     return data
+
+
+def training_rows(data: Dataset) -> list[dict]:
+    """The history with the columns of TRAINING_QUERY that the training reads."""
+    spots = {spot.key: spot for spot in data.spots}
+    bookings = {booking.key: booking for booking in data.bookings}
+    return [
+        {
+            "spot_id": row.spot_key,
+            "latitude": spots[row.spot_key].latitude,
+            "longitude": spots[row.spot_key].longitude,
+            "price": spots[row.spot_key].price,
+            "spot_type": spots[row.spot_key].spot_type,
+            "start_time": row.starts_at,
+            "end_time": row.ends_at,
+            "cancelled_at": bookings[row.booking_key].cancelled_at
+            if row.booking_key
+            else None,
+            "status": row.status,
+        }
+        for row in data.rows
+    ]
