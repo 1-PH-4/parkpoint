@@ -42,12 +42,17 @@ export function PredictionTimePill({time,onOpen}){
 // The text is squeezed between the two buttons, so it can never go under the locate button.
 // With `onMapType` the map type button floats 8px above the locate button. It is positioned outside the flow, so nothing else moves
 // and the map beside it still takes taps.
-export default function MapControls({onLocate,locating,onMapType,map,ready,children}){
+// `legend` (the prediction layer) goes under the locate button. The row then ends at the bottom of the legend, so the info button is
+// down in the left corner and not alone in the middle of the map.
+export default function MapControls({onLocate,locating,onMapType,map,ready,legend,children}){
     return(
         <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex flex-col gap-2">
-            <div className="flex items-center pl-1 pr-3">
-            <MapAttribution map={map} ready={ready}/>
-            <div className="relative ml-auto shrink-0">
+            <div className={"flex pl-1 pr-3 "+(legend?"items-end":"items-center")}>
+            <div className={"flex min-w-0 "+(legend?"items-end":"items-center")}>
+                <MapAttribution map={map} ready={ready}/>
+            </div>
+            <div className="ml-auto flex shrink-0 flex-col items-end gap-2">
+            <div className="relative">
             {onMapType&&(
                 <button
                     type="button"
@@ -73,6 +78,8 @@ export default function MapControls({onLocate,locating,onMapType,map,ready,child
                     <span aria-hidden="true" className="size-2.5 rounded-full bg-ink outline-2 outline-surface"/>
                 </span>
             </button>
+            </div>
+            {legend}
             </div>
             </div>
             {children}

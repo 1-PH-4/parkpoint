@@ -251,10 +251,11 @@ export default function SpotMap() {
         mapType === "satellite"
             ? `
                 [&_.map-attribution]:absolute
-                [&_.map-attribution]:bottom-full
                 [&_.map-attribution]:left-3
                 [&_.map-attribution]:mb-1
-                [&_.map-attribution]:max-w-[calc(100%_-_5rem)]
+                ${predictionOn
+                    ? "[&_.map-attribution]:bottom-17 [&_.map-attribution]:right-44"
+                    : "[&_.map-attribution]:bottom-full [&_.map-attribution]:max-w-[calc(100%_-_5rem)]"}
             `
             : "";
 
@@ -481,29 +482,28 @@ export default function SpotMap() {
                     onMapType={openMapType}
                     map={mapState.instance}
                     ready={mapState.status === "ready"}
+                    legend={predictionOn && <PredictionLegend />}
                 >
                     {/* Satellite attribution next to info button */}
 
                     {mapType === "satellite" && (
                         <div
-                            className="
+                            className={`
                                 absolute
                                 left-12
-                                top-0
                                 flex
-                                h-touch
-                                items-center
-                            "
+                                ${predictionOn ? "bottom-0 right-44" : "top-0 h-touch items-center"}
+                            `}
                         >
                             <div
-                                className="
+                                className={`
                                     pointer-events-auto
                                     flex
-                                    items-center
+                                    ${predictionOn ? "flex-col" : "items-center whitespace-nowrap"}
                                     rounded-xs
                                     bg-surface/0
                                     text-white
-                                "
+                                `}
                             >
                                 <a
                                     href="https://mapy.com/"
@@ -534,7 +534,6 @@ export default function SpotMap() {
                                         min-h-[30px]
                                         flex-col
                                         justify-center
-                                        whitespace-nowrap
                                         px-1
                                         text-micro
                                         font-medium
@@ -546,10 +545,6 @@ export default function SpotMap() {
                             </div>
                         </div>
                     )}
-
-                    {/* Prediction legend */}
-
-                    {predictionOn && <PredictionLegend />}
 
                     {/* Recommended spots error */}
 
