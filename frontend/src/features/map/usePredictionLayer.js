@@ -11,16 +11,17 @@ function removeLayer(map) {
     if (map.getSource(LAYER)) map.removeSource(LAYER);
 }
 
-// [west, south, east, north] of what is on the screen, and the same with one more screen on every side.
-function viewOf(map) {
+// [west, south, east, north] of the cells that reach into the screen, and of the cells to draw. A cell is found by its centre and is
+// about 165 m wide, more than the whole screen when zoomed in, so both areas are widened by cells and not only by screens.
+function viewOf(map, [cellWidth, cellHeight]) {
     const bounds = map.getBounds();
     const [west, south, east, north] = [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()];
-    const width = east - west;
-    const height = north - south;
+    const grow = (x, y) => [west - x, south - y, east + x, north + y];
 
     return {
-        screen: [west, south, east, north],
-        around: [west - width, south - height, east + width, north + height],
+        screen: grow(cellWidth / 2, cellHeight / 2),
+        // One more screen for moving the map, and two cells because smoothing mixes a colour with its neighbours.
+        around: grow(east - west + 2 * cellWidth, north - south + 2 * cellHeight),
     };
 }
 
@@ -47,7 +48,7 @@ export default function usePredictionLayer(map, ready, prediction, mapType) {
         );
 
         const draw = () => {
-            const { screen, around } = viewOf(map);
+            const { screen, around } = viewOf(map, prediction.cell_size);
             const image = predictionImage(prediction, colors, around);
             const source = map.getSource(LAYER);
 
