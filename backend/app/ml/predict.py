@@ -1,15 +1,15 @@
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 def as_utc(value: datetime) -> datetime:
     if not isinstance(value, datetime):
-        raise ValueError("Cas musi byt objekt datetime.")
+        raise TypeError("Cas musi byt objekt datetime.")
 
     if value.tzinfo is None or value.utcoffset() is None:
         raise ValueError("Cas musi obsahovat casove pasmo.")
 
-    return value.astimezone(timezone.utc)
+    return value.astimezone(UTC)
 
 
 @dataclass(frozen=True)

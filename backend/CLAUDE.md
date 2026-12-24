@@ -79,12 +79,14 @@ Where does new code go? A route only reads the request, calls a service, and ret
 - `notifications` stores the API's notification shape. `kind` is plain text without a CHECK; the backend uses `booking_cancelled`, `code_released` and `code_changed` today.
 - The seed's users 1 to 4 are the same people as `app/mock/customers.py`. User 1 owns spots 1 and 6, user 5 the other private spots and user 6 the business ones, because a spot's provider type comes from its owner. It also seeds the demo owner reservations from `app/mock/reservations.py`, placed around the time it runs.
 
-## AI (price suggestion only)
+## AI
 
 - Train offline with `ml/train.py`. The app loads `model.joblib` once at startup (in the lifespan function), never per request.
 - Keep the model file small (a few MB) and never commit real personal data.
 - Until a trained model exists, the price suggestion endpoint returns a simple rule-based price in the final response shape, so the frontend can already use it.
-- Out of scope: parking-availability prediction and data collection.
+- Availability prediction (the Predikcia map layer): `ml/train_availability.py` trains `ml/availability_model.joblib` offline from `parking_prediction_data` joined with `spots` and `bookings` (`TRAINING_QUERY` in `db/export_training_data.py`). It is loaded once at startup, so restart the backend after training. `GET /api/predictions/availability?at=` (ISO 8601 with an offset, default now) returns `at`, `is_day_off`, `cell_size`, `trained_at` and `cells` (`position`, `taken` 0 to 1, `confidence` 0 to 1). Places without enough history at that time of day are missing. It answers 503 while no model is trained and 422 for a time without an offset or more than a year away.
+- `ml/holidays.py` lists the Slovak days off by law; check it when the law changes. `db/seed_prediction.py` fills the history with mock data.
+- Real history: with `DATA_SOURCE=db` a background task (`services/availability_history.py`) adds the state of every spot for each finished hour to `parking_prediction_data`: `reserved` when no place was left, `available`, `blocked` or `inactive`, and no row when the spot was not offered. It writes after the hour ends, so a cancelled booking never counts as taken; missed hours are added after a restart, at most 7 days back. An advisory lock keeps two backends from writing the same hour. Train again to use the new rows.
 
 ## Workflow
 

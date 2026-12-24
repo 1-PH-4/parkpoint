@@ -1,3 +1,4 @@
+import { ChevronDownRegular } from "@fluentui/react-icons";
 import { Stack } from "@phosphor-icons/react";
 
 import { strings } from "../../lib/strings";
@@ -7,13 +8,31 @@ const base="press pointer-events-auto flex items-center justify-center border sh
 const off="border-border bg-surface text-ink active:bg-surface-muted";
 const on="border-transparent bg-accent text-on-accent";
 
-// The Predikcia pill is inert until the prediction layer exists; `active` already has both looks.
-// The invisible ::before grows the tap area from 38px to 44px without moving anything.
+// The pills under the search field: 38px high, the invisible ::before grows the tap area to 44px without moving anything.
+const pill=" relative h-9.5 rounded-full px-3 text-caption before:absolute before:inset-x-0 before:-inset-y-0.75 before:content-[''] ";
+
+// Turns the prediction layer on and off.
 // SpotMap places it in the floating column under the search pill, so it follows the safe area.
-export function PredictionPill({active=false}){
+export function PredictionPill({active,onToggle}){
     return(
-        <button type="button" aria-pressed={active} className={base+" relative h-9.5 rounded-full px-3 text-caption before:absolute before:inset-x-0 before:-inset-y-0.75 before:content-[''] "+(active?on:off)}>
+        <button type="button" aria-pressed={active} onClick={onToggle} className={base+pill+(active?on:off)}>
             {strings.map.prediction}
+        </button>
+    )
+}
+
+// Shows the time the prediction is for ("dnes 09:11") and opens the sheet that changes it.
+export function PredictionTimePill({time,onOpen}){
+    return(
+        <button
+            type="button"
+            aria-label={strings.map.predictionTime+": "+time}
+            aria-haspopup="dialog"
+            onClick={(event)=>{event.currentTarget.focus();onOpen()}}
+            className={base+pill+"gap-1 "+off}
+        >
+            {time}
+            <ChevronDownRegular fontSize={16} aria-hidden="true"/>
         </button>
     )
 }

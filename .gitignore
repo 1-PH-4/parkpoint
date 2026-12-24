@@ -6,6 +6,8 @@
 *.iml
 
 # Python
+# trained from the local database, everyone trains their own
+backend/app/ml/availability_model.joblib
 __pycache__/
 *.pyc
 .venv/

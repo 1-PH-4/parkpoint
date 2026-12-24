@@ -55,8 +55,8 @@ One theme (light). Values live here and in the `@theme` block, which is a verbat
 | `map-pin-ground` | rgba(23,23,23,0.14) | Ground mark under the booked pin | map layer |
 | `map-base` | #edf0df | Base fill of the map placeholder and of the map screens while tiles load | map layer |
 | `pred-easy` | rgba(22,163,74,0.38) | Prediction: easy to park | map layer |
-| `pred-mid` | rgba(201,138,0,0.38) | Prediction: moderate | map layer |
-| `pred-hard` | rgba(220,38,38,0.40) | Prediction: hard to park | map layer |
+| `pred-mid` | rgba(234,179,8,0.42) | Prediction: moderate | map layer |
+| `pred-hard` | rgba(220,24,24,0.58) | Prediction: hard to park | map layer |
 | `scrim` | rgba(23,23,23,0.40) | Behind an open sheet | n/a |
 | `on-photo-muted` | rgba(255,255,255,0.78) | Secondary line on a photo (the district on the spot sheet) | n/a |
 | `handle-on-photo` | rgba(255,255,255,0.70) | The drag handle lying over a photo (spot sheet) | n/a |
@@ -276,8 +276,8 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
   --color-preview-dark-subline: #7b8087;
   --color-map-base: #edf0df;
   --color-pred-easy: rgba(22, 163, 74, 0.38);
-  --color-pred-mid: rgba(201, 138, 0, 0.38);
-  --color-pred-hard: rgba(220, 38, 38, 0.40);
+  --color-pred-mid: rgba(234, 179, 8, 0.42);
+  --color-pred-hard: rgba(220, 24, 24, 0.58);
   --color-scrim: rgba(23, 23, 23, 0.40);
   --color-on-photo-muted: rgba(255, 255, 255, 0.78);
   --color-handle-on-photo: rgba(255, 255, 255, 0.70);
@@ -662,7 +662,7 @@ The base map is the OpenFreeMap Positron vector style, restyled in code: the sty
 
 **Booked spot.** Once payment succeeds every spot pin, the recommended cards and the Predikcia pill disappear, the map zooms about 2x on the exact location, and a single **booked pin** appears: a teardrop `MapPin` Fill 60px in `accent`, no outline, with a flat `map-pin-ground` circle about half its width under the tip. The same pin, with its tip on the centre of the map, marks the location in the pin-adjust map of Pridať and Upraviť miesto, without the ground mark. No label, no price. The booking card at the bottom carries the exact address in `body-strong`, the term and the entry code in `body-sm` `ink-muted`, and the primary "Navigovať" beside them.
 
-**Prediction layer.** The pill turns it on and off. On: the spot pins and the cards give way to translucent zones on a green-to-red scale (`pred-easy`, `pred-mid`, `pred-hard`), the user dot stays, and zones may touch but never overlap and are never cut off by the edge of the map. A legend sits at the bottom right: a `surface` `radius-lg` chip with `p-3` and `shadow-card`, and three rows, each a 16px swatch (5px corner radius) with a `caption` `ink` label ("Ľahko zaparkujete", "Stredne", "Ťažko"). Meaning is in the words, not only the colours; colour-blindness is out of scope for v1. Zone geometry is undefined (Open question 3), so only the style, the pill and the legend are specified.
+**Prediction layer.** The pill turns it on and off. On: the spot pins and the cards give way to translucent soft blobs on a green-to-red scale, the user dot stays. The colour runs smoothly from `pred-easy` (usually free) through `pred-mid` to `pred-hard` (usually taken), and neighbouring blobs flow into each other. A blob fades out where there is less data, and a place without enough data has no colour. The layer lies under the street names. Pure `pred-easy` starts at 28 % taken and pure `pred-hard` at 72 %. A second pill right of Predikcia, in its off look, shows the day and time the colours are for ("dnes 09:00") with `ChevronDown` 16 and opens the sheet "Čas predikcie": the calendar card, the time wheel with three rows and the primary "Použiť". Until a time is picked there, the layer shows the start of the time in the filters, or now; applying a filter replaces the picked time. A legend sits at the bottom right: a `surface` `radius-lg` chip with `p-3` and `shadow-card`, and three rows, each a 16px swatch (5px corner radius) with a `caption` `ink` label ("Ľahko zaparkujete", "Stredne", "Ťažko"). Meaning is in the words, not only the colours; colour-blindness is out of scope for v1. While it loads for another time, the last colours stay; a failure uses the inline message with "Skúsiť znova" under the pill.
 
 ## Screen patterns and states
 
@@ -803,7 +803,7 @@ Appearance-relevant gaps. None of them invents behaviour.
 
 1. **Resolved: ParkPoint commission.** No fee line appears on the main screens; the price shown there is the one the customer pays. The breakdown before payment keeps its `poplatok ParkPoint` line, and the percentage behind it is still a business decision. Resolved 25. 11. 2026.
 2. **Resolved: the price-to-distance helper.** It is not built. The map ranks the nearest spots by distance and offers nothing else. Resolved 25. 11. 2026.
-3. **Prediction zone geometry.** Style, toggle and legend are defined; the zone shapes and the city-parking price source behind the ±20 % estimate are not.
+3. **Prediction price source.** The prediction layer is defined (soft blobs from the availability model); the city-parking price source behind the ±20 % estimate is not.
 4. **The reservation state machine.** The set here is Nadchádzajúca / Prebieha / Ukončená / Stornovaná / Odstúpené. Confirm it matches the terms.
 5. **Resolved: Obľúbené.** Superseded 19. 12. 2026 by the mockup: Rezervácie has three Tabs, Aktuálne / História / Uložené. A favourite is a saved spot, marked with `Bookmark`, and lives under Uložené, not at the top of História. `docs/specification.md` (Rezervácie) matches since 20. 12. 2026.
 6. **Resolved: Odstúpené.** A withdrawn reservation stays in História. Resolved 25. 11. 2026.
