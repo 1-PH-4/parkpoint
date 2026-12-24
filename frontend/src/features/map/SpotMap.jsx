@@ -2,16 +2,19 @@ import { useMemo, useRef, useState } from "react";
 
 import { APP_NOW } from "../../api/clock";
 import { distanceMeters } from "../../lib/distance";
+import { dayDiff, formatDay, formatTime, localIso, shiftHour } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
 
 import FilterSheet from "./FilterSheet";
 import { filterSpots } from "./filterSpots";
 
 import MapCanvas from "./MapCanvas";
-import MapControls, { PredictionPill } from "./MapControls";
+import MapControls, { PredictionPill, PredictionTimePill } from "./MapControls";
 import MapHeader from "./MapHeader";
 import MapMessage from "./MapMessage";
 import MapTypeSheet from "./MapTypeSheet";
+import PredictionLegend from "./PredictionLegend";
+import PredictionTimeSheet from "./PredictionTimeSheet";
 
 import RecommendedError from "./RecommendedError";
 import RecommendedSpots from "./RecommendedSpots";
@@ -24,6 +27,8 @@ import useCurrentPosition from "./useCurrentPosition";
 import useFilters from "./useFilters";
 import useGeolocation from "./useGeolocation";
 import useMapType from "./useMapType";
+import usePrediction from "./usePrediction";
+import usePredictionLayer from "./usePredictionLayer";
 
 import { useOnline, useSpots } from "./useMapData";
 
@@ -32,6 +37,15 @@ import useRecentSearches from "./useRecentSearches";
 const locationMessages = {
     denied: strings.map.locationDenied,
     unavailable: strings.map.locationUnavailable,
+};
+
+const NO_SPOTS = [];
+
+// "09:30" on a Košice day as an ISO string with the right offset.
+const filterTime = ({ date, from }) => {
+    const [hours, minutes] = from.split(":");
+
+    return localIso(date, Number(hours) * 60 + Number(minutes));
 };
 
 export default function SpotMap() {
@@ -198,16 +212,56 @@ export default function SpotMap() {
         satelliteError,
     } = useMapType(mapState.instance);
 
+    // Prediction layer, for the time picked for it, else the start of the filtered time, else now
+
+    const [predictionOn, setPredictionOn] =
+        useState(false);
+
+    const [predictionTimeOpen, setPredictionTimeOpen] =
+        useState(false);
+
+    // Remembers the filter it was picked with: a newly applied filter wins again.
+    const [pickedTime, setPickedTime] =
+        useState(null);
+
+    let predictionAt = APP_NOW;
+
+    if (pickedTime?.filter === filters.applied) {
+        predictionAt = pickedTime.at;
+    } else if (filters.applied) {
+        predictionAt = filterTime(filters.applied);
+    }
+
+    const pickTime = (at) => {
+        setPickedTime({ filter: filters.applied, at });
+    };
+
+    const hourEarlier = shiftHour(predictionAt, -1);
+
+    const prediction = usePrediction(
+        predictionOn,
+        predictionAt,
+        online,
+    );
+
+    const nothingInView = usePredictionLayer(
+        mapState.instance,
+        mapState.status === "ready",
+        prediction.prediction,
+        mapType,
+    );
+
     // Satellite attribution layout
 
     const satelliteAttributionLayout =
         mapType === "satellite"
             ? `
                 [&_.map-attribution]:absolute
-                [&_.map-attribution]:bottom-full
                 [&_.map-attribution]:left-3
                 [&_.map-attribution]:mb-1
-                [&_.map-attribution]:max-w-[calc(100%_-_5rem)]
+                ${predictionOn
+                    ? "[&_.map-attribution]:bottom-17 [&_.map-attribution]:right-44"
+                    : "[&_.map-attribution]:bottom-full [&_.map-attribution]:max-w-[calc(100%_-_5rem)]"}
             `
             : "";
 
@@ -331,7 +385,7 @@ export default function SpotMap() {
                 `}
             >
                 <MapCanvas
-                    spots={visible}
+                    spots={predictionOn ? NO_SPOTS : visible}
                     online={online}
                     userPosition={userPosition}
                     focusPosition={focus.position}
@@ -354,7 +408,32 @@ export default function SpotMap() {
 
                     {/* Prediction */}
 
-                    <PredictionPill />
+                    <div className="flex gap-2">
+                        <PredictionPill
+                            active={predictionOn}
+                            onToggle={() => {
+                                setPredictionOn((on) => !on);
+                            }}
+                        />
+
+                        {predictionOn && (
+                            <PredictionTimePill
+                                time={`${formatDay(predictionAt, APP_NOW)} ${formatTime(predictionAt)}`}
+                                onOpen={() => {
+                                    setPredictionTimeOpen(true);
+                                }}
+                                onEarlier={
+                                    // Not before today, like in the calendar.
+                                    dayDiff(hourEarlier, APP_NOW) >= 0
+                                        ? () => pickTime(hourEarlier)
+                                        : undefined
+                                }
+                                onLater={() => {
+                                    pickTime(shiftHour(predictionAt, 1));
+                                }}
+                            />
+                        )}
+                    </div>
 
                     {/* Map messages */}
 
@@ -371,13 +450,28 @@ export default function SpotMap() {
                             </MapMessage>
                         )}
 
-                        {spots.status === "empty" && (
+                        {online && prediction.status === "error" && (
+                            <MapMessage
+                                status="error"
+                                onRetry={prediction.retry}
+                            >
+                                {strings.map.predictionError}
+                            </MapMessage>
+                        )}
+
+                        {online && (prediction.status === "empty" || nothingInView) && (
+                            <MapMessage status="empty">
+                                {strings.map.predictionEmpty}
+                            </MapMessage>
+                        )}
+
+                        {!predictionOn && spots.status === "empty" && (
                             <MapMessage status="empty">
                                 {strings.map.empty}
                             </MapMessage>
                         )}
 
-                        {filterEmpty && (
+                        {!predictionOn && filterEmpty && (
                             <MapMessage status="empty">
                                 {strings.map.filterEmpty}
                             </MapMessage>
@@ -403,29 +497,28 @@ export default function SpotMap() {
                     onMapType={openMapType}
                     map={mapState.instance}
                     ready={mapState.status === "ready"}
+                    legend={predictionOn && <PredictionLegend mock={prediction.prediction?.is_mock} />}
                 >
                     {/* Satellite attribution next to info button */}
 
                     {mapType === "satellite" && (
                         <div
-                            className="
+                            className={`
                                 absolute
                                 left-12
-                                top-0
                                 flex
-                                h-touch
-                                items-center
-                            "
+                                ${predictionOn ? "bottom-0 right-44" : "top-0 h-touch items-center"}
+                            `}
                         >
                             <div
-                                className="
+                                className={`
                                     pointer-events-auto
                                     flex
-                                    items-center
+                                    ${predictionOn ? "flex-col" : "items-center whitespace-nowrap"}
                                     rounded-xs
                                     bg-surface/0
                                     text-white
-                                "
+                                `}
                             >
                                 <a
                                     href="https://mapy.com/"
@@ -456,7 +549,6 @@ export default function SpotMap() {
                                         min-h-[30px]
                                         flex-col
                                         justify-center
-                                        whitespace-nowrap
                                         px-1
                                         text-micro
                                         font-medium
@@ -471,7 +563,8 @@ export default function SpotMap() {
 
                     {/* Recommended spots error */}
 
-                    {!sheetOpen &&
+                    {!predictionOn &&
+                        !sheetOpen &&
                         spots.status === "error" && (
                             <RecommendedError
                                 onRetry={spots.retry}
@@ -480,7 +573,8 @@ export default function SpotMap() {
 
                     {/* Recommended parking spots */}
 
-                    {!filterEmpty &&
+                    {!predictionOn &&
+                        !filterEmpty &&
                         (
                             spots.status === "ready" ||
                             spots.status === "loading"
@@ -536,6 +630,18 @@ export default function SpotMap() {
                     onClose={() => {
                         setFiltersOpen(false);
                         setFiltersClosing(false);
+                    }}
+                />
+            )}
+
+            {/* Prediction time */}
+
+            {predictionTimeOpen && (
+                <PredictionTimeSheet
+                    at={predictionAt}
+                    onChange={pickTime}
+                    onClose={() => {
+                        setPredictionTimeOpen(false);
                     }}
                 />
             )}

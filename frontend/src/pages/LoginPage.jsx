@@ -11,6 +11,8 @@ export default function LoginPage(){
             <div className="min-h-0 flex-1 overflow-y-auto">
                 <div className="flex min-h-full flex-col px-4 pt-safe-top pb-safe-bottom">
                     <div className="flex flex-1 flex-col justify-center py-4">
+                        {/* Decorative: the name right under it says the same. */}
+                        <img src="/favicon.svg" alt="" className="mx-auto mb-4 size-24 rounded-lg"/>
                         <h1 className="mb-10 text-center text-title-login tracking-hero">{t.appName}</h1>
                         <LoginForm/>
                     </div>

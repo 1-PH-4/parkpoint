@@ -282,6 +282,10 @@ async def _no_release(now: dt.datetime) -> None:
     return None
 
 
+async def _no_history() -> None:
+    return None
+
+
 def use_db_mode(monkeypatch, url: str) -> None:
     """Run the app with DATA_SOURCE=db and the real get_spot_repository, but on
     the test database: every request gets its own committed transaction."""
@@ -290,6 +294,7 @@ def use_db_mode(monkeypatch, url: str) -> None:
 
     monkeypatch.setattr(settings, "DATA_SOURCE", "db")
     monkeypatch.setattr(deps, "AsyncSessionLocal", lambda: _DisposingSession(create_test_engine(url)))
-    # The background code release would use the real DATABASE_URL.
+    # The background tasks would use the real DATABASE_URL.
     monkeypatch.setattr("app.main._release_in_database", _no_release)
+    monkeypatch.setattr("app.main._record_history", _no_history)
 
