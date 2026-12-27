@@ -1,65 +1,31 @@
 import { useState } from "react";
 
-import { WEEKDAYS, weeklyWindow } from "../../api/availability";
+import { getDayWindows } from "../../api/availability";
 import { APP_NOW } from "../../api/clock";
-import { weekday } from "../../lib/formatDate";
+import { localDate, sevenDays } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
 import { windowText } from "../../lib/timeWindow";
+import DayStrip from "./DayStrip";
 
 const t=strings.spotDetail
-const KEYS=["mon","tue","wed","thu","fri","sat","sun"]
 
-const chip="press relative flex h-9 flex-1 items-center justify-center rounded-sm text-label-sm font-bold before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-
-// The "Voľné" block of the spot detail: the window of the selected weekday and seven day chips.
-// Informational only: it is not carried into the booking form (a weekday is not a date; one-off windows, blocks and
-// reservations are resolved only when the date is chosen there). A window that ends earlier than it starts runs into the next day.
+// "Kedy je voľné" of the spot detail: seven days and the time of the selected one. Informational only, it is not carried into
+// the booking form. Times taken by other reservations are not shown here, the booking screen shows them.
 export default function AvailabilityDays({spot}){
-    const windows=KEYS.map((key)=>weeklyWindow(spot,key))
-    // The nearest day with a window, counting from today (APP_NOW).
-    const [selected,setSelected]=useState(()=>{
-        const today=weekday(APP_NOW)
-        for(let i=0;i<7;i++){
-            const key=WEEKDAYS[(today+i)%7]
-            if(weeklyWindow(spot,key)) return key
-        }
-        return null
+    const days=sevenDays(localDate(APP_NOW)).map((day)=>{
+        const text=getDayWindows(spot,day.date).map(windowText).join(", ")
+        return{...day,text,available:Boolean(text),info:text?t.dayFree+" "+text:t.dayUnavailable}
     })
-
-    const current=selected&&weeklyWindow(spot,selected)
+    const [selected,setSelected]=useState(()=>days.find((day)=>day.available)?.date??null)
+    const current=days.find((day)=>day.date===selected)
 
     return(
         <div className="flex flex-col gap-2.5">
-            <div className="flex items-baseline justify-between">
-                <h3 className="text-heading">{t.free}</h3>
-                <span className="tnum text-num-sm">{current?windowText(current):t.noFreeTime}</span>
+            <div className="flex items-baseline justify-between gap-3">
+                <h3 className="text-heading">{t.whenFree}</h3>
+                <span className="tnum text-right text-button-sm font-bold">{current?current.text:t.noFreeTime}</span>
             </div>
-            <div role="group" aria-label={t.free} className="flex gap-1.5">
-                {KEYS.map((key,i)=>{
-                    const window=windows[i]
-                    const name=strings.dates.dayNames[i]
-                    if(!window){
-                        return(
-                            <button key={key} type="button" disabled aria-label={name+", "+t.dayUnavailable} className={chip+" bg-surface-muted text-ink-subtle"}>
-                                {strings.dates.calendarDays[i]}
-                            </button>
-                        )
-                    }
-                    const isSelected=key===selected
-                    return(
-                        <button
-                            key={key}
-                            type="button"
-                            aria-pressed={isSelected}
-                            aria-label={name+", "+t.dayFree+" "+windowText(window)}
-                            onClick={()=>setSelected(key)}
-                            className={chip+" "+(isSelected?"bg-accent text-on-accent":"bg-ink text-on-ink")}
-                        >
-                            {strings.dates.calendarDays[i]}
-                        </button>
-                    )
-                })}
-            </div>
+            <DayStrip days={days} selected={selected} onSelect={setSelected} label={t.whenFree}/>
         </div>
     )
 }

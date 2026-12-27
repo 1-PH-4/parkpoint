@@ -1,5 +1,6 @@
 import { mockSpotCalendar } from "./mock/spotCalendar";
 import { formatTime, localDate } from "../lib/formatDate";
+import { isAllDay } from "../lib/timeWindow";
 
 // The one place that decides what is free on a date: weekly window, one-off windows, blocks and reservations.
 // shortcut: synchronous over the mock data; becomes an async endpoint with the backend, the callers keep the same shape.
@@ -35,6 +36,16 @@ function subtract(intervals, [from, to]) {
         if (to <= a || from >= b) return [[a, b]];
         return [[a, Math.max(a, from)], [Math.min(b, to), b]].filter(([x, y]) => y > x);
     });
+}
+
+// The windows the owner offers on a date as [{from,to}]: the weekly one and the one-off ones. A date the owner blocked has none.
+// Reservations are not subtracted (the spot detail shows what is offered, the booking screen what is still free).
+export function getDayWindows(spot, date) {
+    const calendar = mockSpotCalendar[spot.id];
+    if (calendar?.blocks.some((item) => item.date === date)) return [];
+    const own = weeklyWindow(spot, weekdayKey(date));
+    const oneOff = (calendar?.one_off_windows ?? []).filter((item) => item.date === date);
+    return [...(own ? [own] : []), ...oneOff.map(({ from, to }) => ({ from, to }))];
 }
 
 // Busy ranges of one date (blocks and other customers' reservations), for the line "Od 11:00 do 13:00 je miesto obsadené."
@@ -110,6 +121,25 @@ export function findNearestFreeDate(spot, nowIso, days = 60) {
     for (let i = 0; i < days; i++) {
         const date = shiftDate(today, i);
         if (getDayState(spot, date, nowIso) === "free") return date;
+    }
+    return null;
+}
+
+// What a spot card says about now: {kind:"allDay"|"until"|"from"|"tomorrow"|"date", time, date}, or null within `days` days.
+export function getNextFree(spot, nowIso, days = 60) {
+    const today = localDate(nowIso);
+    for (let i = 0; i < days; i++) {
+        const date = shiftDate(today, i);
+        const [first] = getFreeIntervals(spot, date, nowIso);
+        if (!first) continue;
+        const [start, end] = first;
+        if (i > 1) return { kind: "date", time: toTime(start), date };
+        if (i === 1) return { kind: "tomorrow", time: toTime(start), date };
+        // Today starts at the next half hour at the earliest, so an interval that starts there is free right now.
+        if (start > Math.floor(toMinutes(formatTime(nowIso)) / STEP) * STEP + STEP) return { kind: "from", time: toTime(start), date };
+        const window = weeklyWindow(spot, weekdayKey(date));
+        if (window && isAllDay(window) && end === DAY) return { kind: "allDay", date };
+        return { kind: "until", time: toTime(end), date };
     }
     return null;
 }

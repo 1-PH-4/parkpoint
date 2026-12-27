@@ -12,7 +12,7 @@ const options=[
 // "Typ mapy": two big radio options. Native radio inputs give the arrow keys and the screen reader wording for free.
 export default function MapTypeSheet({value,onChange,onClosing,onClose}){
     return(
-        <BottomSheet handle title={t.type} onClosing={onClosing} onClose={onClose}>
+        <BottomSheet coverNav handle title={t.type} onClosing={onClosing} onClose={onClose}>
             <div role="radiogroup" aria-label={t.type} className="grid grid-cols-2 gap-3">
                 {options.map(({value:option,label,Preview})=>{
                     const checked=option===value

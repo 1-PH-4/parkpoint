@@ -41,7 +41,7 @@ function VehicleCard({vehicle,style,expanded,selected,onClick}){
     )
 }
 
-// The vehicle choice (mockup 2b): a collapsed stack with a chevron (the chosen vehicle on top); it opens to one card per
+// The vehicle choice (mockup 2a): a collapsed stack with a chevron (the chosen vehicle on top); it opens to one card per
 // vehicle, and a tap on a card only marks it as chosen (2px edge and a check): the stack stays open. One vehicle is one card.
 export default function VehicleStack({vehicles,selected,onChoose}){
     const [expanded,setExpanded]=useState(false)
@@ -60,13 +60,16 @@ export default function VehicleStack({vehicles,selected,onChoose}){
                         aria-expanded={expanded}
                         aria-label={expanded?t.collapse:t.expand}
                         onClick={()=>setExpanded(!expanded)}
-                        className="press flex size-9 items-center justify-center rounded-full bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                        className="press -m-1.5 flex size-touch items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                     >
-                        <ChevronDownRegular fontSize={18} aria-hidden="true" className={"motion-safe:transition-transform motion-safe:duration-300 "+(expanded?"rotate-180":"")}/>
+                        <span className="flex size-8 items-center justify-center rounded-full bg-surface-button">
+                            <ChevronDownRegular fontSize={18} aria-hidden="true" className={"motion-safe:transition-transform motion-safe:duration-300 "+(expanded?"rotate-180":"")}/>
+                        </span>
                     </button>
                 )}
             </div>
-            <div className="press-card">
+            {/* isolate: the z-indexes of the stack stay inside it, so it never covers the date window above it. */}
+            <div className="press-card isolate">
                 <div className="relative motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out" style={{height}}>
                     {vehicles.map((vehicle)=>{
                         const i=placeOf(vehicle)

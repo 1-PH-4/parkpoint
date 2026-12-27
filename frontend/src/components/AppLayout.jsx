@@ -1,6 +1,6 @@
 import {
-    CalendarCheckmarkFilled, CalendarCheckmarkRegular, DataBarVerticalFilled, DataBarVerticalRegular,
-    LocationFilled, LocationRegular, MapFilled, MapRegular,
+    DataBarVerticalFilled, DataBarVerticalRegular,
+    LocationFilled, LocationRegular, MapFilled, MapRegular, TicketHorizontalFilled, TicketHorizontalRegular,
 } from "@fluentui/react-icons";
 import { Outlet } from "react-router-dom";
 
@@ -13,7 +13,7 @@ import BottomNav, { NAV_HEIGHT } from "./BottomNav";
 // Tabs of each mode, left to right. The main tab is always in the centre.
 // Profil shows the user's avatar; when the tab is active it gets an orange ring (and the bar).
 const customerTabs=[
-    {to:"/bookings",label:strings.nav.bookings,icon:CalendarCheckmarkRegular,activeIcon:CalendarCheckmarkFilled},
+    {to:"/bookings",label:strings.nav.bookings,icon:TicketHorizontalRegular,activeIcon:TicketHorizontalFilled},
     {to:"/map",label:strings.nav.map,icon:MapRegular,activeIcon:MapFilled},
     {to:"/profile",label:strings.nav.profile,icon:NavAvatar,activeIcon:ActiveAvatar},
 ]
@@ -30,8 +30,9 @@ export default function AppLayout({nav=true}){
     const {keyboardOpen,screenHeight}=useKeyboardOpen()
     return(
         // Inline styles: the height is measured in JavaScript; --nav-height (the height of BottomNav) tells `pb-keyboard` how much of the
-        // keyboard lies over the navigation, below the screen itself.
-        <div style={{height:screenHeight,"--nav-height":nav?NAV_HEIGHT:"0px"}} className="mx-auto flex w-full max-w-120 flex-col bg-surface">
+        // keyboard lies over the navigation, below the screen itself. --sheet-cover is the same height for a sheet that covers the
+        // navigation (BottomSheet, coverNav), which has to set --nav-height to 0 for itself.
+        <div style={{height:screenHeight,"--nav-height":nav?NAV_HEIGHT:"0px","--sheet-cover":nav?NAV_HEIGHT:"0px"}} className="mx-auto flex w-full max-w-120 flex-col bg-surface">
             <main className="relative min-h-0 flex-1">
                 {/* No key and no entrance animation: a mode switch changes only what differs between the modes. */}
                 <Outlet/>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
     Map,
@@ -159,11 +159,12 @@ export default function useMapInstance(containerRef, mapRef) {
         };
     }, [attempt, containerRef, mapRef]);
 
-    const retry = () => {
+    // Stable: it travels to the parent with onMapState, which must not fire on every render.
+    const retry = useCallback(() => {
         setInstance(null);
 
         setAttempt((value) => value + 1);
-    };
+    }, []);
 
     return {
         instance,

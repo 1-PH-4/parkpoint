@@ -5,7 +5,6 @@ import { Marker, Popup } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import { strings } from "../../lib/strings";
-import MapMessage from "./MapMessage";
 import MapPositionMarkers from "./MapPositionMarkers";
 import useMapInstance from "./useMapInstance";
 import useMapCamera from "./useMapCamera";
@@ -16,7 +15,6 @@ const EMPTY_SPOTS = [];
 
 export default function MapCanvas({
                                       spots = EMPTY_SPOTS,
-                                      online = navigator.onLine,
                                       selectedPosition = null,
                                       selectedAddress = "",
                                       userPosition = null,
@@ -55,10 +53,11 @@ export default function MapCanvas({
             ? focusPosition
             : selectedPosition;
 
-    // Tell SpotMap about the map and its loading status (the attribution row lives outside the canvas).
+    // Tell the screen about the map and its loading status. The attribution row and the error message (with `retry`) live
+    // outside the canvas, so the screen can place them clear of its own controls.
     useEffect(() => {
-        onMapState?.({ instance, status });
-    }, [instance, status, onMapState]);
+        onMapState?.({ instance, status, retry });
+    }, [instance, status, retry, onMapState]);
 
     useMapCamera({
         instance,
@@ -134,14 +133,6 @@ export default function MapCanvas({
                     spots={spots}
                     onSpotClick={onSpotClick}
                 />
-            )}
-
-            {online && status === "error" && (
-                <div className="absolute inset-x-4 top-4 z-10 mx-auto max-w-xl">
-                    <MapMessage status="error" onRetry={retry}>
-                        {strings.map.basemapError}
-                    </MapMessage>
-                </div>
             )}
         </>
     );

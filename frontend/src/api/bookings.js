@@ -3,6 +3,7 @@ import { mockBookings, mockBookingsMode } from "./mock/bookings";
 import { mockExactLocations } from "./mock/exactLocations";
 import { mockSpots } from "./mock/spots";
 import { findNearestFreeDate } from "./availability";
+import { FREE_CANCEL_MS } from "../lib/freeCancel";
 
 // Plays the server for the Rezervácie tab. It joins the public spot data with the exact address and releases the entry code only when the
 // rule allows it (design.md: 5 minutes before the start, or right after payment when it was paid late). Same rule as
@@ -20,7 +21,6 @@ function publicView(item) {
 
 // A working copy, so a cancellation lasts until the page is reloaded.
 const items = structuredClone(mockBookings);
-const FREE_CANCEL_MS = 60 * 60000;
 
 export async function getBookings(signal) {
     await Promise.resolve();

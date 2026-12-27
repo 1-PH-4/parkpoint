@@ -1,6 +1,9 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Navigate, useLocation, useNavigate, useNavigationType, useParams } from "react-router-dom";
 
 import { APP_NOW } from "../../api/clock";
+import { findSpot } from "../../api/spots";
+import useBack from "../../hooks/useBack";
 import { distanceMeters } from "../../lib/distance";
 import { dayDiff, formatDay, formatTime, localIso, shiftHour } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
@@ -48,8 +51,29 @@ const filterTime = ({ date, from }) => {
     return localIso(date, Number(hours) * 60 + Number(minutes));
 };
 
+// History entries whose detail has been on screen. Outside the component: the map unmounts for the booking.
+const shownDetails = new Set();
+// The card left through "Rezervovať": {key, spot}. The next map screen takes it back if it is the same history entry.
+let bookedCard = null;
+
 export default function SpotMap() {
     const online = useOnline();
+
+    // /spots/:id is this same screen with the spot card expanded into the detail, so the map is not rebuilt between the two.
+    const { id: detailId } = useParams();
+    const route = useLocation();
+    const navigate = useNavigate();
+    const leaveDetail = useBack("/map");
+    // Back from the booking is not an opening: the sheet (the detail, or the card left through "Rezervovať") is there
+    // from the first frame. A tapped card and a freshly loaded link still slide up.
+    const back = useNavigationType() === "POP";
+    const [restored] = useState(() => back && !detailId && bookedCard?.key === route.key ? bookedCard.spot : null);
+    useEffect(() => {
+        bookedCard = null; // one chance only: a closed card, a reload or a tab switch never brings it back
+    }, []);
+    useEffect(() => {
+        if (detailId) shownDetails.add(route.key);
+    }, [detailId, route.key]);
 
     const [searchedPlace, setSearchedPlace] = useState(null);
 
@@ -158,8 +182,9 @@ export default function SpotMap() {
 
     // Selected parking spot
 
+    // Coming back from the booking to a detail that was opened from a card, that card is still the selected one.
     const [selectedSpotId, setSelectedSpotId] =
-        useState(null);
+        useState(() => restored?.id ?? (route.state?.fromCard ? findSpot(detailId)?.id ?? null : null));
 
     const [spotClosing, setSpotClosing] =
         useState(false);
@@ -185,7 +210,7 @@ export default function SpotMap() {
 
     const sheetOpen =
         (filtersOpen && !filtersClosing) ||
-        (selectedSpotId !== null && !spotClosing) ||
+        ((selectedSpotId !== null || detailId) && !spotClosing) ||
         (mapTypeOpen && !mapTypeClosing);
 
     // Map camera
@@ -310,14 +335,19 @@ export default function SpotMap() {
 
     // Selected parking spot
 
-    const selectedSpot = spots.spots.find(
-        (spot) => spot.id === selectedSpotId,
-    );
+    // A restored card is there before the spots have loaded again.
+    const selectedSpot = spots.spots.find((spot) => spot.id === selectedSpotId)
+        ?? (restored?.id === selectedSpotId ? restored : undefined);
+
+    // The spot of the card or of the detail.
+    const sheetSpot = detailId
+        ? spots.spots.find((spot) => String(spot.id) === detailId) ?? findSpot(detailId)
+        : selectedSpot;
 
     const selectedPoint =
-        selectedSpot && mapState.instance
+        sheetSpot && mapState.instance
             ? mapState.instance.project(
-                selectedSpot.position,
+                sheetSpot.position,
             )
             : null;
 
@@ -328,6 +358,11 @@ export default function SpotMap() {
 
         setSelectedSpotId(id);
     };
+
+    // An unknown address (a mistyped link) goes to the map. While the spots load, it may still turn up.
+    if (detailId && !sheetSpot && spots.status !== "loading") {
+        return <Navigate to="/map" replace />;
+    }
 
     // Open map type selector
 
@@ -370,7 +405,8 @@ export default function SpotMap() {
     return (
         <section
             aria-label={strings.nav.map}
-            className="relative flex h-full flex-col overflow-hidden bg-surface"
+            // No overflow-hidden here: the sheets reach below this section, over the bottom navigation.
+            className="relative flex h-full flex-col bg-surface"
         >
             {/* Main map */}
 
@@ -380,19 +416,22 @@ export default function SpotMap() {
                     relative
                     min-h-0
                     flex-1
+                    overflow-hidden
                     bg-surface-muted
                     ${satelliteAttributionLayout}
                 `}
             >
                 <MapCanvas
                     spots={predictionOn ? NO_SPOTS : visible}
-                    online={online}
                     userPosition={userPosition}
                     focusPosition={focus.position}
                     focusKey={focus.key}
                     onSpotClick={selectSpot}
                     onMapState={setMapState}
                 />
+
+                {/* The status bar over the map is white. */}
+                <div aria-hidden="true" className="absolute inset-x-0 top-0 z-10 h-safe-top bg-surface"/>
 
                 {/* Search and top controls */}
 
@@ -401,6 +440,7 @@ export default function SpotMap() {
                 >
                     <MapHeader
                         placeName={searchedPlace?.name ?? null}
+                        filter={filters.applied}
                         searchRef={searchRef}
                         onOpenSearch={() => setSearchOpen(true)}
                         onOpenFilters={openFilters}
@@ -408,7 +448,7 @@ export default function SpotMap() {
 
                     {/* Prediction */}
 
-                    <div className="flex gap-2">
+                    <div className="flex items-center gap-2">
                         <PredictionPill
                             active={predictionOn}
                             onToggle={() => {
@@ -438,6 +478,12 @@ export default function SpotMap() {
                     {/* Map messages */}
 
                     <div className="pointer-events-auto flex w-full flex-col gap-2">
+                        {online && mapState.status === "error" && (
+                            <MapMessage status="error" onRetry={mapState.retry}>
+                                {strings.map.basemapError}
+                            </MapMessage>
+                        )}
+
                         {satelliteError && (
                             <MapMessage status="error">
                                 {strings.map.basemapError}
@@ -517,7 +563,7 @@ export default function SpotMap() {
                                     ${predictionOn ? "flex-col" : "items-center whitespace-nowrap"}
                                     rounded-xs
                                     bg-surface/0
-                                    text-white
+                                    text-on-ink
                                 `}
                             >
                                 <a
@@ -555,7 +601,8 @@ export default function SpotMap() {
                                         hover:underline
                                     "
                                 >
-                                    <span>&copy; Seznam.cz, a. s., a &#271;al&scaron;&iacute;</span>
+                                    {/* Side by side with the logo, 3px lower puts both on one baseline. */}
+                                    <span className={"text-shadow-map-credit"+(predictionOn?"":" relative top-0.75")}>&copy; Seznam.cz, a. s., a &#271;al&scaron;&iacute;</span>
                                 </a>
                             </div>
                         </div>
@@ -591,10 +638,6 @@ export default function SpotMap() {
                                             : recommendationStatus
                                     }
                                     items={nearest}
-                                    date={
-                                        filters.applied?.date ??
-                                        APP_NOW.slice(0, 10)
-                                    }
                                     onSelect={selectSpot}
                                     animate={rowIntro}
                                     onIntroEnd={() => {
@@ -624,9 +667,7 @@ export default function SpotMap() {
                 <FilterSheet
                     key={filtersKey}
                     filters={filters}
-                    onClosing={() => {
-                        setFiltersClosing(true);
-                    }}
+                    onClosing={setFiltersClosing}
                     onClose={() => {
                         setFiltersOpen(false);
                         setFiltersClosing(false);
@@ -653,9 +694,7 @@ export default function SpotMap() {
                     key={mapTypeKey}
                     value={mapType}
                     onChange={setMapType}
-                    onClosing={() => {
-                        setMapTypeClosing(true);
-                    }}
+                    onClosing={setMapTypeClosing}
                     onClose={() => {
                         setMapTypeOpen(false);
                         setMapTypeClosing(false);
@@ -665,10 +704,21 @@ export default function SpotMap() {
 
             {/* Parking spot detail */}
 
-            {selectedSpot && (
+            {sheetSpot && (
                 <SpotSheet
                     key={spotKey}
-                    spot={selectedSpot}
+                    spot={sheetSpot}
+                    expanded={Boolean(detailId)}
+                    // spotKey 0: the restored card itself, not one tapped later.
+                    instant={back && (detailId ? shownDetails.has(route.key) : restored !== null && spotKey === 0)}
+                    onBook={detailId ? undefined : () => { bookedCard = { key: route.key, spot: sheetSpot }; }}
+                    onExpand={() => navigate("/spots/" + sheetSpot.id, { state: { fromCard: true } })}
+                    // Back to the card. A detail opened by a link has no card under it yet, so this one becomes it.
+                    onCollapse={() => {
+                        if (route.state?.fromCard) return navigate(-1);
+                        setSelectedSpotId(sheetSpot.id);
+                        navigate("/map", { replace: true });
+                    }}
                     pin={
                         selectedPoint && (
                             <div
@@ -686,16 +736,15 @@ export default function SpotMap() {
                         userPosition
                             ? distanceMeters(
                                 userPosition,
-                                selectedSpot.position,
+                                sheetSpot.position,
                             )
                             : null
                     }
-                    onClosing={() => {
-                        setSpotClosing(true);
-                    }}
+                    onClosing={setSpotClosing}
                     onClose={() => {
                         setSelectedSpotId(null);
                         setSpotClosing(false);
+                        if (detailId) leaveDetail();
                     }}
                 />
             )}

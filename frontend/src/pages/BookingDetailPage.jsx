@@ -24,15 +24,15 @@ export default function BookingDetailPage(){
     if(booking&&detailVariant(booking)===null) return <Navigate to="/bookings?tab=history" replace/>
 
     let body
-    if(booking) body=<BookingDetail booking={booking}/>
-    else if(status==="loading") body=online?<div aria-hidden="true" className="h-62.5 bg-border motion-safe:animate-skeleton"/>:<ErrorState message={t.offline}/>
+    if(booking) body=<BookingDetail booking={booking} onBack={goBack}/>
+    else if(status==="loading") body=online?<div aria-hidden="true" className="h-55 bg-border motion-safe:animate-skeleton"/>:<ErrorState message={t.offline}/>
     else if(status==="error") body=<ErrorState message={t.error} onRetry={retry}/>
     else body=<ErrorState message={t.notFound}/>
 
     return(
-        // relative: the cancel sheet fills this page, above the sticky bar.
-        <div className="relative flex h-full flex-col bg-surface-muted motion-safe:animate-fade-up">
-            <DetailHeader title={t.detail.title} onBack={goBack}/>
+        // relative: the cancel sheet fills this page. The loaded detail draws its own header and photo (PhotoScreen).
+        <div className="relative flex h-full flex-col bg-surface motion-safe:animate-fade-up">
+            {!booking&&<DetailHeader title={t.detail.title} onBack={goBack}/>}
             <div className="min-h-0 flex-1">{body}</div>
         </div>
     )

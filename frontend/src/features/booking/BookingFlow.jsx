@@ -18,7 +18,7 @@ export default function BookingFlow({spot}){
     const distance=position?distanceMeters(position,spot.position):null
 
     return(
-        <div className="h-full bg-surface-muted motion-safe:animate-fade-up">
+        <div className="h-full bg-surface motion-safe:animate-fade-up">
             <Outlet context={{spot,booking,vehicles,online,distance}}/>
         </div>
     )

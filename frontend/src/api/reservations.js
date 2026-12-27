@@ -4,6 +4,7 @@ import { mockPaymentMode } from "./mock/payment";
 import { bookableEnds, bookableStarts, getFreeIntervals } from "./availability";
 import { calcPrice } from "../lib/bookingPrice";
 import { localDate, localIso } from "../lib/formatDate";
+import { FREE_CANCEL_MS } from "../lib/freeCancel";
 
 // Plays the server for the booking: it re-checks the term, takes the payment and releases the exact address and entry code.
 // The exact position is public on the spot listing; the address and code remain private until their release times.
@@ -47,7 +48,7 @@ export async function payReservation({ spot, term, vehicle, attemptId }) {
     const startsAt = localIso(term.date, term.from);
     const endDate = term.to >= 1440 ? addDay(term.date) : term.date; // 24:00 is 00:00 of the next day
     const endsAt = localIso(endDate, term.to % 1440);
-    const minutesToStart = (Date.parse(startsAt) - Date.parse(MOCK_NOW)) / 60000;
+    const msToStart = Date.parse(startsAt) - Date.parse(MOCK_NOW);
 
     const item = {
         id: nextId++,
@@ -60,7 +61,7 @@ export async function payReservation({ spot, term, vehicle, attemptId }) {
         amount: calcPrice(spot.price, term.from, term.to).total,
         vehicle_plate: vehicle.plate,
         secret_code: secret.entry_code,
-        paid_late: minutesToStart <= 60,
+        paid_late: msToStart <= FREE_CANCEL_MS,
     };
     reservations.set(item.id, item);
     attempts.set(attemptId, item.id);

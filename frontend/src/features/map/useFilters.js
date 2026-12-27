@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
-import { APP_NOW } from "../../api/clock";
+import { getNow } from "../../api/clock";
 import { localDate } from "../../lib/formatDate";
 
 const DAY=1440
@@ -17,21 +17,32 @@ const toTime=(minutes)=>{
 
 const addDay=(date)=>new Date(Date.parse(date+"T00:00:00Z")+DAY*60000).toISOString().slice(0,10)
 
-// Today and the minute of the day, read from APP_NOW (never from the real clock).
-const today=localDate(APP_NOW)
-const nowMinutes=toMinutes(new Date(APP_NOW).toLocaleTimeString("en-GB",{timeZone:"Europe/Bratislava",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}))
-// The next half hour after now (09:11 -> 09:30, 09:30 -> 10:00).
-const nextHalfHour=Math.floor(nowMinutes/30)*30+30
+// "Now" in Košice as a date and the minute of the day.
+function readNow(){
+    const iso=getNow()
+    const time=new Date(iso).toLocaleTimeString("en-GB",{timeZone:"Europe/Bratislava",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})
+    return{date:localDate(iso),minutes:toMinutes(time)}
+}
 
-// shortcut: after 23:30 the next half hour is tomorrow 00:00 and the date is not moved; fine for a mock "now".
-const startFrom=nextHalfHour%DAY
-const initial={
-    date:nextHalfHour>=DAY?addDay(today):today,
-    from:toTime(startFrom),
-    to:toTime(startFrom+180),
-    priceMax:"2,00",
-    type:"outdoor",
-    height:"1,9",
+// The next half hour after now (09:11 -> 09:30, 09:30 -> 10:00); after 23:30 it is tomorrow 00:00.
+export function nextStart(){
+    const {date,minutes}=readNow()
+    const next=Math.floor(minutes/30)*30+30
+    return next>=DAY?{date:addDay(date),from:"00:00"}:{date,from:toTime(next)}
+}
+
+function defaults(){
+    const start=nextStart()
+    return{...start,to:toTime(toMinutes(start.from)+180),priceMax:"",type:"all",height:"1,9"}
+}
+
+// A start that has passed moves to the next half hour and the end moves with it, so the length stays. A later start is left alone.
+function followClock(draft){
+    const now=readNow()
+    if(draft.date>now.date||(draft.date===now.date&&toMinutes(draft.from)>now.minutes)) return draft
+    const duration=(toMinutes(draft.to)-toMinutes(draft.from)+DAY)%DAY
+    const start=nextStart()
+    return{...draft,...start,to:toTime(toMinutes(start.from)+duration)}
 }
 
 // Time rules (a change of date or Od). `prev` is the draft before the change, `next` after it.
@@ -42,7 +53,8 @@ function fixTimes(prev,next){
     const prevTo=toMinutes(prev.to)
 
     // Today, Od in the past: move it to the next half hour.
-    if(next.date===today&&from<nowMinutes) from=nextHalfHour%DAY
+    const now=readNow()
+    if(next.date===now.date&&from<=now.minutes) from=toMinutes(nextStart().from)
 
     // Od moved and Do is no longer after it: keep the previous duration.
     // An overnight interval the user chose (Do earlier than Od) stays overnight, unless Do now equals Od.
@@ -60,12 +72,16 @@ function fixTimes(prev,next){
 // To wire the API later, send `applied` with the spots request.
 export default function useFilters(){
     const [applied,setApplied]=useState(null)
-    const [draft,setDraft]=useState(initial)
+    const [draft,setDraft]=useState(defaults)
+
+    // Stable, so the sheet can call it from a timer.
+    const tick=useCallback(()=>setDraft(followClock),[])
 
     return{
+        tick,
         applied,
         draft,
-        open:()=>setDraft(applied??initial),
+        open:()=>setDraft(followClock(applied??defaults())),
         update:(key,value)=>setDraft((current)=>({...current,[key]:value})),
         setDate:(date)=>setDraft((current)=>fixTimes(current,{...current,date})),
         setFrom:(from)=>setDraft((current)=>fixTimes(current,{...current,from})),
@@ -74,7 +90,7 @@ export default function useFilters(){
         apply:()=>setApplied(draft),
         // Back to the defaults AND no filter applied: every spot is shown again.
         reset:()=>{
-            setDraft(initial)
+            setDraft(defaults())
             setApplied(null)
         },
     }

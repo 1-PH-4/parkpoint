@@ -2,6 +2,7 @@ import { APP_NOW } from "../../api/clock";
 import { dayWord, formatTermLine } from "../booking/bookingFormat";
 import { formatDateWithYear, formatTime, formatTimeRange, localDate, minutesOfDay, weekday } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
+import { FREE_CANCEL_MS } from "../../lib/freeCancel";
 
 // Small helpers of the Rezervácie screens. "Now" is APP_NOW everywhere, like the rest of the prototype.
 export const NOW=APP_NOW
@@ -37,6 +38,5 @@ export function detailVariant(b){
 export const detailTerm=(b,variant)=>variant==="completed"?formatDateWithYear(b.starts_at)+" "+timeRange(b.starts_at,b.ends_at):termLine(b)
 
 // Free cancellation ends 60 minutes before the start (design.md). The server checks it again when it cancels.
-const FREE_CANCEL_MS=60*60000
 export const freeCancelUntil=(b)=>formatTime(new Date(Date.parse(b.starts_at)-FREE_CANCEL_MS).toISOString())
 export const canCancel=(b)=>Date.parse(NOW)<=Date.parse(b.starts_at)-FREE_CANCEL_MS

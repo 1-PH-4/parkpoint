@@ -18,6 +18,28 @@ export const CARD_GRADIENTS={
 
 const KEYS=Object.keys(CARD_GRADIENTS).filter((key)=>!key.startsWith("card-"))
 
+// The flat colour of a person without a photo: FNV-1a (32 bit) over the UTF-8 bytes of the normalised full name, into ten colours.
+// Nothing is stored; the same name gives the same colour everywhere. Never reorder the list, or people change colour.
+const AVATAR_COLORS=[
+    "bg-card-indigo-from", // #3730A3
+    "bg-card-teal-from", // #0F766E
+    "bg-card-forest-from", // #166534
+    "bg-card-burgundy-from", // #9F1239
+    "bg-card-ocean-from", // #0369A1
+    "bg-card-plum-from", // #7E22CE
+    "bg-card-slate-from", // #475569
+    "bg-card-umber-from", // #92400E
+    "bg-card-emerald-from", // #047857
+    "bg-card-magenta-from", // #A21CAF
+]
+
+export function avatarColorClass(fullName){
+    let hash=0x811c9dc5
+    const name=fullName.trim().replace(/\s+/g," ").normalize("NFC").toLowerCase()
+    for(const byte of new TextEncoder().encode(name)) hash=Math.imul(hash^byte,0x01000193)>>>0
+    return AVATAR_COLORS[hash%AVATAR_COLORS.length]
+}
+
 // Picks the colour of a new card: random, but one that no card in the list has yet, while any are left.
 // The caller stores the key with the item, so the colour never changes on a re-render or a reload of the list.
 // `usedKeys` is the list of keys the existing items already have.

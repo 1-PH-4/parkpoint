@@ -27,6 +27,15 @@ function save(items){
     }
 }
 
+// For signing out. The state of the hook lives only while a map screen is mounted, and the next one loads from storage.
+export function clearRecentSearches(){
+    try{
+        localStorage.removeItem(KEY)
+    }catch{
+        // Storage blocked: nothing could be saved there either.
+    }
+}
+
 export default function useRecentSearches(){
     const [recent,setRecent]=useState(load)
 

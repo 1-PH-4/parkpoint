@@ -68,7 +68,7 @@ export default function WindowSheet({title,subtitle,from,to,saveLabel,onSave,onC
         // onDismiss: Escape and a drag down close only the wheel while it is open.
         <BottomSheet title={title} handle onDismiss={open?closeWindow:undefined} onClose={onClose}>
             {(close)=>(
-                <div className="flex flex-col pt-2 pb-4">
+                <div className="flex flex-col pt-2">
                     <p className="text-body-sm text-ink-muted">{subtitle}</p>
                     <div className="mt-4 flex min-h-touch items-center justify-between">
                         <span className="text-body">{strings.common.allDay}</span>

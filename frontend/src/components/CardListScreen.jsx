@@ -23,7 +23,7 @@ export default function CardListScreen({title,onBack,addLabel,onAdd,status,empty
             <DetailHeader title={title} onBack={onBack}/>
             {!online&&<OfflineBanner>{offlineText}</OfflineBanner>}
             <div className="min-h-0 flex-1 overflow-y-auto">{body}</div>
-            <div className="flex flex-none flex-col border-t border-border bg-surface p-4">
+            <div className="flex flex-none flex-col border-t border-border bg-surface px-4 pt-4 pb-sheet">
                 <Button onClick={onAdd}>{addLabel}</Button>
             </div>
             {sheet}

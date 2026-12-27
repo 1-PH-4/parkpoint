@@ -11,7 +11,6 @@
   --color-border-strong: #767676;
   --color-border-control: #d4d4d4;
   --color-border-selected: #8f8f8f;
-  --color-avatar-placeholder: #c4c4c4;
   --color-ink: #171717;
   --color-ink-muted: #404040;
   --color-ink-subtle: #8a8a8a;
@@ -33,7 +32,12 @@
   --color-line-on-dark: #333333;
   --color-perforation-on-dark: #525252;
   --color-chip-on-photo: rgba(23, 23, 23, 0.72);
-  --color-map-user-halo: rgba(23, 23, 23, 0.12);
+  --color-map-user-halo: rgba(10, 108, 255, 0.14);
+  --color-user-dot: #0a6cff; /* the user position dot and nothing else */
+  --color-map-divider: rgba(0, 0, 0, 0.10); /* between the two buttons of the map capsule */
+  --color-search-divider: rgba(0, 0, 0, 0.14); /* between the two buttons of the search pill */
+  --color-ink-secondary: #525252; /* the second line of the booking screens */
+  --color-surface-button: #f0f0f0; /* round and secondary buttons of the booking screens */
   --color-map-pin-ground: rgba(23, 23, 23, 0.14);
   /* Only the two previews in the "Typ mapy" sheet. */
   --color-preview-shade: #171717;
@@ -131,6 +135,20 @@
   --text-title: 24px;
   --text-title--line-height: 30px;
   --text-title--font-weight: 700;
+  --text-code: 32px; /* the entry code on the reservation detail */
+  --text-code--line-height: 40px;
+  --text-code--font-weight: 800;
+  --text-time: 46px; /* the term on Rezervovať and Súhrn */
+  --text-time--line-height: 52px;
+  --text-time--font-weight: 800;
+  --text-time--letter-spacing: -0.045em;
+  --text-lead: 17px; /* the day under the term; the spot name in the booking header */
+  --text-lead--line-height: 24px;
+  --text-lead--font-weight: 500;
+  --text-account-name: 20px;
+  --text-account-name--line-height: 26px;
+  --text-account-name--font-weight: 700;
+  --text-account-name--letter-spacing: -0.015em;
   --text-heading: 18px;
   --text-heading--line-height: 24px;
   --text-heading--font-weight: 700;
@@ -161,6 +179,13 @@
   --text-label-sm: 13px;
   --text-label-sm--line-height: 16px;
   --text-label-sm--font-weight: 600;
+  --text-search: 16px; /* the search pill */
+  --text-search--line-height: 21px;
+  --text-search--font-weight: 600;
+  --text-search--letter-spacing: -0.01em;
+  --text-search-sub: 13px; /* the day names of the day strip */
+  --text-search-sub--line-height: 18px;
+  --text-search-sub--font-weight: 500;
   --text-caption: 12px;
   --text-caption--line-height: 16px;
   --text-caption--font-weight: 600;
@@ -195,6 +220,9 @@
   --text-num-sheet: 28px;
   --text-num-sheet--line-height: 32px;
   --text-num-sheet--font-weight: 800;
+  --text-num-summary: 24px; /* the total on Súhrn */
+  --text-num-summary--line-height: 30px;
+  --text-num-summary--font-weight: 700;
   --text-num-md: 20px;
   --text-num-md--line-height: 24px;
   --text-num-md--font-weight: 700;
@@ -217,14 +245,28 @@
   --radius-thumb: 14px; /* the 52px thumbnail in História (2.0 mockup) */
   --radius-photo: 26px;
   --radius-xl: 28px;
+  --radius-sheet: 32px; /* top corners of a bottom sheet */
+  --radius-day: 14px; /* the rounded square of the selected day and today in a calendar */
   --radius-full: 9999px;
 
+  --text-shadow-map-credit: 0 1px 2px rgba(0, 0, 0, 0.6); /* the Mapy.com credit on the satellite imagery */
   --shadow-*: initial;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.05);
   --shadow-sheet: 0 -1px 2px rgba(0, 0, 0, 0.06), 0 -4px 12px rgba(0, 0, 0, 0.05);
   --shadow-map: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.10);
+  /* Floating controls over the map: a hairline ring instead of a grey border. */
+  --shadow-float: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 4px 18px rgba(0, 0, 0, 0.13);
+  --shadow-float-pill: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 10px rgba(0, 0, 0, 0.12);
+  --drop-shadow-user-dot: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.30));
+  --shadow-bar: 0 1px 6px rgba(0, 0, 0, 0.08); /* the wizard header */
+  --shadow-bar-up: 0 -1px 6px rgba(0, 0, 0, 0.08); /* the wizard bottom bar */
+  --shadow-group: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 6px rgba(0, 0, 0, 0.07); /* a white card of the wizard */
+  --shadow-photo-slot: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 7px rgba(0, 0, 0, 0.11); /* an empty photo slot of the wizard */
+  --shadow-segment: 0 1px 3px rgba(0, 0, 0, 0.16); /* the chosen side of the time switch */
   --shadow-switch-thumb: 0 1px 3px rgba(0, 0, 0, 0.10), 0 3px 8px rgba(0, 0, 0, 0.08);
+  --shadow-mode-thumb: 0 1px 2px rgba(0, 0, 0, 0.10), 0 2px 10px rgba(0, 0, 0, 0.16); /* the thumb of the mode switch */
   --shadow-switch-on: 0 2px 4px rgba(0, 0, 0, 0.18), 0 8px 18px rgba(0, 0, 0, 0.16);
+  --shadow-photo-dot: 0 1px 3px rgba(0, 0, 0, 0.45); /* the photo dots of the spot sheet */
 
   /* The active ticket: a filter, because a box-shadow would also fill the notches. Values from the 2.0 mockup. */
   --drop-shadow-ticket: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.10)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.16));
@@ -232,6 +274,7 @@
   --drop-shadow-pin: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.12)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.10));
 
   --tracking-code: 0.32em;
+  --tracking-code-block: 6px; /* the code in the grey block of the reservation detail */
   --tracking-micro: 0.12em;
   --tracking-plate: 0.04em;
   --tracking-name: -0.01em;
@@ -241,7 +284,7 @@
 
 
   --font-*: initial;
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --spacing-touch: 44px;
   --spacing-gutter: 16px;
@@ -250,8 +293,26 @@
   /* Top of the floating search pill on Mapa: 16px below the safe area (0 in a desktop browser). */
   --spacing-map-top: calc(env(safe-area-inset-top) + 16px);
 
+  /* The exact reverse of ease-out (0, 0, 0.2, 1): a Picker window closes as it opened, played backwards. */
+  --ease-out-reverse: cubic-bezier(0.8, 0, 1, 1);
+
+  --tracking-title: -0.02em; /* the name on the spot card */
+
+  /* The hint on the spot card: two equal jumps in one second, once, 2s after it opens. */
+  --animate-nudge: nudge 1s ease-in-out 2s;
+  @keyframes nudge {
+    0%, 50%, 100% { translate: 0 0; }
+    25%, 75% { translate: 0 -12px; }
+  }
+
   --animate-skeleton: skeleton 1.2s ease-in-out infinite;
   /* Motion (design.md, Motion): short entrances for things that pop up. Sheets use transitions in BottomSheet. */
+  /* The mode switch: the owner chip. */
+  --animate-chip-pop: chip-pop 350ms ease-out 100ms both;
+  @keyframes chip-pop {
+    from { opacity: 0; transform: scale(0.4); }
+    65% { opacity: 1; transform: scale(1.08); }
+  }
   --animate-fade-up: fade-up 150ms ease-out;
   --animate-pop-in: pop-in 150ms ease-out;
   --animate-row-in: row-in 200ms ease-out;
@@ -292,12 +353,12 @@
    (20 % to 80 %); `round` resizes the tile so only whole dashes fit. */
 @utility bg-perforation-dark {
   background-image: linear-gradient(90deg, transparent 20%, var(--color-perforation-on-dark) 20% 80%, transparent 80%);
-  background-size: 30px 100%;
+  background-size: 20px 100%;
   background-repeat: round no-repeat;
 }
 @utility bg-perforation-stub {
   background-image: linear-gradient(180deg, transparent 20%, var(--color-border-control) 20% 80%, transparent 80%);
-  background-size: 100% 16px;
+  background-size: 100% 12px;
   background-repeat: no-repeat round;
 }
 
@@ -345,19 +406,66 @@
   border-width: 1.5px;
 }
 
+/* The term on Rezervovať and Súhrn: `text-time`, smaller on a narrow screen so both times and their carets fit the card. */
+@utility text-time-fit {
+  font-size: min(var(--text-time), 11.3vw);
+  line-height: var(--text-time--line-height);
+  font-weight: var(--text-time--font-weight);
+  letter-spacing: var(--text-time--letter-spacing);
+}
+
+/* Space under the lowest button of a bottom sheet: 24px above the screen edge (plus the safe area), 16px when the bottom
+   navigation is under the sheet. --nav-height (AppLayout) is 0px without navigation. */
+@utility pb-sheet {
+  padding-bottom: max(16px, 24px + env(safe-area-inset-bottom) - var(--nav-height, 0px));
+}
+
 /* Keeps the content of a screen or sheet above the on-screen keyboard. --keyboard-height comes from hooks/useKeyboardOpen;
    --nav-height (AppLayout) is the part of the keyboard that lies over the bottom navigation, so it is not added. */
 @utility pb-keyboard {
   padding-bottom: max(0px, var(--keyboard-height, 0px) - var(--nav-height, 0px));
 }
 
+/* Fluent has no 1.7px weight: an outline in the icon's own colour brings the icons over the map to about that. */
+@utility stroke-icon-search {
+  stroke: currentColor;
+  stroke-width: 0.6px;
+}
+@utility stroke-icon-fine {
+  stroke: currentColor;
+  stroke-width: 0.25px;
+}
+
+/* The photo of the spot card: 220px, lower by what the detail needs on a low screen (features/map/useCardStretch). */
+@utility h-card-photo {
+  height: calc(--spacing(55) - var(--photo-shrink, 0px));
+}
+
 /* Press feedback of buttons and chips (design.md, Components): darker and, unless motion is reduced, slightly smaller. */
+@utility transition-height {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: height 420ms cubic-bezier(0.3, 1.15, 0.4, 1);
+  }
+}
 @utility press {
-  transition: scale 120ms, filter 120ms;
+  /* Shows at once and fades out: a quick tap on a button that opens a sheet is over before a fade-in could be seen. */
+  transition: scale 200ms, filter 200ms, background-color 200ms;
   &:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+    transition-duration: 0s;
     filter: brightness(0.9);
     @media (prefers-reduced-motion: no-preference) {
       scale: 0.97;
+    }
+  }
+}
+/* The same as press, a little deeper: the large empty photo slots of the wizard. */
+@utility press-slot {
+  transition: scale 200ms, filter 200ms;
+  &:active {
+    transition-duration: 0s;
+    filter: brightness(0.9);
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.95;
     }
   }
 }

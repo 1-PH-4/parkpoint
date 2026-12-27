@@ -6,11 +6,11 @@ import { strings } from "../lib/strings";
 
 // Vzhľad, shared by both modes.
 export default function AppearancePage(){
-    const {owner,prefix}=useMode()
+    const {prefix}=useMode()
     const goBack=useBack(prefix+"/profile/settings")
     return(
         <div className="flex h-full flex-col bg-surface-muted motion-safe:animate-fade-up">
-            <DetailHeader title={strings.settings.appearance} onBack={goBack} owner={owner}/>
+            <DetailHeader title={strings.settings.appearance} onBack={goBack}/>
             <div className="min-h-0 flex-1 overflow-y-auto p-4"><AppearancePicker/></div>
         </div>
     )

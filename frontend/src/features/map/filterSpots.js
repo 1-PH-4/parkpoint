@@ -1,42 +1,17 @@
-// Pure filter logic, no imports. Temporary: when the API is agreed, send `filters` as request parameters and delete this file.
-// filters: {date:"2026-11-26", from:"09:30", to:"12:30", priceMax:"2,00", type:"outdoor"}; null = nothing applied yet.
-const DAYS=["sun","mon","tue","wed","thu","fri","sat"]
+// Filter logic for the mock data. Temporary: when the API is agreed, send `filters` as request parameters and delete this file.
+// filters: {date:"2026-11-26", from:"09:30", to:"12:30", priceMax:"2,00", type:"all"|"outdoor"|"covered"}; null = nothing applied yet.
+import { getBusyRanges, getFreeIntervals, toMinutes } from "../../api/availability";
+import { getNow } from "../../api/clock";
+
 const DAY=1440
 
-// "09:30" -> 570 (minutes since midnight)
-const toMinutes=(time)=>{
-    const [hours,minutes]=time.split(":")
-    return +hours*60+ +minutes
-}
+const nextDate=(date)=>new Date(Date.parse(date+"T00:00:00Z")+DAY*60000).toISOString().slice(0,10)
 
-function availabilityForSpot(spot){
-    if(!spot.weekly_windows) return spot.availability
-    return {
-        windows:Object.entries(spot.weekly_windows)
-            .filter(([,window])=>window)
-            .map(([day,window])=>({day,...window})),
-    }
-}
-
-// A spot is free for the request when the whole interval fits inside ONE availability window.
-// Minutes are counted from midnight of the requested date, so a window that started the day before begins at -1440.
-function fitsWindow(availability,date,from,to){
-    const today=new Date(date+"T00:00:00Z").getUTCDay()
-    for(const offset of [0,-DAY]){
-        const weekday=DAYS[(today+(offset<0?6:0))%7]
-        const windows=Array.isArray(availability.windows)
-            ? availability.windows.filter((window)=>window.day===weekday)
-            : availability.days.includes(weekday)?[availability]:[]
-
-        for(const window of windows){
-            const start=toMinutes(window.from)
-            let end=toMinutes(window.to)
-            if(end<=start) end+=DAY // runs past midnight; 00:00 to 00:00 is the whole day
-
-            if(from>=offset+start&&to<=offset+end) return true
-        }
-    }
-    return false
+// Free for the request when the whole interval fits inside ONE free interval: the same time the cards count,
+// with reservations and blocks. An interval past midnight must also end before the next day's first booking or block.
+function isFree(spot,date,from,to){
+    if(!getFreeIntervals(spot,date,getNow()).some(([start,end])=>from>=start&&to<=end)) return false
+    return to<=DAY||getBusyRanges(spot,nextDate(date)).every(([start])=>start+DAY>=to)
 }
 
 export function filterSpots(spots,filters){
@@ -49,18 +24,8 @@ export function filterSpots(spots,filters){
     if(to<=from) to+=DAY // Do earlier than Od means the next day (overnight parking)
 
     return spots.filter((spot)=>{
-        if(spot.spot_type!==filters.type) return false
+        if(filters.type!=="all"&&spot.spot_type!==filters.type) return false
         if(Number.isFinite(max)&&spot.price>max) return false
-        return fitsWindow(availabilityForSpot(spot),filters.date,from,to)
+        return isFree(spot,filters.date,from,to)
     })
-}
-
-// The spot's availability window that starts on the given day ({from,to}, for "voľné do"), or null when there is none.
-export function windowOn(spot,date){
-    const availability=availabilityForSpot(spot)
-    const weekday=DAYS[new Date(date+"T00:00:00Z").getUTCDay()]
-    const window=Array.isArray(availability.windows)
-        ? availability.windows.find((item)=>item.day===weekday)
-        : availability.days.includes(weekday)?availability:null
-    return window??null
 }
