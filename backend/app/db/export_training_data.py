@@ -2,7 +2,8 @@
 
 One row of parking_prediction_data, joined with the spot (position, price, type) and
 the booking (created and cancelled time). The same query works on the local
-database and on Supabase, because it only reads the real tables.
+database and on Supabase, because it only reads the real tables. Deleted spots are left
+out: nobody can book them, so the map must not show them as free.
 
 Run it from the backend folder, with the virtual environment active:
 
@@ -56,6 +57,7 @@ TRAINING_QUERY = text(
     FROM parking_prediction_data AS p
     JOIN spots AS s ON s.id = p.spot_id
     LEFT JOIN bookings AS b ON b.id = p.booking_id
+    WHERE s.deleted_at IS NULL
     ORDER BY p.id
     """
 )
