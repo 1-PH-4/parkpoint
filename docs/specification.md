@@ -48,19 +48,19 @@ Statické rozloženie. Bez hlavičky: mapa vypĺňa celú obrazovku a nad ňou j
 Obsahuje tri záložky: Aktuálne (prebiehajúce a budúce rezervácie), História (ukončené, stornované a odstúpené) a Uložené (obľúbené miesta, ktoré si zákazník uložil záložkou v detaile miesta). Pri každej rezervácii miesto, termín, cena a skutočný stav. Pri prebiehajúcej rezervácii aj zostávajúci čas, a tlačidlo „Navigovať". Kód vstupu sa na karte aktuálnej rezervácie zobrazí až vtedy, keď ho server sprístupní (5 minút pred začiatkom, alebo hneď po zaplatení, ak bola rezervácia zaplatená po uplynutí lehoty na bezplatné storno); dovtedy sa na karte nezobrazuje. Kód je aj v detaile rezervácie. Ťuknutie na kartu otvorí detail rezervácie. V detaile ukončenej rezervácie je tlačidlo „Znova rezervovať", ktoré vytvorí novú rezerváciu rovnakého miesta.
 
 ### 8. Prehľad (hlavná záložka režimu majiteľa)
-Prvá obrazovka po prepnutí do režimu majiteľa. Obsahuje súhrn príjmov (dnes, tento týždeň, tento mesiac) s malým grafom, aktuálne obsadené miesta (ktoré vozidlo, dokedy) a dnešné nadchádzajúce rezervácie. Ťuknutie na rezerváciu otvorí detail rezervácie pre majiteľa. Nedokončené úlohy (napríklad „Dokončite registráciu majiteľa", „Dokončite overenie Stripe", „Miesto bez fotografií") a otvorené prípady sa zobrazujú v notifikáciách, nie v Prehľade.
+Prvá obrazovka po prepnutí do režimu majiteľa. Obsahuje súhrn príjmov (dnes, tento týždeň, tento mesiac) s malým grafom, aktuálne obsadené miesta (ktoré vozidlo, dokedy) a dnešné nadchádzajúce rezervácie. Ťuknutie na rezerváciu otvorí detail rezervácie pre majiteľa. Nedokončené úlohy (napríklad „Dokončite registráciu majiteľa", „Dokončite overenie Stripe") a otvorené prípady sa zobrazujú v notifikáciách, nie v Prehľade.
 
 ### 9. Moje miesta (záložka režimu majiteľa)
-Vlastné ponuky s fotografiou, adresou, cenou a aktuálnym stavom (aktívne, pozastavené, čakajúce na doplnenie). Pridávanie, úprava a odstraňovanie inzerátov. Dočasné pozastavenie celej ponuky a blokovanie konkrétnych časov (pozri Upraviť parkovacie miesto). Pri rozkliknutí konkrétneho miesta prehľad jeho rezervácií (budúce, prebiehajúce, história), zárobky z tohto miesta a tlačidlo „Nahlásiť prekročenie času" pri aktuálnej alebo nedávnej rezervácii. Akcie s miestom (upraviť, pozastaviť, vymazať) sú v menu troch bodiek na karte miesta. Tlačidlo „Pridať miesto" je pripnuté dole.
+Vlastné ponuky s fotografiou, adresou, cenou a aktuálnym stavom (aktívne, pozastavené, čakajúce na doplnenie). Stav „čakajúce na doplnenie“ má miesto iba dovtedy, kým majiteľ nedokončí dodatočnú registráciu; zákazníkom sa zatiaľ nezobrazuje. Povinné údaje miesta (titulná fotografia, cena a dostupnosť) sa nedajú zmazať, iba zmeniť. Pridávanie, úprava a odstraňovanie inzerátov. Dočasné pozastavenie celej ponuky a blokovanie konkrétnych časov (pozri Upraviť parkovacie miesto). Pri rozkliknutí konkrétneho miesta prehľad jeho rezervácií (budúce, prebiehajúce, história), zárobky z tohto miesta a tlačidlo „Nahlásiť prekročenie času" pri aktuálnej alebo nedávnej rezervácii. Akcie s miestom (upraviť, pozastaviť, vymazať) sú v menu troch bodiek na karte miesta. Tlačidlo „Pridať miesto" je pripnuté dole.
 
 ### 9a. Detail rezervácie (majiteľ)
 Otvorí sa z Prehľadu alebo z prehľadu rezervácií miesta. Stav (prebieha, nadchádzajúca, ukončená), miesto a adresa, termín, pri prebiehajúcej zostávajúci čas a pri nadchádzajúcej čas do začiatku. Vozidlo (model, EČV, farba). Zákazník: krstné meno s prvým písmenom priezviska (napríklad „Jana H.“) a telefónne číslo s tlačidlami „Zavolať" a „Poslať SMS". Zárobok majiteľa z tejto rezervácie.
 
 ### 10. Môj profil
-Zobraziť meno, fotografiu, e-mail a telefón (ak je doplnený). Hore veľký viditeľný slide button na prepínanie medzi režimom zákazníka a režimom majiteľa. Spoločné položky profilu (v oboch režimoch): upraviť profil, moje vozidlá, platobné karty, nastavenia a bezpečnosť, zoznam prípadov, notifikácie, pomoc a reklamácia, podmienky používania, ochrana osobných údajov, o aplikácii (verzia aplikácie a kontakt, bez samostatnej obrazovky), odhlásiť sa. Úprava profilu sa otvára ťuknutím na hlavičku s menom a fotografiou. V režime majiteľa sa k nim pridávajú samostatné položky navyše, priamo viditeľné bez obalovania: platby a výplaty, obchodné údaje, vyhlásenie poskytovateľa miesta (posledná prijatá verzia a dátum), notifikácie majiteľa (nastavenie samostatné od zákazníckych) a daňové nastavenia.
+Zobraziť meno, profilovú fotografiu, e-mail a telefón (ak je doplnený). Fotografia nie je povinná; bez nej sa zobrazí farebný kruh s iniciálami. Hore veľký viditeľný slide button na prepínanie medzi režimom zákazníka a režimom majiteľa. Spoločné položky profilu (v oboch režimoch): upraviť profil, moje vozidlá, platobné karty, nastavenia a bezpečnosť, zoznam prípadov, notifikácie, pomoc a reklamácia, podmienky používania, ochrana osobných údajov, o aplikácii (verzia aplikácie a kontakt, bez samostatnej obrazovky), odhlásiť sa. Úprava profilu sa otvára ťuknutím na hlavičku s menom a fotografiou alebo iniciálami. V režime majiteľa sa k nim pridávajú samostatné položky navyše, priamo viditeľné bez obalovania: platby a výplaty, obchodné údaje, vyhlásenie poskytovateľa miesta (posledná prijatá verzia a dátum), notifikácie majiteľa (nastavenie samostatné od zákazníckych) a daňové nastavenia.
 
 ### 11. Karta miesta na mape
-Vyskakovacie prekrytie zo spodu na hlavnej mape nad stmavenou mapou. Zatvára sa potiahnutím úchytu nadol alebo ťuknutím na stmavenú plochu. Obsahuje fotografiu, názov, mestskú časť, cenu a vzdialenosť. Pin na mape už zobrazuje presnú polohu; presná adresa sa sprístupní až po zaplatení. Vzdialenosť je vzdušnou čiarou od miesta, kde sa zákazník práve nachádza. Čas chôdze sa nezobrazuje. Tlačidlá: „Rezervovať" a „Zobraziť detail".
+Vyskakovacie prekrytie zo spodu na hlavnej mape nad stmavenou mapou. Zatvára sa potiahnutím úchytu nadol alebo ťuknutím na stmavenú plochu. Obsahuje fotografiu, názov, mestskú časť, cenu a vzdialenosť. Pin na mape už zobrazuje presnú polohu; presná adresa sa sprístupní až po zaplatení. Vzdialenosť je vzdušnou čiarou od miesta, kde sa zákazník práve nachádza. Čas chôdze sa nezobrazuje. Tlačidlo „Rezervovať" otvorí výber termínu. Detail miesta sa otvorí potiahnutím karty nahor alebo ťuknutím na jej hornú časť (úchyt a názov); samostatné tlačidlo naň nie je.
 
 ### 12. Detailné informácie o mieste
 Fotografie, presná poloha na mape, cena, vzdialenosť, typ miesta, spôsob vstupu, výškový limit, kapacita a informácia, v ktorých z najbližších 7 dní je miesto voľné (presné voľné časy sa zobrazia až pri výbere času). Presná adresa a popis miesta sa pred zaplatením nezobrazujú; popis môže prezradiť adresu a pokyny na vstup. Zákazník ich uvidí v detaile rezervácie po zaplatení. Poskytovateľ a jeho postavenie (obchodník alebo súkromná osoba). Tlačidlo „Rezervovať miesto" otvorí výber termínu. Pri ponuke je tlačidlo „Nahlásiť inzerát".
@@ -115,7 +115,7 @@ Upozornenia na zmenu stavu prípadu, otvorený prípad a odoslanú výplatu patr
 Upraviť meno, priezvisko, e-mail a telefón. Skontrolovať správnosť údajov a uložiť zmeny. Pri zmene kontaktného údaja vyžiadať jeho overenie. Prechod na zmenu profilovej fotografie.
 
 ### 20. Zmeniť fotografiu
-Prekrytie zo spodu s možnosťami vybrať fotografiu z galérie, odfotiť alebo odstrániť aktuálnu fotografiu. Po výbere alebo odfotení náhľad s tlačidlami „Uložiť fotografiu" a „Vybrať inú". Pri odmietnutí prístupu ku kamere či galérii vysvetliť ďalší postup.
+Prekrytie zo spodu s možnosťami vybrať fotografiu z galérie, odfotiť alebo odstrániť aktuálnu fotografiu. Po odstránení sa namiesto nej zobrazí farebný kruh s iniciálami. Po výbere alebo odfotení náhľad s tlačidlami „Uložiť fotografiu" a „Vybrať inú". Pri odmietnutí prístupu ku kamere či galérii vysvetliť ďalší postup.
 
 ### 21. Moje vozidlá
 Zobraziť uložené vozidlá a označiť predvolené. Pridať vozidlo. Menu troch bodiek ponúkne úpravu, odstránenie a nastavenie predvoleného vozidla. Zmena vozidla v profile nesmie automaticky prepísať vozidlo v existujúcej rezervácii.
@@ -156,7 +156,7 @@ Načítať existujúce údaje. Meniť sa dajú fotografie, kód vstupu, popis, c
 ### 32a. Dostupnosť miesta
 Otvorí sa z formulára Pridať miesto alebo Upraviť miesto. Má dve časti.
 
-**Týždenný rozvrh.** Pre každý deň v týždni prepínač dostupnosti a najviac jedno časové okno (napríklad 17:00 – 22:00). Okno, ktorého koniec je skôr ako začiatok, pokračuje do nasledujúceho dňa. Okno sa upravuje v samostatnom okne „Pravidelné okno“; časy od a do sa vyberajú po 30 minútach. Rozvrh sa uloží tlačidlom „Uložiť rozvrh“. Jednorazové okná sa v rozvrhu nezobrazujú.
+**Týždenný rozvrh.** Pre každý deň v týždni prepínač dostupnosti a najviac jedno časové okno (napríklad 17:00 – 22:00). Okno, ktorého koniec je skôr ako začiatok, pokračuje do nasledujúceho dňa. Okno sa upravuje v samostatnom okne „Pravidelné okno“; časy od a do sa vyberajú po 30 minútach. V rozvrhu musí zostať zapnutý aspoň jeden deň; posledný sa nedá vypnúť. Ak majiteľ nechce miesto ponúkať, pozastaví ho. Rozvrh sa uloží tlačidlom „Uložiť rozvrh“. Jednorazové okná sa v rozvrhu nezobrazujú.
 
 **Kalendár.** Mesačný kalendár, v ktorom sú označené dni s dostupným oknom. Po výbere dňa sa pod kalendárom zobrazí okno daného dňa: pravidelné okno s možnosťou „Zablokovať“ (len pre tento deň, rozvrh sa nezmení), zablokované pravidelné okno s možnosťou „Aktivovať“ alebo jednorazové okno s možnosťou „Odstrániť“. Ak je v okne potvrdená rezervácia, zobrazí sa pod ním a okno sa nedá zablokovať. Deň bez okna ponúka tlačidlo „Pridať jednorazové okno“, ktoré otvorí okno „Jednorazové okno“ pre vybraný dátum. Jednorazové okno možno pridať len na dátum bez pravidelného okna; pri zablokovanom pravidelnom okne treba najprv zvoliť „Aktivovať“.
 
@@ -256,23 +256,33 @@ Dialóg vyvolaný z detailu konkrétnej rezervácie v Moje miesta. Opis situáci
 
 **11. Okná cez polnoc a výnimky.** Či sa okno pokračujúce do ďalšieho dňa môže prekrývať s oknom nasledujúceho dňa a či sa dá pridať jednorazové okno na deň so zablokovaným pravidelným oknom.
 
-**25. Priezvisko zákazníka u majiteľa.** Majiteľ vidí krstné meno a prvé písmeno priezviska. Farba kruhu s iniciálami sa počíta z celého mena. Návrh je, aby server posielal iba krstné meno, prvé písmeno priezviska a hotovú farbu, nie celé priezvisko, lebo z odpovede servera by sa dalo prečítať. Potvrdí backend a Marek (VOP 19.3).
+**25. Priezvisko zákazníka u majiteľa.** Majiteľ vidí krstné meno a prvé písmeno priezviska. Celé priezvisko server neposiela, lebo z jeho odpovede by sa dalo prečítať. Návrh je, aby posielal `first_name`, `last_initial` a `avatar_color`. Farbu kruhu s iniciálami určí server zo stabilného ID používateľa, nie z mena, preto sa po zmene mena nezmení. Rovnakú farbu pošle aj v údajoch vlastného profilu, aby ju zákazník a majiteľ videli rovnako. Backend s návrhom súhlasí, chýba potvrdenie od Mareka (VOP 19.3).
 
 ### Návrhy z prototypu, čakajú na schválenie
 
-Body 13 až 24 vznikli pri stavbe prototypu. Nie sú záväzné, kým ich tím neschváli; do špecifikácie sa preto zatiaľ nezapísali ako pravidlá. Prototyp ich dodržiava, aby bolo vidno, ako by vyzerali.
+Body 13 až 24 vznikli pri stavbe prototypu. Nie sú záväzné, kým ich tím neschváli; do špecifikácie sa preto zatiaľ nezapísali ako pravidlá. Prototyp ich dodržiava, aby bolo vidno, ako by vyzerali. Výnimkou sú body 19 až 21: ich znenie je už v častiach 14, 23 a 24, platí však až po schválení tímom.
 
 **13. Návrh: zmena rozvrhu sa kvôli rezervácii nikdy neodmietne.** Špecifikácia (časť 32) hovorí „pri uložení skontrolovať kolízie s rezerváciami“. Návrh: týždenný rozvrh sa dá vždy zmeniť, potvrdená rezervácia zostáva v platnosti a nové rezervácie v odstránenom okne už nie sú možné. Majiteľ to vidí vo vyskakovacom okne (potvrdzovacom liste) hneď po klepnutí na vypnutie dňa. Dotknuté je aj API (dnes odpovedá chybou 409).
 
 **14. Návrh: pravidelné okno prepíše jednorazové okná.** Ak nové pravidelné okno koliduje s jednorazovými oknami v tom istom dni, jednorazové okná sa nahradia. Majiteľ je vopred upozornený oknom s uvedením dátumov. Dnes špecifikácia hovorí len, že jednorazové okno sa pridáva na deň bez pravidelného okna (časť 32a).
 
-**15. Návrh: správanie týždenného rozvrhu.** Vypnutie dňa okno zmaže; zapnutie dňa vytvorí predvolené okno 09:00 – 17:00 a hneď otvorí „Pravidelné okno“ na úpravu. Všetky zmeny sú len koncept do tlačidla „Uložiť rozvrh“, ktoré rozvrh uloží a obrazovku zavrie. Koncept sa zobrazuje aj v kalendári, ak sa majiteľ z rozvrhu prepne do kalendára a vráti späť.
+**15. Návrh: správanie týždenného rozvrhu.** Vypnutie dňa okno zmaže, posledný zapnutý deň sa však vypnúť nedá (časť 32a); zapnutie dňa vytvorí predvolené okno 09:00 – 17:00 a hneď otvorí „Pravidelné okno“ na úpravu. Všetky zmeny sú len koncept do tlačidla „Uložiť rozvrh“, ktoré rozvrh uloží a obrazovku zavrie. Koncept sa zobrazuje aj v kalendári, ak sa majiteľ z rozvrhu prepne do kalendára a vráti späť.
 
 **16. Návrh: obrazovky úpravy miesta.** *Stav: rieši sa, pracuje sa na tom.* „Uložiť“ ukladá a zavrie obrazovku bez hlásenia o úspechu (pri chybe zostane a ukáže chybu). Názov miesta sa po zverejnení nemení. Fotografie majú vždy tri miesta, fotografiu možno nahradiť, nie samostatne vymazať (titulná je povinná). Karta miesta v zozname Moje miesta po klepnutí nič neotvára, akcie sú len v menu troch bodiek. To je v rozpore s časťou 9 („pri rozkliknutí konkrétneho miesta prehľad jeho rezervácií“); treba rozhodnúť, kde sa tento prehľad otvorí.
 
 **17. Návrh: cena sa dá napísať.** Majiteľ môže cenu zadať aj číslom (čiarka alebo bodka), tlačidlá − a + menia cenu po 0,10 €. Návrh limitov: najmenej 0,10 € a najviac 20,00 € za hodinu. Špecifikácia (časť 31) hovorí len o odporúčanej cene ±20 %, minimum a maximum treba určiť.
 
 **18. Návrh: značky v zobrazeniach majiteľa.** *Stav: rieši sa, pracuje sa na tom.* V kalendári dostupnosti má deň s potvrdenou rezerváciou priesvitný oranžový kruh. Na Prehľade sa „Dnešné nadchádzajúce“ zobrazujú ako zbalený rad kariet s počtom pri nadpise, ktorý sa dá rozbaliť.
+
+**19. Návrh: názov „Platobné karty“.** Obrazovka sa volá „Platobné karty“ v profile, v nadpise, v menu aj v potvrdení odstránenia, lebo sa ukladajú len karty. Pridanie karty v prototype pýta číslo, platnosť, CVV a meno na karte, značku určí podľa prvých číslic. Skutočná aplikácia použije Stripe Elements a číslo karty nikdy nespracuje.
+
+**20. Návrh: platba v súhrne.** Súhrn má pod cenou časť „Platba“ s vybraným spôsobom platby a so slovom „Zmeniť“, ktoré otvorí list „Spôsob platby“ s uloženými kartami a s Google Pay. Nová karta sa v liste nepridáva, lebo odchod z rezervácie by stratil vybraný termín. Pravidlá sú v časti 14.
+
+**21. Návrh: Google Pay len pri platbe.** Google Pay nie je uložená platobná karta, ale jedna z možností v liste „Spôsob platby“. Platbu spracuje Stripe, rovnako ako platbu kartou. Google Play Billing sa nepoužije ani v aplikácii z Google Play, lebo parkovanie je fyzická služba. Prototyp zatiaľ ukazuje iba možnosť v liste, bez skutočného okna Google Pay.
+
+**22. Návrh: prihlásenie cez Google.** Prihlasovacia obrazovka má okrem e-mailu a hesla aj tlačidlo „Pokračovať cez Google“. Nový používateľ, ktorý príde cez Google, musí aj tak potvrdiť, že má aspoň 18 rokov, a prijať podmienky.
+
+**23. Návrh: tmavý režim.** Aplikácia by mala tmavý režim. Vzhľad by sa vyberal v nastaveniach na obrazovke „Vzhľad“ s voľbami Svetlý, Tmavý a Predvolený. V prototype sa voľba len zapamätá, tmavý vzhľad ešte neexistuje.
 
 **24. Návrh: zrušenie účtu a odstúpenie v nastaveniach.** „Zrušiť účet“ je priamo v nastaveniach. „Odstúpiť od zmluvy“ sa zobrazuje len 14 dní po registrácii.
 
@@ -286,18 +296,8 @@ Body 13 až 24 vznikli pri stavbe prototypu. Nie sú záväzné, kým ich tím n
 
 **8. Vyriešené: viacdňový blok.** Blok od dátumu do dátumu sa nepridáva. Kalendár dostupnosti blokuje jednotlivé okná v jednotlivých dňoch.
 
-**9. Vyriešené: dostupnosť nového miesta.** Nové miesto nemá predvolený rozvrh. Bez nastavenej dostupnosti sa nedá zverejniť.
+**9. Vyriešené: dostupnosť nového miesta.** Nové miesto nemá predvolený rozvrh. Bez nastavenej dostupnosti sa nedá zverejniť a po zverejnení sa nedá zmazať celá (časť 32a).
 
 **10. Vyriešené: nedostupné miesto v detaile.** Osobitný text sa nezobrazuje. Zákazník si v detaile preklikne najbližších 7 dní a vidí, kedy je miesto voľné. Presné voľné časy uvidí pri výbere času.
 
 **12. Vyriešené: história hľadania.** Ukladá sa iba v zariadení, najviac 5 posledných adries. Zákazník ju môže celú vymazať a pri odhlásení sa vymaže sama.
-
-**19. Vyriešené: názov „Platobné karty“.** Obrazovka sa volá „Platobné karty“ v profile, v nadpise, v menu aj v potvrdení odstránenia, lebo sa ukladajú len karty. Pridanie karty v prototype pýta číslo, platnosť, CVV a meno na karte, značku určí podľa prvých číslic. Skutočná aplikácia použije Stripe Elements a číslo karty nikdy nespracuje.
-
-**20. Vyriešené: platba v súhrne.** Súhrn má pod cenou časť „Platba“ s vybraným spôsobom platby a so slovom „Zmeniť“, ktoré otvorí list „Spôsob platby“ s uloženými kartami a s Google Pay. Nová karta sa v liste nepridáva, lebo odchod z rezervácie by stratil vybraný termín. Pravidlá sú v časti 14.
-
-**21. Vyriešené: Google Pay len pri platbe.** Google Pay nie je uložená platobná karta, ale jedna z možností v liste „Spôsob platby“. Platbu spracuje Stripe, rovnako ako platbu kartou. Google Play Billing sa nepoužije ani v aplikácii z Google Play, lebo parkovanie je fyzická služba. Prototyp zatiaľ ukazuje iba možnosť v liste, bez skutočného okna Google Pay.
-
-**22. Vyriešené: prihlásenie cez Google.** Prihlasovacia obrazovka má okrem e-mailu a hesla aj tlačidlo „Pokračovať cez Google“. Nový používateľ, ktorý príde cez Google, musí aj tak potvrdiť, že má aspoň 18 rokov, a prijať podmienky.
-
-**23. Vyriešené: tmavý režim.** Aplikácia bude mať tmavý režim. Vzhľad sa vyberá v nastaveniach na obrazovke „Vzhľad“ s voľbami Svetlý, Tmavý a Predvolený.
