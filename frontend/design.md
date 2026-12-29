@@ -64,13 +64,13 @@ One theme (light). Values live here and in the `@theme` block, which is a verbat
 
 There is exactly one orange and no darker or lighter variant: no second tint. A pressed control is darkened by a brightness filter, which is not another color. The only derived values are the same orange with alpha, used under the line of the income chart on Prehľad. A translucent orange anywhere else, including a tinted card, outline or badge, is not allowed. The one other derived value is `accent-tint` (#fff4ee), the pale fill allowed in exactly the three places of the Pridať miesto wizard named in the next paragraph.
 
-**Orange fills** the primary (commit) button, the selected chip and segment, the checked checkbox, the mode slide switch when on, the spot pins on the map (orange teardrop with a white "P"), the booked pin, the elapsed segments of a progress bar and of the wizard in Pridať miesto (4px segments), the round "Navigovať" button on the active ticket, the day bars of the income chart and the unread dot (9px on the bell, 8px in the notification list); it colors the active nav icon with its indicator bar (for Profil, the ring around the avatar), the 3px underline of the active tab in Rezervácie, the line, area and end dot of the overview chart, the outline, ring and dot of the chosen appearance in Vzhľad, and the text caret with its drop handle. That list is complete: anything not on it is not orange.
+**Orange fills** the primary (commit) button, the selected chip and segment, the checked checkbox, the mode switch track, the spot pins on the map (orange teardrop with a white "P"), the booked pin, the elapsed segments of a progress bar and of the wizard in Pridať miesto (4px segments), the round "Navigovať" button on the active ticket, the day bars of the income chart and the unread dot (9px on the bell, 8px in the notification list); it colors the active nav icon with its indicator bar (for Profil, the ring around the avatar), the 3px underline of the active tab in Rezervácie, the line, area and end dot of the overview chart, the outline, ring and dot of the chosen appearance in Vzhľad, and the text caret with its drop handle. That list is complete: anything not on it is not orange.
 
 **Orange is never** a border of any control (focused and selected included; the one exception is the chosen appearance in Vzhľad), a header, a solid card or panel, body text, or a second filled button on one screen. The exception, decided 19. 12. 2026 from the mockup, is the Pridať miesto wizard, where a selection is orange: the selected type tile (2px `accent` edge on `accent-tint`), the selected radio (`accent` ring and 10px `accent` dot) and the price recommendation (1.5px `accent` edge on `accent-tint`). Everywhere else a selection is the 2px `border-selected` edge and never orange. It is never a text color on white or grey at any size (a day name such as "Zajtra" is `ink`), and never an icon colour under 24px. The selected state of a radio, a tile or a row is always the 2px `ink` edge or ring, never orange.
 
 **A small orange mark on grey** gets a `surface` block or a white ring behind it, because orange on the page grey is 3.05:1, barely over the bar; the chart's end dot carries that ring. The booked pin is exempt: at 60px it is far above the size where the bar is a concern, so it sits on the map with no ring and only its ground mark.
 
-**Text on orange is white.** At `button` size (19px/700) that is 3.33:1 and clears the large-bold bar. Below it, the label of a selected control — selected segment, selected chip, slide switch on — is white at 15px/600 or 14px/600, which is 3.33:1 against a 4.5:1 requirement, a knowing exception (Open question 11). Nothing smaller than 14px and nothing lighter than 600 ever sits on orange. White marks that are not text, such as the `Check` inside a checked checkbox, are allowed on orange at 3:1.
+**Text on orange is white.** At `button` size (19px/700) that is 3.33:1 and clears the large-bold bar. Below it, the label of a selected control — selected segment, selected chip, and on the mode switch track the mode that is not chosen (the chosen one is `ink` on the white thumb) — is white at 15px/600 or 14px/600, which is 3.33:1 against a 4.5:1 requirement, a knowing exception (Open question 11). Nothing smaller than 14px and nothing lighter than 600 ever sits on orange. White marks that are not text, such as the `Check` inside a checked checkbox, are allowed on orange at 3:1.
 
 ### The other colors
 
@@ -156,7 +156,7 @@ Photos are rounded rectangles at fixed ratios, never circles; the only circle is
 
 ## Elevation and focus
 
-Elevation is one soft shadow family, applied sparingly. Surfaces are still separated first by a 1px `border` and by whitespace; the shadow is added on top of the border, never instead of it.
+Elevation is one soft shadow family, applied sparingly. Surfaces are still separated first by whitespace and a 1px `border`. A shadow listed below may sit on top of the border; on a white card it may also replace the border.
 
 - **Photo dot shadow** `shadow-photo-dot` (`0 1px 3px` at 45 % black): the white photo dots of the spot sheet and of a Photo screen, nothing else.
 - **Card shadow** `shadow-card` (`0 1px 2px` at 6 % black plus `0 4px 12px` at 5 %): cards and tappable cards (reservations, notifications, vehicles, payment methods, listings), grouped lists, the income card, form-like surfaces, popup menus, the prediction legend, the booking card over the map, the nearest-spot cards, the swiper dots, and every control that has a `border-control` edge (inputs, chips, time capsules, option tiles, the search field, the filter, locate and Predikcia controls).
@@ -204,7 +204,7 @@ The sheet is moved frame by frame in `useSheetMotion` (it must be interruptible 
 
 ## Tailwind theme
 
-Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This block is the whole of `src/index.css`. Its values are a verbatim copy of the tables above: when one changes, change both in the same commit. Every group starts with `--xxx-*: initial`, which empties Tailwind's own palette, text sizes, radii and shadows (the four shadows above are the only ones that exist), so an off-system class such as `bg-gray-100`, `text-sm`, `rounded-xl` or `shadow-md` produces no CSS and shows up in review as an unstyled element.
+Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This block is the whole of `src/index.css`. Its values are a verbatim copy of the tables above: when one changes, change both in the same commit. Every group starts with `--xxx-*: initial`, which empties Tailwind's own palette, text sizes, radii and shadows (the shadow tokens in this block are the only ones that exist), so an off-system class such as `bg-gray-100`, `text-sm`, `rounded-xl` or `shadow-md` produces no CSS and shows up in review as an unstyled element.
 
 ```css
 @import "tailwindcss";
@@ -329,6 +329,10 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
   --text-title-lg: 26px;  --text-title-lg--line-height: 32px;  --text-title-lg--font-weight: 700;
   --text-title-main: 32px; --text-title-main--line-height: 38px; --text-title-main--font-weight: 800;
   --text-title-wizard: 28px; --text-title-wizard--line-height: 34px; --text-title-wizard--font-weight: 800;
+  /* 22/28/800: the month heading in História and the spot name on the ticket (design.md calls this size `title`). */
+  --text-title-section: 22px;
+  --text-title-section--line-height: 28px;
+  --text-title-section--font-weight: 800;
   --text-title: 22px;     --text-title--line-height: 28px;     --text-title--font-weight: 800;
   --text-code: 32px; /* the entry code on the reservation detail */
   --text-code--line-height: 40px;
@@ -366,6 +370,10 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
   --text-micro: 11px;     --text-micro--line-height: 14px;     --text-micro--font-weight: 700;
   --text-plate: 16px;     --text-plate--line-height: 22px;     --text-plate--font-weight: 700;
   --text-num-photo: 20px; --text-num-photo--line-height: 26px; --text-num-photo--font-weight: 800;
+  /* The remaining time on the active ticket: design.md calls it num-hero; kept apart because the owner's income card still uses the old num-hero. */
+  --text-num-ticket: 44px;
+  --text-num-ticket--line-height: 46px;
+  --text-num-ticket--font-weight: 800;
   --text-wheel: 20px;     --text-wheel--line-height: 24px;     --text-wheel--font-weight: 500;
   --text-num-hero: 44px;  --text-num-hero--line-height: 46px;  --text-num-hero--font-weight: 800;
   --text-num-hero-unit: 22px; --text-num-hero-unit--line-height: 28px; --text-num-hero-unit--font-weight: 600;
@@ -386,6 +394,7 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
   --radius-md: 16px;
   --radius-preview: 18px; /* the previews of the "Typ mapy" sheet */
   --radius-lg: 20px;
+  --radius-thumb: 14px; /* the 52px thumbnail in História (2.0 mockup) */
   --radius-photo: 26px;
   --radius-xl: 28px;
   --radius-sheet: 32px; /* top corners of a bottom sheet */
@@ -411,7 +420,11 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
   --shadow-mode-thumb: 0 1px 2px rgba(0, 0, 0, 0.10), 0 2px 10px rgba(0, 0, 0, 0.16); /* the thumb of the mode switch */
   --shadow-switch-on: 0 2px 4px rgba(0, 0, 0, 0.18), 0 8px 18px rgba(0, 0, 0, 0.16);
   --shadow-photo-dot: 0 1px 3px rgba(0, 0, 0, 0.45); /* the photo dots of the spot sheet */
+  /* The active ticket: a filter, because a box-shadow would also fill the notches. Values from the 2.0 mockup. */
+  --drop-shadow-ticket: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.10)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.16));
+  --shadow-photo-button: 0 2px 8px rgba(0, 0, 0, 0.18); /* the white round button on a photo card (Uložené) */
   --drop-shadow-pin: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.12)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.10));
+  --tracking-code: 0.32em;
 
   --font-*: initial;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -428,6 +441,12 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
 
   --tracking-title: -0.02em; /* the name on the spot card */
   --tracking-code-block: 6px; /* the code in the grey block of the reservation detail */
+  --tracking-micro: 0.12em;
+  --tracking-plate: 0.04em;
+  --tracking-name: -0.01em;
+  --tracking-section: -0.015em;
+  --tracking-day: -0.02em;
+  --tracking-hero: -0.03em;
 
   /* The hint on the spot card: two equal jumps in one second, once, 2s after it opens. */
   --animate-nudge: nudge 1s ease-in-out 2s;
@@ -437,6 +456,12 @@ Tailwind CSS 4 with the Vite plugin; there is no `tailwind.config.js`. This bloc
   }
 
   --animate-skeleton: skeleton 1.2s ease-in-out infinite;
+  /* The mode switch: the owner chip. */
+  --animate-chip-pop: chip-pop 350ms ease-out 100ms both;
+  @keyframes chip-pop {
+    from { opacity: 0; transform: scale(0.4); }
+    65% { opacity: 1; transform: scale(1.08); }
+  }
   /* Motion (design.md, Motion): short entrances for things that pop up. Sheets use transitions in BottomSheet. */
   --animate-fade-up: fade-up 150ms ease-out;
   --animate-pop-in: pop-in 150ms ease-out;
@@ -873,7 +898,7 @@ Nothing is filtered until the first "Použiť". After that the applied filter co
 
 Title ("Môj profil") and notification button in the header, plus the chip in owner mode. With `gap-6`: the account card (the 60px avatar, the name in `account-name`, the e-mail in `body-sm` `ink-secondary`, a trailing `CaretRight`; the whole card opens Upraviť profil), then the mode switch, then grouped lists. Row icons and carets are `ink` outline icons (Fluent Regular); the bell stays the filled `ink` one, as on every screen, "Ochrana osobných údajov" uses `ShieldCheckmarkRegular` and "Odhlásiť sa" the Phosphor `SignOut`; only signing out and deleting the account are red, and the Google logo keeps its colours. A row shows its value on the right where there is one (the number of vehicles, the default card as "Visa 4242").
 
-**Initials avatar.** Without a photo a person is a circle with white initials ("DD"; one letter when only the first name is known). Its fill is one flat colour, with no gradient and no shadow. The full name is normalised (trimmed, single spaces, NFC, lower case), hashed with FNV-1a (32 bit, UTF-8), and the hash modulo 10 picks from this fixed order: #3730a3, #0f766e, #166534, #9f1239, #0369a1, #7e22ce, #475569, #92400e, #047857, #a21caf (the `card-*-from` tokens). Where only the first name is known (the customer on an owner's screen), that is what is hashed (specification, open point 25). Nothing is stored. It is used in Profil, in the bottom navigation and for the customer of a reservation; a real photo wins. In owner mode one extra group sits directly under the switch, above every customer group, and carries the Stripe status badge under its first row when verification is unfinished. Moje miesta is not a row here because it is a tab, and there is one Notifikácie row for both modes.
+**Initials avatar.** Without a photo a person is a circle with white initials ("DD"; one letter when only the first name is known). Its fill is one flat colour, with no gradient and no shadow. The backend decides the colour from the stable user ID and sends it as `avatar_color`, for the customer of a reservation and for the user's own profile; the client only uses it. Until the backend sends it, the app temporarily keeps the hash of the name: the full name is normalised (trimmed, single spaces, NFC, lower case), hashed with FNV-1a (32 bit, UTF-8), and the hash modulo 10 picks from this fixed order: #3730a3, #0f766e, #166534, #9f1239, #0369a1, #7e22ce, #475569, #92400e, #047857, #a21caf (the `card-*-from` tokens); where only the first name is known (the customer on an owner's screen), that is what is hashed. Once the backend sends `last_initial`, the owner sees the first name and the first letter of the surname ("Jana H.", initials "JH") (specification, open point 25). Nothing is stored. It is used in Profil, in the bottom navigation and for the customer of a reservation; a real photo wins. In owner mode one extra group sits directly under the switch, above every customer group, and carries the Stripe status badge under its first row when verification is unfinished. Moje miesta is not a row here because it is a tab, and there is one Notifikácie row for both modes.
 
 ### Upraviť profil
 
@@ -934,7 +959,7 @@ Appearance-relevant gaps. None of them invents behaviour.
 8. **Resolved: wording of the payment button.** The button reads Zaplatiť. If Marek's review of the terms later demands the long label, it changes on this one button and nowhere else. Resolved 25. 11. 2026.
 9. **Resolved: Suma vrátená.** The refund is always the whole amount, so the card states the words and shows no figure. Resolved 25. 11. 2026.
 10. **Logo.** The mark is `public/favicon.svg` (a white P with a car on orange); the app icons in `public/icons` are made from it, the maskable one with the mark at 84 % so a round mask does not cut it. It appears in the browser tab, as the app icon and on Prihlásenie, not in the app header. Splash and onboarding are still the team's call.
-11. **White on orange below 19px.** The selected segment, selected chip and slide-switch-on labels are white at 14 to 15px/600, which is 3.33:1 against the 4.5:1 requirement. The team chose white knowingly, so that every selected control reads the same way; switching those four labels to `ink` (5.39:1) is the entire fix if the choice is revisited.
+11. **White on orange below 19px.** The selected segment and selected chip labels, and on the mode switch track the label of the mode that is not chosen (the chosen one is `ink` on the white thumb), are white at 14 to 15px/600, which is 3.33:1 against the 4.5:1 requirement. The team chose white knowingly, so that every selected control reads the same way; switching those four labels to `ink` (5.39:1) is the entire fix if the choice is revisited.
 12. **Resolved: where the owner-registration task lives.** The inline banner carries it on Prehľad. The current mockup does not show it yet. Resolved 25. 11. 2026.
 13. **Resolved: Notifications screen.** Designed as a list of notification cards grouped by day (Notification card). Resolved 30. 11. 2026.
 14. **The cancellation deadline and the entry code.** Resolved 15. 12. 2026: free cancellation is available until 60 minutes before the start. The entry code is shown 5 minutes before the start, or immediately after payment if the reservation is paid after the free-cancellation deadline. Cancellation terms must use the 60-minute deadline. The statutory right of withdrawal remains separate and unaffected.
