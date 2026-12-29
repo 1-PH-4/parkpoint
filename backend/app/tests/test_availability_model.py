@@ -19,7 +19,7 @@ from app.ml.features import (
     SLOVAKIA_LAT,
     SLOVAKIA_LON,
     feature_vector,
-    hourly_slots,
+    hourly_shares,
     in_slovakia,
     samples_from_rows,
 )
@@ -103,13 +103,58 @@ def test_features_describe_the_day():
     assert at(2026, 12, 14, 10)["is_after_day_off"] == 1
 
 
-def test_hourly_slots_use_kosice_time_and_survive_the_clock_change():
+def test_hourly_shares_use_kosice_time_and_survive_the_clock_change():
     start = dt.datetime(2026, 12, 21, 7, 30, tzinfo=dt.UTC)  # 08:30 in Košice
-    slots = list(hourly_slots(start, start + dt.timedelta(hours=2)))
-    assert [slot.hour for slot in slots] == [8, 9, 10]
+    shares = list(hourly_shares(start, start + dt.timedelta(hours=2)))
+    assert [(slot.hour, share) for slot, share in shares] == [
+        (8, 0.5),
+        (9, 1),
+        (10, 0.5),
+    ]
     autumn = dt.datetime(2026, 10, 24, 23, tzinfo=dt.UTC)  # 01:00, a 25-hour day
-    slots = list(hourly_slots(autumn, autumn + dt.timedelta(hours=4)))
-    assert [slot.hour for slot in slots] == [1, 2, 2, 3]
+    shares = list(hourly_shares(autumn, autumn + dt.timedelta(hours=4)))
+    assert [(slot.hour, share) for slot, share in shares] == [
+        (1, 1),
+        (2, 1),
+        (2, 1),
+        (3, 1),
+    ]
+
+
+def split_hours(rows: list[dict], minutes: int) -> list[dict]:
+    """The same history written in shorter pieces."""
+    piece = dt.timedelta(minutes=minutes)
+    return [
+        {
+            **row,
+            "start_time": row["start_time"] + n * piece,
+            "end_time": row["start_time"] + (n + 1) * piece,
+        }
+        for row in rows
+        for n in range((row["end_time"] - row["start_time"]) // piece)
+    ]
+
+
+def test_an_hour_counts_the_same_in_one_piece_and_in_six(rows, bundle):
+    """Else a busy hour cut into short bookings would count six times."""
+    pieces = train(split_hours(rows, 10), is_mock=True)
+    assert pieces["samples"] == bundle["samples"]
+    for spot, other in zip(bundle["spots"], pieces["spots"], strict=True):
+        assert other["hours"] == pytest.approx(spot["hours"])
+
+
+def test_ten_taken_minutes_weigh_ten_minutes(rows):
+    row = next(r for r in rows if r["status"] == "reserved" and not r["cancelled_at"])
+    start = row["start_time"]
+    short = {**row, "end_time": start + dt.timedelta(minutes=10)}
+    free = {
+        **row,
+        "status": "available",
+        "start_time": start + dt.timedelta(minutes=10),
+    }
+    _, labels, _, weights = samples_from_rows([short, free])
+    assert labels == [1, 0]
+    assert weights == pytest.approx([1 / 6, 5 / 6])
 
 
 def test_cancelled_and_switched_off_rows_are_not_learned(rows):
@@ -123,7 +168,7 @@ def test_spots_abroad_are_not_learned(rows):
     vienna = [
         {**row, "spot_id": -1, "latitude": 48.208, "longitude": 16.373} for row in rows
     ]
-    assert samples_from_rows(vienna) == ([], [], [])
+    assert samples_from_rows(vienna) == ([], [], [], [])
     spots = train(rows + vienna, is_mock=True)["spots"]
     assert len(spots) == len(PLAN)
     assert all(in_slovakia(spot["latitude"], spot["longitude"]) for spot in spots)

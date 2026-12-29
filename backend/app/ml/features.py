@@ -18,6 +18,7 @@ KOSICE = ZoneInfo("Europe/Bratislava")
 SLOVAKIA_LAT = (47.73, 49.62)
 SLOVAKIA_LON = (16.83, 22.57)
 ONE_DAY = dt.timedelta(days=1)
+ONE_HOUR = dt.timedelta(hours=1)
 
 FEATURE_NAMES = (
     "latitude",
@@ -73,15 +74,19 @@ def feature_vector(
     return [latitude, longitude, price, float(covered), *time_features(local)]
 
 
-def hourly_slots(start: dt.datetime, end: dt.datetime) -> Iterator[dt.datetime]:
-    """Each Košice hour that an interval touches, at most MAX_SLOTS_PER_ROW."""
+def hourly_shares(
+    start: dt.datetime, end: dt.datetime
+) -> Iterator[tuple[dt.datetime, float]]:
+    """Each Košice hour that an interval touches, at most MAX_SLOTS_PER_ROW, and how
+    much of that hour it covers, from 0 to 1."""
     # Step in UTC: the clock change must not skip or repeat an hour.
     slot = start.astimezone(dt.UTC).replace(minute=0, second=0, microsecond=0)
     for _ in range(MAX_SLOTS_PER_ROW):
         if slot >= end:
             return
-        yield slot.astimezone(KOSICE)
-        slot += dt.timedelta(hours=1)
+        covered = min(end, slot + ONE_HOUR) - max(start, slot)
+        yield slot.astimezone(KOSICE), covered / ONE_HOUR
+        slot += ONE_HOUR
 
 
 def in_slovakia(latitude: float, longitude: float) -> bool:
@@ -109,15 +114,17 @@ def usable_rows(rows: Iterable[dict]) -> Iterator[dict]:
 
 def samples_from_rows(
     rows: Iterable[dict],
-) -> tuple[list[list[float]], list[int], list[dt.datetime]]:
+) -> tuple[list[list[float]], list[int], list[dt.datetime], list[float]]:
     """Hourly samples from rows with the columns of TRAINING_QUERY.
 
-    Returns the features, the labels (1 = taken) and the hour of each sample, so
-    the caller can split by time.
+    Returns the features, the labels (1 = taken), the hour of each sample, so the
+    caller can split by time, and its weight: ten taken minutes count as ten minutes,
+    not as a whole taken hour.
     """
     features: list[list[float]] = []
     labels: list[int] = []
     hours: list[dt.datetime] = []
+    weights: list[float] = []
     for row in usable_rows(rows):
         spot = (
             float(row["latitude"]),
@@ -125,8 +132,9 @@ def samples_from_rows(
             float(row["price"]),
             row["spot_type"] == "covered",
         )
-        for slot in hourly_slots(row["start_time"], row["end_time"]):
+        for slot, share in hourly_shares(row["start_time"], row["end_time"]):
             features.append(feature_vector(*spot, slot))
             labels.append(LABELS[row["status"]])
             hours.append(slot)
-    return features, labels, hours
+            weights.append(share)
+    return features, labels, hours, weights

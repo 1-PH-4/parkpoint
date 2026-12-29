@@ -11,6 +11,7 @@ schedules change only through the backend, so the database still describes them.
 
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from itertools import pairwise
 
 from sqlalchemy import func, insert, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,7 +20,7 @@ from app.domain.spot import Spot
 from app.models import ParkingPredictionData
 from app.models import Spot as SpotRow
 from app.repositories.sql_rows import load_spots, spot_query
-from app.services.availability_rules import STEP, interval_is_scheduled
+from app.services.availability_rules import interval_is_scheduled
 
 HOUR = timedelta(hours=1)
 MAX_CATCH_UP = timedelta(days=7)
@@ -31,10 +32,11 @@ State = tuple[str, int | None]
 
 
 def slot_state(spot: Spot, starts_at: datetime, ends_at: datetime) -> State | None:
-    """What a 30-minute slot was, or None when the spot was not offered.
+    """What a part of an hour was, or None when the spot was not offered.
 
-    "reserved" means that no place was left. A paused spot is "inactive" in the
-    hours its schedule offers, but its confirmed bookings still count.
+    "reserved" means that no place was left: only the booked time counts, not a pause
+    that keeps the next customer away before or after it. A paused spot is "inactive"
+    in the hours its schedule offers, but its confirmed bookings still count.
     """
     bookings = [
         booking
@@ -56,28 +58,52 @@ def slot_state(spot: Spot, starts_at: datetime, ends_at: datetime) -> State | No
     return None
 
 
+def change_times(spot: Spot, hour: datetime) -> list[datetime]:
+    """The start and the end of the hour, and each moment between them when the state
+    can change: a booking or an offered window starts or ends.
+
+    So the history is exact for any time, 10:13 too, whatever the booking STEP is.
+    """
+    end = hour + HOUR
+    times = {hour, end}
+    for booking in spot.confirmed_bookings:
+        times.update((booking.starts_at, booking.ends_at))
+    # Košice is whole hours away from UTC, so a window changes at the same minute.
+    for window in (*spot.availability.windows, *spot.one_off_windows):
+        for local in (window.starts_at, window.ends_at):
+            times.add(hour + timedelta(minutes=local.minute))
+    return sorted(moment for moment in times if hour <= moment <= end)
+
+
 def hour_rows(spot: Spot, hour: datetime) -> list[dict]:
     """The history rows of one spot for the hour from `hour`.
 
-    One row, or two of 30 minutes when the state changed in the middle.
+    One row, or more when the state changed during the hour. Together they never
+    cover more than the hour, and the training counts each by its length.
     """
-    middle, end = hour + STEP, hour + HOUR
-    first, second = slot_state(spot, hour, middle), slot_state(spot, middle, end)
-    if first == second:
-        parts = [(hour, end, first)]
-    else:
-        parts = [(hour, middle, first), (middle, end, second)]
-    return [
-        {
-            "spot_id": spot.id,
-            "booking_id": state[1],
-            "starts_at": starts_at,
-            "ends_at": ends_at,
-            "status": state[0],
-        }
-        for starts_at, ends_at, state in parts
-        if state is not None
-    ]
+    rows: list[dict] = []
+    for starts_at, ends_at in pairwise(change_times(spot, hour)):
+        state = slot_state(spot, starts_at, ends_at)
+        if state is None:
+            continue
+        status, booking_id = state
+        if (
+            rows
+            and rows[-1]["ends_at"] == starts_at
+            and (rows[-1]["status"], rows[-1]["booking_id"]) == state
+        ):
+            rows[-1]["ends_at"] = ends_at
+            continue
+        rows.append(
+            {
+                "spot_id": spot.id,
+                "booking_id": booking_id,
+                "starts_at": starts_at,
+                "ends_at": ends_at,
+                "status": status,
+            }
+        )
+    return rows
 
 
 async def record_finished_hours(session: AsyncSession, now: datetime) -> int:
