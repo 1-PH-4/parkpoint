@@ -18,6 +18,7 @@ from app.api.routes.owner import router as owner_router
 from app.api.routes.predictions import router as predictions_router
 from app.api.routes.reservations import router as reservations_router
 from app.api.routes.spots import router as spots_router
+from app.api.routes.vehicles import router as vehicles_router
 from app.core.config import settings
 from app.db.session import AsyncSessionLocal, get_db
 from app.repositories.sql_spots import SqlSpotRepository
@@ -100,6 +101,7 @@ app.include_router(notifications_router)
 app.include_router(reservations_router)
 app.include_router(owner_router)
 app.include_router(predictions_router)
+app.include_router(vehicles_router)
 
 
 @app.get("/api/health")

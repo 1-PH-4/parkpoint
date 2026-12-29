@@ -5,14 +5,19 @@ from app.core.config import settings
 from app.db.session import AsyncSessionLocal
 from app.mock.reservations import demo_owner_reservations
 from app.mock.spots import MOCK_OWNER_SPOT_IDS, MOCK_SPOTS
+from app.mock.vehicles import MOCK_VEHICLES
 from app.repositories.spots import MemorySpotRepository, SpotRepository
 from app.repositories.sql_spots import SqlSpotRepository
+from app.repositories.sql_vehicles import SqlVehicleRepository
+from app.repositories.vehicles import MemoryVehicleRepository, VehicleRepository
 
 # The running app starts with demo reservations at the demo owner's spots, placed around the real start time.
 # Tests build their own MemorySpotRepository, which starts without reservations.
 memory_spot_repository = MemorySpotRepository(
     reservations=demo_owner_reservations(MOCK_SPOTS, MOCK_OWNER_SPOT_IDS, datetime.now(UTC)),
 )
+# The demo customer's vehicles from the frontend mock; also lost when the process restarts.
+memory_vehicle_repository = MemoryVehicleRepository(MOCK_VEHICLES)
 
 
 async def get_spot_repository() -> AsyncIterator[SpotRepository]:
@@ -31,3 +36,13 @@ async def get_spot_repository() -> AsyncIterator[SpotRepository]:
 
     async with AsyncSessionLocal() as session, session.begin():
         yield SqlSpotRepository(session)
+
+
+async def get_vehicle_repository() -> AsyncIterator[VehicleRepository]:
+    """One repository per request, with the same transaction rules as get_spot_repository."""
+    if settings.DATA_SOURCE == "mock":
+        yield memory_vehicle_repository
+        return
+
+    async with AsyncSessionLocal() as session, session.begin():
+        yield SqlVehicleRepository(session)
