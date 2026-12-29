@@ -22,7 +22,7 @@ const iconButton="press flex size-touch flex-none items-center justify-center ro
 // The top bar of the wizard steps 2 to 5: back, the progress segments and a 44px X that leaves the flow (design.md, Wizard).
 export default function WizardHeader({step,onBack,onClose}){
     return(
-        <header className="flex-none bg-surface pt-safe-top">
+        <header className="relative z-10 flex-none bg-surface pt-safe-top shadow-bar">
             <div className="flex h-14 items-center gap-3 px-1.5">
                 <button type="button" onClick={onBack} aria-label={strings.common.back} className={iconButton}>
                     <ChevronLeftRegular fontSize={24} aria-hidden="true"/>

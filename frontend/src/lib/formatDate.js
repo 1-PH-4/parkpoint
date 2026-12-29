@@ -84,6 +84,16 @@ export function weekday(iso){
     return new Date(Date.UTC(t.year,t.month-1,t.day)).getUTCDay()
 }
 
+// "2026-12-14" and the six days after it, with the index into the Monday-first name lists.
+export function sevenDays(today){
+    const start=Date.parse(today+"T12:00:00Z")
+    return Array.from({length:7},(_,i)=>{
+        const iso=new Date(start+i*86400000).toISOString()
+        const date=iso.slice(0,10)
+        return{date,name:(weekday(iso)+6)%7,number:+date.slice(8),month:+date.slice(5,7)}
+    })
+}
+
 // "dnes", "zajtra", otherwise "pon 30. 11."
 export function formatDay(iso,now){
     const diff=dayDiff(iso,now)
@@ -92,8 +102,10 @@ export function formatDay(iso,now){
     return strings.dates.weekdays[weekday(iso)]+" "+formatShortDate(iso)
 }
 
-// Time left until `endIso`, "1:49 h".
+// 109 -> "1 h 49 min", 49 -> "49 min", 120 -> "2 h"
+export const formatDuration=(minutes)=>[minutes>=60&&Math.floor(minutes/60)+" h",(minutes%60||!minutes)&&minutes%60+" min"].filter(Boolean).join(" ")
+
+// Time left until `endIso`, in whole minutes, never below zero.
 export function formatRemaining(endIso,now){
-    const minutes=Math.max(0,Math.floor((new Date(endIso)-new Date(now))/60000))
-    return Math.floor(minutes/60)+":"+String(minutes%60).padStart(2,"0")+" h"
+    return formatDuration(Math.max(0,Math.floor((new Date(endIso)-new Date(now))/60000)))
 }

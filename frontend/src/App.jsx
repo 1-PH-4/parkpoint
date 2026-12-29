@@ -28,12 +28,12 @@ import OwnerSpotPricePage from "./pages/OwnerSpotPricePage";
 import AppearancePage from "./pages/AppearancePage";
 import LoginPage from "./pages/LoginPage";
 import SettingsPage from "./pages/SettingsPage";
+import SpotDetailPage from "./pages/SpotDetailPage";
 import AddPaymentMethodPage from "./pages/AddPaymentMethodPage";
 import PaymentMethodsPage from "./pages/PaymentMethodsPage";
 import ProfilePage from "./pages/ProfilePage";
 import VehicleEditPage from "./pages/VehicleEditPage";
 import VehiclesPage from "./pages/VehiclesPage";
-import SpotDetailPage from "./pages/SpotDetailPage";
 
 // The mode is read from the path: everything under /owner is owner mode (hooks/useMode).
 export default function App(){
@@ -43,7 +43,11 @@ export default function App(){
                 {/* Screens with the bottom navigation. */}
                 <Route element={<AppLayout/>}>
                     <Route index element={<Navigate to="/map" replace/>}/>
-                    <Route path="map" element={<MapPage/>}/>
+                    {/* One map screen for both: /spots/:id is the spot card expanded into the detail. */}
+                    <Route element={<MapPage/>}>
+                        <Route path="map"/>
+                        <Route path="spots/:id"/>
+                    </Route>
                     <Route path="bookings" element={<BookingsPage/>}/>
                     <Route path="profile" element={<ProfilePage/>}/>
                     <Route path="owner" element={<OwnerOverviewPage/>}/>
@@ -53,6 +57,8 @@ export default function App(){
                 {/* Screens opened on top of a tab: no bottom navigation. */}
                 <Route element={<AppLayout nav={false}/>}>
                     <Route path="bookings/:id" element={<BookingDetailPage/>}/>
+                    {/* Detail miesta from Uložené; /spots/:id without "detail" is the sheet on the map. */}
+                    <Route path="spots/:id/detail" element={<SpotDetailPage/>}/>
                     <Route path="owner/reservations/:id" element={<OwnerReservationPage/>}/>
                     {/* Pridať miesto: one layout route holds the draft, the steps are its children. "new" is matched before ":id". */}
                     <Route path="owner/spots/new" element={<AddSpotPage/>}>
@@ -70,7 +76,6 @@ export default function App(){
                     <Route path="owner/spots/:id/price" element={<OwnerSpotPricePage/>}/>
                     <Route path="owner/spots/:id/availability" element={<OwnerAvailabilityPage/>}/>
                     <Route path="owner/spots/:id/availability/calendar" element={<OwnerCalendarPage/>}/>
-                    <Route path="spots/:id" element={<SpotDetailPage/>}/>
                     {/* Booking flow: the form (2b) and the summary (2c) share the term through the layout route. */}
                     <Route path="spots/:id/book" element={<BookingPage/>}>
                         <Route index element={<BookingForm/>}/>

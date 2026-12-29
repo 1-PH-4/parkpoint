@@ -5,3 +5,6 @@ import { strings } from "./strings";
 export const ALL_DAY={from:"00:00",to:"00:00"}
 export const isAllDay=({from,to})=>from===ALL_DAY.from&&to===ALL_DAY.to
 export const windowText=(window)=>isAllDay(window)?strings.common.allDay:window.from+" – "+window.to
+
+// "HH:MM" strings compare correctly as text: a time before `min` becomes `min`.
+export const clampTime=(time,min)=>min&&time<min?min:time

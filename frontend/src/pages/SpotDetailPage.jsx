@@ -1,33 +1,30 @@
-import { Navigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
-import { findSpot } from "../api/spots";
-import DetailHeader from "../components/DetailHeader";
+import { useOnline } from "../features/map/useMapData";
+import SpotDetailView from "../features/spots/SpotDetailView";
+import useSpot from "../features/spots/useSpot";
 import useBack from "../hooks/useBack";
-import { distanceMeters } from "../lib/distance";
-import { strings } from "../lib/strings";
-import useCurrentPosition from "../features/map/useCurrentPosition";
-import SpotDetail from "../features/spots/SpotDetail";
+import useSavedSpots from "../hooks/useSavedSpots";
 
-// Detail of the spot with the id from the URL. No bottom navigation, it opens on top of the map.
-// The lookup lives in api/spots.js (shortcut there).
+// Detail miesta, opened from a saved spot. No bottom navigation. "Rezervovať" adds a history entry, so Back returns here.
 export default function SpotDetailPage(){
     const {id}=useParams()
-    const goBack=useBack("/map")
-    // The distance from the user. useCurrentPosition shares the one location store with the map, so a detail opened from the map
-    // has the position at once, and one opened from Uložené (the map never ran) makes the store look the position up itself.
-    // It is a hook, so it stays above the early return below.
-    const position=useCurrentPosition().position
-    const spot=findSpot(id)
-    if(!spot) return <Navigate to="/map" replace/>
-
-    const distance=position?distanceMeters(position,spot.position):null
+    const navigate=useNavigate()
+    const goBack=useBack("/bookings?tab=saved")
+    const online=useOnline()
+    const {spot,status,retry}=useSpot(id)
+    const {isSaved,toggle}=useSavedSpots()
 
     return(
-        <div className="flex h-full flex-col bg-surface-muted motion-safe:animate-fade-up">
-            <DetailHeader title={strings.spotDetail.title} onBack={goBack}/>
-            <div className="min-h-0 flex-1">
-                <SpotDetail spot={spot} distance={distance}/>
-            </div>
-        </div>
+        <SpotDetailView
+            spot={spot}
+            status={status}
+            online={online}
+            saved={spot?isSaved(spot.id):false}
+            onToggleSaved={()=>toggle(spot.id)}
+            onBook={()=>navigate("/spots/"+spot.id+"/book")}
+            onBack={goBack}
+            onRetry={retry}
+        />
     )
 }

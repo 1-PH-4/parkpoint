@@ -13,8 +13,8 @@ export default function ModeSwitch(){
         <SlideSwitch
             checked={owner}
             ariaLabel={strings.mode.switchLabel}
-            offLabel={strings.mode.toOwner}
-            onLabel={strings.mode.toCustomer}
+            offLabel={strings.mode.customer}
+            onLabel={strings.mode.owner}
             onCommit={()=>navigate(owner?"/profile":"/owner/profile")}
         />
     )

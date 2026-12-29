@@ -92,7 +92,7 @@ export default function AddSpotLocationPage(){
     return(
         <div className="relative flex h-full flex-col bg-surface-muted motion-safe:animate-fade-up">
             <div className="relative min-h-0 flex-1">
-                <MapCanvas spots={[]} online={online} focusPosition={focus.position} focusKey={focus.key} onMapState={setMap}/>
+                <MapCanvas spots={[]} focusPosition={focus.position} focusKey={focus.key} onMapState={setMap}/>
                 {/* The pin is drawn over the map and never moves: its tip (the bottom centre) is the centre of the map. */}
                 <div aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/2 z-10">
                     <div className="absolute h-3.5 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-map-pin-ground"/>
@@ -103,7 +103,7 @@ export default function AddSpotLocationPage(){
                         <button type="button" onClick={close} aria-label={strings.owner.wizard.close} className={round}>
                             <DismissRegular fontSize={22} aria-hidden="true"/>
                         </button>
-                        <button type="button" onClick={()=>setSearchOpen(true)} aria-label={strings.map.searchLabel} className="press pointer-events-auto flex h-12.5 min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-surface px-4 text-left text-body shadow-map focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+                        <button type="button" onClick={()=>setSearchOpen(true)} aria-label={strings.map.searchLabel} className="press pointer-events-auto flex h-12.5 min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-surface px-4 text-left text-heading leading-6 font-medium shadow-map focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
                             <SearchRegular fontSize={20} aria-hidden="true" className="flex-none stroke-current stroke-1"/>
                             {loading
                                 ?<span aria-hidden="true" className="h-3.5 w-44 rounded-sm bg-border motion-safe:animate-skeleton"/>
@@ -111,6 +111,7 @@ export default function AddSpotLocationPage(){
                         </button>
                     </div>
                     {!online&&<div className="pointer-events-auto"><MapMessage status="offline">{strings.map.offline}</MapMessage></div>}
+                    {online&&map.status==="error"&&<div className="pointer-events-auto"><MapMessage status="error" onRetry={map.retry}>{strings.map.basemapError}</MapMessage></div>}
                     {location.status==="denied"&&<div className="pointer-events-auto"><MapMessage status="error" onRetry={()=>location.locate(flyTo)}>{strings.map.locationDenied}</MapMessage></div>}
                     {location.status==="unavailable"&&<div className="pointer-events-auto"><MapMessage status="error" onRetry={()=>location.locate(flyTo)}>{strings.map.locationUnavailable}</MapMessage></div>}
                 </div>
@@ -119,7 +120,7 @@ export default function AddSpotLocationPage(){
                     <MapControls onLocate={()=>location.locate(flyTo)} locating={location.status==="locating"} map={map.instance} ready={map.status==="ready"}/>
                 </div>
             </div>
-            <div className="relative z-20 -mt-5 flex flex-none flex-col gap-4.5 rounded-t-lg bg-surface p-4 shadow-sheet">
+            <div className="relative z-20 -mt-5 flex flex-none flex-col gap-4.5 rounded-t-lg bg-surface px-4 pt-4 pb-sheet shadow-sheet">
                 <div className="flex"><WizardSegments step={1}/></div>
                 <div className="flex flex-col gap-1.5">
                     <h1 className="text-title-wizard">{t.title}</h1>

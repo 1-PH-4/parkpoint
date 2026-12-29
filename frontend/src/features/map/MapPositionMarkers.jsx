@@ -40,32 +40,15 @@ function PositionMarker({ map, position, booked = false }) {
             </div>
         ) : (
             <svg
-                width="30"
-                height="30"
-                viewBox="0 0 30 30"
+                width="42"
+                height="42"
+                viewBox="0 0 42 42"
                 aria-hidden="true"
                 className="block"
             >
-                <circle
-                    cx="15"
-                    cy="15"
-                    r="15"
-                    className="fill-map-user-halo"
-                />
-
-                <circle
-                    cx="15"
-                    cy="15"
-                    r="11"
-                    className="fill-surface"
-                />
-
-                <circle
-                    cx="15"
-                    cy="15"
-                    r="8"
-                    className="fill-ink"
-                />
+                <circle cx="21" cy="21" r="21" className="fill-map-user-halo" />
+                <circle cx="21" cy="21" r="11" className="fill-surface drop-shadow-user-dot" />
+                <circle cx="21" cy="21" r="8" className="fill-user-dot" />
             </svg>
         ),
         element,

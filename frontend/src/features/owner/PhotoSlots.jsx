@@ -28,9 +28,11 @@ export function Photo({url,cover,onReplace,onRemove}){
 
 // An empty slot: dashed edge and a camera (design.md, owner photo slot). `height` (a class) replaces the cover / small height,
 // for a screen whose filled photo has another height (the vehicle photo).
-export function EmptySlot({label,cover,height,onClick}){
+// `solid` is the wizard's slot: a grey surface with a soft shadow in place of the dashed edge.
+export function EmptySlot({label,cover,height,solid,onClick}){
+    const look=solid?"press-slot bg-border shadow-photo-slot":"press border-2 border-dashed border-border-strong"
     return(
-        <button type="button" onClick={onClick} className={"press flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-border-strong text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(height??(cover?"h-50":"h-37.5"))}>
+        <button type="button" onClick={onClick} className={look+" flex flex-col items-center justify-center gap-1 rounded-lg text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(height??(cover?"h-50":"h-37.5"))}>
             <CameraRegular fontSize={24} aria-hidden="true"/>
             <span className="text-label">{label}</span>
         </button>
@@ -75,7 +77,7 @@ export default function PhotoSlots({photos,onChange,onUnmount,removable=false}){
     const slot=(index)=>{
         if(photos[index]) return <Photo key={photos[index]} url={photos[index]} cover={index===0} onReplace={()=>pick(index)} onRemove={removable?()=>remove(index):undefined}/>
         // Always three slots: the empty ones are all "add" slots, and a new photo takes the first free one.
-        return <EmptySlot key={"add"+index} cover={index===0} label={index===0?t.addCover:t.add} onClick={()=>pick(null)}/>
+        return <EmptySlot key={"add"+index} cover={index===0} solid={removable} label={index===0?t.addCover:t.add} onClick={()=>pick(null)}/>
     }
 
     return(

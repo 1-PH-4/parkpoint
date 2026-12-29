@@ -14,14 +14,14 @@ export default function AccountCard(){
         <button
             type="button"
             onClick={()=>navigate(prefix+"/profile/edit")}
-            className="press flex items-center gap-3 rounded-lg border border-border bg-surface p-4 text-left shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="press flex items-center gap-3.5 rounded-lg border border-border bg-surface p-4 text-left shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
-            <Avatar size={64} photo={profile.photo_url}/>
+            <Avatar size={60} photo={profile.photo_url} firstName={profile.first_name} lastName={profile.last_name}/>
             <span className="min-w-0 flex-1">
-                <span className="block truncate text-heading">{profile.first_name+" "+profile.last_name}</span>
-                <span className="block truncate text-body-sm text-ink-muted">{profile.email}</span>
+                <span className="block truncate text-account-name">{profile.first_name+" "+profile.last_name}</span>
+                <span className="block truncate text-body-sm text-ink-secondary">{profile.email}</span>
             </span>
-            <ChevronRightRegular fontSize={20} aria-hidden="true" className="shrink-0 text-ink-muted"/>
+            <ChevronRightRegular fontSize={20} aria-hidden="true" className="shrink-0"/>
         </button>
     )
 }

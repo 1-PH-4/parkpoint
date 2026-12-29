@@ -16,15 +16,21 @@ const t=strings.owner
 // With the keyboard open the body gets shorter (pb-keyboard), so the sticky bar sits on the keyboard and every field can be scrolled into view.
 // `missing` (the spot does not exist) swaps the body for the error state and hides the bar.
 // `owner` adds the "Majiteľ" chip to the header (the availability screens have it, 15a-c do not); `saveLabel` replaces "Uložiť"; `saveError` and `notFound` replace the text of the error block and of the missing state.
+// `blocker` is a reason the save cannot run yet: the button stays as it is, a press shows the reason and nothing is saved.
 // `sheet` is a BottomSheet to draw over the whole screen: it must sit directly in the root, which is "relative" for that reason.
 // The add-a-spot wizard uses the same frame: `header` replaces the detail header (the wizard has its own, with the progress segments)
 // and `onSaved` is where a successful save goes when that is not "back" (the next step, or the end of the flow).
-export default function EditShell({title,onBack,onSave,onSaved,header,saveLabel=t.saveLabel,saveDisabled=false,saveError=t.saveError,notFound=strings.owner.edit.notFound,draftKey,missing=false,owner=false,sheet,children}){
+export default function EditShell({title,onBack,onSave,onSaved,header,saveLabel=t.saveLabel,saveDisabled=false,blocker,saveError=t.saveError,notFound=strings.owner.edit.notFound,draftKey,missing=false,owner=false,sheet,children}){
     const [busy,setBusy]=useState(false)
     const [failed,setFailed]=useState(null) // {key,text}
     const shown=failed&&failed.key===draftKey?failed:null
+    const [blocked,setBlocked]=useState(false) // the button was pressed while there was a blocker
 
     const save=async()=>{
+        if(blocker){
+            setBlocked(true)
+            return
+        }
         const key=draftKey
         setBusy(true)
         try{
@@ -43,8 +49,9 @@ export default function EditShell({title,onBack,onSave,onSaved,header,saveLabel=
             {header??<DetailHeader title={title} onBack={onBack} owner={owner}/>}
             <div className="min-h-0 flex-1 overflow-y-auto">{missing?<ErrorState message={notFound}/>:children}</div>
             {!missing&&(
-                <div className="flex flex-none flex-col gap-3 border-t border-border bg-surface p-4">
+                <div className={"flex flex-none flex-col gap-3 bg-surface px-4 pt-4 pb-sheet "+(header?"relative z-10 shadow-bar-up":"border-t border-border")}>
                     {shown&&<MessageBlock kind="error">{shown.text}</MessageBlock>}
+                    {blocked&&blocker&&<MessageBlock kind="error">{blocker}</MessageBlock>}
                     <Button disabled={saveDisabled} busy={busy} busyLabel={saveLabel} onClick={save}>{saveLabel}</Button>
                 </div>
             )}

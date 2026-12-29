@@ -1,9 +1,10 @@
 import { CalendarLtrRegular, CallRegular, ChatRegular } from "@fluentui/react-icons";
 
 import Avatar from "../../components/Avatar";
-import { formatDay, formatTime } from "../../lib/formatDate";
+import { formatDay, formatRemaining, formatTime } from "../../lib/formatDate";
 import { formatAmount } from "../../lib/formatPrice";
 import { strings } from "../../lib/strings";
+import Remaining from "../bookings/Remaining";
 import { NOW } from "../bookings/bookingTimes";
 import { formatArea } from "../spots/spotFormat";
 import { notch, RING } from "../bookings/ticketShape";
@@ -14,9 +15,6 @@ function Heading({children}){
     return <h2 className="mt-3 text-segment font-bold text-ink-soft">{children}</h2>
 }
 
-// Time as "2:49", from a number of minutes.
-const clock=(minutes)=>Math.floor(minutes/60)+":"+String(minutes%60).padStart(2,"0")
-
 // The dark ticket of the owner's reservation (mockups 4b and 4c): the photo with the status, the spot, the countdown and the owner's earnings.
 // "live": time left until the end, with the ring. "upcoming": time left until the start, no ring. Same build as the ticket in Rezervácie.
 function Ticket({reservation,variant}){
@@ -24,7 +22,6 @@ function Ticket({reservation,variant}){
     const start=Date.parse(reservation.starts_at)
     const end=Date.parse(reservation.ends_at)
     const now=Date.parse(NOW)
-    const minutes=Math.max(0,Math.floor(((live?end:start)-now)/60000))
     const share=Math.min(1,Math.max(0,(end-now)/(end-start)))   // the part of the time that is left
 
     return(
@@ -45,7 +42,7 @@ function Ticket({reservation,variant}){
                     </div>
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="tnum text-num-ticket tracking-hero">{clock(minutes)+" "}<span className="text-title-section tracking-normal">h</span></p>
+                            <Remaining text={formatRemaining(live?reservation.ends_at:reservation.starts_at,NOW)}/>
                             <p className="text-label-sm leading-4.5 font-medium text-ink-on-dark">
                                 {live?t.remaining+" · "+strings.owner.until+" "+formatTime(reservation.ends_at):t.toStart+" · "+formatDay(reservation.starts_at,NOW)+" "+formatTime(reservation.starts_at)}
                             </p>
@@ -59,7 +56,7 @@ function Ticket({reservation,variant}){
                     </div>
                 </div>
             </article>
-            <div style={notch("0")} className="relative flex items-center justify-between rounded-b-photo bg-ink px-5 py-4 text-on-ink">
+            <div style={notch("0")} className="relative -mt-px flex items-center justify-between rounded-b-photo bg-ink px-5 py-4 text-on-ink">
                 <span aria-hidden="true" className="absolute inset-x-3.5 top-0 h-0.5 bg-perforation-dark"/>
                 <span className="text-label text-ink-on-dark">{t.earnings}</span>
                 <span className="tnum flex items-baseline gap-0.75">
@@ -95,7 +92,7 @@ export default function OwnerReservationDetail({reservation,variant}){
 
             <Heading>{t.customer}</Heading>
             <section className="flex items-center gap-3 rounded-lg border border-border bg-surface py-3.5 pr-3.5 pl-4 shadow-map">
-                <Avatar size={44}/>
+                <Avatar size={44} firstName={customer.first_name}/>
                 <div className="flex min-w-0 flex-1 flex-col">
                     <p className="truncate text-subhead font-bold">{customer.first_name}</p>
                     <p className="tnum text-body-sm text-ink-muted">{customer.phone}</p>

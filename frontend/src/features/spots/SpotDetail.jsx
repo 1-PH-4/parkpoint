@@ -1,87 +1,42 @@
-import {
-    BuildingMultipleRegular, DialpadRegular, HomeRegular, LocationRegular, PersonRegular, RulerRegular, VehicleCarProfileRegular,
-} from "@fluentui/react-icons";
-import { useNavigate } from "react-router-dom";
+import { DialpadRegular, HomeRegular, RulerRegular } from "@fluentui/react-icons";
 
-import BookmarkButton from "../../components/BookmarkButton";
-import Button from "../../components/Button";
-import { formatDistance } from "../../lib/distance";
-import useSavedSpots from "../../hooks/useSavedSpots";
-import { formatAmount } from "../../lib/formatPrice";
-import StickyBar from "../booking/StickyBar";
+import CarFrontIcon from "../../components/CarFrontIcon";
 import { strings } from "../../lib/strings";
 import AvailabilityDays from "./AvailabilityDays";
-import PhotoSwiper from "./PhotoSwiper";
-import { formatArea, formatCapacity, formatHeight } from "./spotFormat";
+import { formatCapacity, formatHeight } from "./spotFormat";
 
 const t=strings.spotDetail
 
-function FactRow({icon:Icon,label,value}){
+function Tile({icon,text}){
     return(
-        <div className="flex min-h-13 items-center gap-3 border-b border-border last:border-b-0">
-            <Icon fontSize={20} aria-hidden="true" className="shrink-0 text-ink-muted"/>
-            <span className="flex-1 text-body">{label}</span>
-            <span className="text-body-strong">{value}</span>
-        </div>
+        <li className="flex min-h-15 items-center gap-3 rounded-md bg-surface-muted px-3.5">
+            {icon}
+            <span className="min-w-0 text-button-sm">{text}</span>
+        </li>
     )
 }
 
-// Detail of a spot before payment (mockup 2a): its map pin has exact coordinates, but it does not show the street address.
-// `distance` is in metres, or null while the user position is unknown.
-export default function SpotDetail({spot,distance}){
-    const navigate=useNavigate()
-    // The bookmark is the shared saved list: the same spots appear in Rezervácie, Uložené.
-    const {isSaved,toggle}=useSavedSpots()
-    const saved=isSaved(spot.id)
-    const ProviderIcon=spot.provider_type==="business"?BuildingMultipleRegular:PersonRegular
+const iconProps={fontSize:22,"aria-hidden":true,className:"shrink-0 stroke-icon-fine"}
 
+// What the spot detail (mockup 1d) adds to the spot card: facts, free days and the owner. No street address and no entry code:
+// they are secret until payment.
+export default function SpotDetail({spot}){
+    const height=spot.max_vehicle_height_cm
     return(
-        <div className="flex h-full flex-col">
-            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-4">
-                <article className="flex-none border-b border-border bg-surface">
-                    <div className="relative text-on-ink">
-                        <PhotoSwiper spot={spot}/>
-                        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-photo-fade"/>
-                        <BookmarkButton saved={saved} pressed={saved} label={saved?t.saved:t.save} onClick={()=>toggle(spot.id)}/>
-                        <div className="pointer-events-none absolute inset-x-5 bottom-4 flex flex-col gap-0.5">
-                            <h2 className="text-title-lg font-extrabold">{spot.name}</h2>
-                            <p className="text-body-sm text-on-photo-muted">{formatArea(spot.district,spot.city)}</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center justify-between px-5 py-4">
-                        <span className="flex items-baseline gap-1.5">
-                            <span className="text-display">{formatAmount(spot.price)}</span>
-                            <span className="text-body-sm text-ink-soft">{strings.common.perHour}</span>
-                        </span>
-                        {distance!==null&&(
-                            <span className="flex h-9 items-center gap-1.5 rounded-full bg-surface-muted pr-3.5 pl-2.5 text-num-sm whitespace-nowrap">
-                                <LocationRegular fontSize={16} aria-hidden="true" className="shrink-0"/>
-                                {formatDistance(distance)}
-                            </span>
-                        )}
-                    </div>
-                </article>
-
-                <section className="border-y border-border bg-surface px-5">
-                    <FactRow icon={HomeRegular} label={t.type} value={t.types[spot.spot_type]}/>
-                    <FactRow icon={DialpadRegular} label={t.entry} value={t.entryMethods[spot.entry_method]}/>
-                    <FactRow icon={RulerRegular} label={t.height} value={formatHeight(spot.max_vehicle_height_cm)}/>
-                    <FactRow icon={VehicleCarProfileRegular} label={t.capacity} value={formatCapacity(spot.capacity)}/>
-                </section>
-
-                <section className="flex flex-col gap-3.5 border-y border-border bg-surface px-5 py-4">
-                    <AvailabilityDays spot={spot}/>
-                    <div className="flex items-center gap-3 border-t border-border pt-3.5">
-                        <span className="flex size-10 items-center justify-center rounded-full bg-surface-muted">
-                            <ProviderIcon fontSize={20} aria-hidden="true"/>
-                        </span>
-                        <span className="flex-1 text-subhead">{t.provider[spot.provider_type]}</span>
-                    </div>
-                </section>
-            </div>
-            <StickyBar amount={spot.price} suffix={strings.common.perHour}>
-                <Button onClick={()=>navigate("/spots/"+spot.id+"/book")}>{strings.map.reserve}</Button>
-            </StickyBar>
-        </div>
+        <>
+            <ul className="grid grid-cols-2 gap-2 px-4 pt-4">
+                <Tile icon={<HomeRegular {...iconProps}/>} text={t.types[spot.spot_type]}/>
+                <Tile icon={<DialpadRegular {...iconProps}/>} text={t.entryMethods[spot.entry_method]}/>
+                <Tile icon={<RulerRegular {...iconProps}/>} text={height===null?t.noHeightTile:t.heightTile.replace("{height}",formatHeight(height))}/>
+                <Tile icon={<CarFrontIcon fontSize={22}/>} text={formatCapacity(spot.capacity)}/>
+            </ul>
+            <section className="flex flex-col gap-3.5 px-5 pt-5">
+                <AvailabilityDays spot={spot}/>
+                <p className="flex items-center justify-between gap-3 border-t border-border pt-2.5 text-body-sm">
+                    <span className="text-ink-secondary">{t.owner}</span>
+                    <span className="font-semibold">{t.provider[spot.provider_type]}</span>
+                </p>
+            </section>
+        </>
     )
 }

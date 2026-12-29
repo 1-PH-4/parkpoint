@@ -10,14 +10,14 @@ const t=strings.editProfile
 // The photo with its edit button, then the four fields in one card (7c). The draft belongs to the page;
 // `errors` is {field:code} from validateProfile. The photo is not part of the draft: it has its own save in the photo sheet.
 export default function EditProfileForm({draft,errors,onChange,onChangePhoto}){
-    const photo=useProfile().photo_url
+    const profile=useProfile()
     const field=(name,message)=>({value:draft[name],onChange:(value)=>onChange({...draft,[name]:value}),error:errors[name]?message:undefined})
 
     return(
         <div className="flex flex-col gap-5 p-4">
             <div className="flex justify-center">
                 <div className="relative size-24">
-                    <span className="flex rounded-full bg-surface-sunken"><Avatar size={96} photo={photo}/></span>
+                    <span className="flex rounded-full bg-surface-sunken"><Avatar size={96} photo={profile.photo_url} firstName={profile.first_name} lastName={profile.last_name}/></span>
                     {/* 44px target around a 36px button, so it still sits on the photo's corner. */}
                     <button
                         type="button"

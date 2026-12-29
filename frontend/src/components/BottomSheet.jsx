@@ -1,49 +1,33 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef } from "react";
 import { DismissRegular } from "@fluentui/react-icons";
 
 import useOwnTouchMove from "../hooks/useOwnTouchMove";
+import useSheetMotion from "../hooks/useSheetMotion";
 import { strings } from "../lib/strings";
 
 const FOCUSABLE="button:not(:disabled), input:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])";
 
-// Drag to close: past 40% of the sheet height, or a quick flick (0.5 px per ms), closes the sheet.
-const CLOSE_RATIO=0.4
-const FLICK_SPEED=0.5
-
-// Must match the closing duration class below (duration-160).
-const CLOSE_MS=160
-
 // Generic modal sheet. It fills the closest "relative" parent, so anything outside that parent stays visible.
 // `handle` swaps the close X for a drag handle (drag down or tap the scrim to close). Without a `title`, pass `ariaLabel`.
-// The sheet slides in and out (design.md, Motion). `onClosing` is called once, when the closing starts (the parent can show
-// the screen underneath at once); `onClose` is called after the closing animation has finished (the parent removes the sheet).
+// The sheet slides in and out and follows the finger (design.md, Motion; hooks/useSheetMotion). `onClosing(true)` is called when the
+// closing starts (the parent can show the screen underneath at once) and `onClosing(false)` if the sheet is caught and opened again;
+// `onClose` is called once, after the sheet has left the screen (the parent removes it).
 // `onDismiss` replaces closing for the scrim tap, Escape and a drag down: the parent decides what they do
 // (an open picker window closes instead of the sheet).
 // `locked` ignores the scrim tap, Escape and the drag (a request is running); the `close` function still works, so the screen can close the sheet itself.
 // `children` can be a function that receives `close`, for a button inside the sheet that must close it with the animation.
 // `titleAction` (with `handle` and `title`) puts a node at the right of a left-aligned title; it can also be a function that receives `close`.
-// `bleed` (with `handle`, no title) lays the handle over the first child, which then reaches the top edge, and removes the body padding:
-// the spot sheet starts with a full-width photo. `overlay` is drawn above the scrim and under the sheet and takes no taps
-// (the selected pin of the spot sheet stays bright there).
-export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,overlay,titleAction,onDismiss,onClosing,onClose,locked=false,children}){
-    const dialogRef=useRef(null)
+// `coverNav` lets the sheet and its scrim reach the bottom of the screen, over the bottom navigation.
+// `card` (the spot card) draws no header and no background: `children` gets {cardDrag, closing, close, stretchTo} and lays out the
+// whole sheet itself, with `cardDrag` spread on what the sheet can be dragged by. `stretch`, `expanded`, `onSettle` and `instant`:
+// see hooks/useSheetMotion. A card is as high as its content, also into the strip above other sheets.
+// `overlay` is drawn above the scrim and under the sheet and takes no taps (the selected pin stays bright there).
+export default function BottomSheet({title,ariaLabel,handle=false,card=false,overlay,titleAction,onDismiss,stretch,expanded,onSettle,instant,onClosing,onClose,locked=false,coverNav=false,children}){
     const handleRef=useRef(null)
-    const dragStart=useRef(null)
-    const onCloseRef=useRef(onClose)
-    const onClosingRef=useRef(onClosing)
     const titleId=useId()
-    const [dragY,setDragY]=useState(0)
-    const [dragging,setDragging]=useState(false)
-    // "enter": mounted below the screen, "open": in place, "closing": sliding out. With reduced motion there is no travel.
-    const [reduceMotion]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-    const [phase,setPhase]=useState(()=>reduceMotion?"open":"enter")
+    const {dialogRef,scrimRef,closing,close,dismiss,stretchTo,dragHandlers,cardHandlers}=useSheetMotion({locked,onDismiss,onClosing,onClose,stretch,expanded,onSettle,instant})
 
     useOwnTouchMove(handleRef)
-    useEffect(()=>{
-        onCloseRef.current=onClose
-        onClosingRef.current=onClosing
-    })
-
     // On open: remember what had focus, move focus into the sheet, lock page scroll. On close: undo.
     useEffect(()=>{
         const opener=document.activeElement
@@ -56,33 +40,6 @@ export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,ov
             opener?.focus?.({preventScroll:true})
         }
     },[])
-
-    // Wait two frames so the browser paints the sheet below the screen first, then slide it up.
-    useEffect(()=>{
-        if(phase!=="enter") return
-        let inner
-        const outer=requestAnimationFrame(()=>{
-            inner=requestAnimationFrame(()=>setPhase("open"))
-        })
-        return()=>{
-            cancelAnimationFrame(outer)
-            cancelAnimationFrame(inner)
-        }
-    },[phase])
-
-    // Tell the parent when the closing starts (every way of closing ends up here), and again when the sheet has left the screen.
-    useEffect(()=>{
-        if(phase!=="closing") return
-        onClosingRef.current?.()
-        const timer=setTimeout(()=>onCloseRef.current(),reduceMotion?0:CLOSE_MS)
-        return()=>clearTimeout(timer)
-    },[phase,reduceMotion])
-
-    const close=()=>setPhase("closing")
-    const dismiss=()=>{
-        if(locked) return
-        onDismiss?onDismiss():close()
-    }
 
     // Escape closes; Tab and Shift+Tab loop inside the sheet (focus trap).
     const handleKeyDown=(event)=>{
@@ -106,48 +63,14 @@ export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,ov
         }
     }
 
-    // Pointer events cover finger and mouse. setPointerCapture keeps the events coming to the header even if the finger leaves it.
-    const startDrag=(event)=>{
-        if(locked) return
-        event.currentTarget.setPointerCapture(event.pointerId)
-        dragStart.current={y:event.clientY,time:event.timeStamp}
-        setDragging(true)
-    }
-    const moveDrag=(event)=>{
-        if(!dragStart.current) return
-        setDragY(Math.max(0,event.clientY-dragStart.current.y))
-    }
-    const endDrag=(event)=>{
-        if(!dragStart.current) return
-        const distance=Math.max(0,event.clientY-dragStart.current.y)
-        const speed=distance/Math.max(1,event.timeStamp-dragStart.current.time)
-        dragStart.current=null
-        setDragging(false)
-        // Closing continues from where the finger let go, because the transform changes from dragY to 100%.
-        if(!locked&&(distance>CLOSE_RATIO*dialogRef.current.offsetHeight||(distance>0&&speed>FLICK_SPEED))){
-            if(onDismiss){
-                setDragY(0)
-                onDismiss()
-            }else close()
-        }else setDragY(0)
-    }
-
-    const closing=phase==="closing"
-    // Slower and decelerating when it arrives, quicker and accelerating when it leaves.
-    const motion=closing
-        ?"motion-safe:transition-transform motion-safe:duration-160 motion-safe:ease-in"
-        :"motion-safe:transition-transform motion-safe:duration-220 motion-safe:ease-out"
-    const scrimMotion=closing
-        ?"motion-safe:transition-opacity motion-safe:duration-160 motion-safe:ease-in"
-        :"motion-safe:transition-opacity motion-safe:duration-220 motion-safe:ease-out"
-    // The one inline style: Tailwind cannot express a value that changes while the finger moves.
-    const transform=phase==="open"?(handle?"translateY("+dragY+"px)":"none"):"translateY(100%)"
-
     return(
-        // While closing, taps pass through to the screen underneath. pb-keyboard lifts the sheet onto the open keyboard; a sheet that
+        // While closing, taps pass through to the screen underneath, but the sheet itself can still be caught by its header. pb-keyboard lifts the sheet onto the open keyboard; a sheet that
         // no longer fits gets shorter (max-h-full), so its header stays visible and its body scrolls.
-        <div className={"absolute inset-0 z-30 flex flex-col justify-end pt-8 pb-keyboard"+(closing?" pointer-events-none":"")}>
-            <div aria-hidden="true" onClick={dismiss}className={"absolute inset-0 bg-scrim "+scrimMotion+(phase==="open"?" opacity-100":" opacity-0")}/>
+        <div
+            // Inline: moves the bottom edge below the parent by the height of the navigation, which then no longer lies under the sheet.
+            style={coverNav?{bottom:"calc(-1 * var(--sheet-cover, 0px))","--nav-height":"0px"}:undefined}
+            className={"absolute inset-0 z-30 flex flex-col justify-end overflow-clip pt-8 pb-keyboard"+(closing?" pointer-events-none":"")}>
+            <div ref={scrimRef} aria-hidden="true" onClick={dismiss} className="absolute inset-0 bg-scrim"/>
             {overlay&&<div aria-hidden="true" className="pointer-events-none absolute inset-0">{overlay}</div>}
             <div
                 ref={dialogRef}
@@ -157,22 +80,18 @@ export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,ov
                 aria-label={title?undefined:ariaLabel}
                 tabIndex={-1}
                 onKeyDown={handleKeyDown}
-                style={{transform}}
-                className={"relative mx-auto flex max-h-full w-full max-w-120 flex-col rounded-t-lg bg-surface shadow-sheet outline-none "+(bleed?"overflow-hidden ":"")+(dragging?"":motion)}
+                // after: more sheet below the screen edge, seen only when the sheet is pulled or bounces above its place.
+                className={"relative mx-auto flex w-full max-w-120 flex-col rounded-t-sheet outline-none "+(card?"shrink-0 ":"max-h-full bg-surface shadow-sheet ")+"after:absolute after:inset-x-0 after:top-full after:-mt-px after:h-24 after:bg-surface"+(closing?" pointer-events-auto":"")}
             >
+                {card?children({cardDrag:cardHandlers,closing,close,stretchTo}):(<>
                 {handle?(
                     // The drag gesture lives on this header only, never on the scrolling body.
                     <div
                         ref={handleRef}
-                        onPointerDown={startDrag}
-                        onPointerMove={moveDrag}
-                        onPointerUp={endDrag}
-                        onPointerCancel={endDrag}
-                        className={bleed
-                            ?"absolute inset-x-0 top-0 z-10 flex h-touch touch-none flex-col pt-2"
-                            :"flex min-h-touch flex-none touch-none flex-col px-gutter pt-3"}
+                        {...dragHandlers}
+                        className="flex min-h-touch flex-none touch-none flex-col px-gutter pt-3"
                     >
-                        <div aria-hidden="true" className={"mx-auto h-1.25 w-10 rounded-full "+(bleed?"bg-handle-on-photo":"bg-border-control")}/>
+                        <div aria-hidden="true" className="mx-auto h-1.25 w-10 rounded-full bg-border-control"/>
                         {title&&(titleAction
                             ?(
                                 // Title at the left, an action at the right. The action stops pointer-down so a tap on it never starts a drag.
@@ -198,9 +117,11 @@ export default function BottomSheet({title,ariaLabel,handle=false,bleed=false,ov
                         </button>
                     </div>
                 )}
-                <div className={"min-h-0 flex-1 overflow-y-auto overscroll-contain "+(bleed?"":"px-gutter pt-2 pb-4")}>
+                {/* No taps on the content while closing: a button there could run its action twice. */}
+                <div className={"min-h-0 flex-1 overflow-y-auto overscroll-contain px-gutter pt-2 pb-sheet"+(closing?" pointer-events-none":"")}>
                     {typeof children==="function"?children(close):children}
                 </div>
+                </>)}
             </div>
         </div>
     )

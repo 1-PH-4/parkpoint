@@ -1,33 +1,54 @@
 import { SearchRegular } from "@fluentui/react-icons";
-import { SlidersHorizontal } from "@phosphor-icons/react";
 
+import { APP_NOW } from "../../api/clock";
+import { dayDiff, formatShortDate } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
 
+// "Dnes · 12:00 – 14:00" or "28. 12. · 12:00 – 14:00" for the applied filter. After an address there is no dot between day and time.
+function filterText({date,from,to},dot=" · "){
+    const iso=date+"T12:00:00Z"
+    const day=dayDiff(iso,APP_NOW)===0?strings.filters.today:formatShortDate(iso)
+    return day+dot+from+" – "+to
+}
+
 // The floating search pill over the map (design.md, Map, Header). There is no white header on Mapa.
-// Search and filter are one pill: the filter button sits inside it, without an edge of its own.
+// Search and filter are one pill of two buttons with a thin divider between them. An applied filter turns the filter icon orange
+// and changes the button's name; it never gets a dot.
 // The search button has no focus outline: closing the search screen returns focus here and the ring looked like a bug.
-// Fluent has no bold weight, so the search icon gets a 1px outline of its own colour (stroke-1) to look heavier.
-// The filter icon is Phosphor (design.md, Iconography).
-export default function MapHeader({placeName,onOpenSearch,onOpenFilters,searchRef}){
+// `filter` is the applied filter or null. The pill has one line: a chosen address stands in front of the term.
+export default function MapHeader({placeName,filter,onOpenSearch,onOpenFilters,searchRef}){
     return(
-        <div className="pointer-events-auto flex h-12.5 w-full items-center rounded-full border border-border bg-surface pr-1 shadow-map">
+        <div className="pointer-events-auto flex h-12.5 w-full items-center rounded-full bg-surface shadow-float">
             <button
                 ref={searchRef}
                 type="button"
                 onClick={onOpenSearch}
-                className={"active:bg-surface-muted flex h-full min-w-0 flex-1 items-center gap-2 rounded-full pl-4 text-left text-body outline-none "+(placeName?"text-ink":"text-ink-muted")}
+                className="active:bg-surface-muted flex h-full min-w-0 flex-1 items-center gap-3 rounded-l-full pr-2 pl-5 text-left text-ink outline-none"
             >
-                <SearchRegular fontSize={20} aria-hidden="true" className="shrink-0 stroke-current stroke-1"/>
-                <span className="truncate">{placeName??strings.map.headerPlaceholder}</span>
+                <SearchRegular fontSize={22} aria-hidden="true" className="shrink-0 stroke-icon-search"/>
+                {placeName&&filter?(
+                    // Two parts, so that a long address gets the dots and the term stays whole (design.md, Header).
+                    <span className="flex min-w-0 text-search">
+                        <span className="truncate">{placeName}</span>
+                        <span className="shrink-0 whitespace-pre">{" · "+filterText(filter," ")}</span>
+                    </span>
+                ):(
+                    <span className="truncate text-search">{placeName??(filter?filterText(filter):strings.map.searchTitle)}</span>
+                )}
             </button>
+            <span aria-hidden="true" className="h-8 w-px shrink-0 bg-search-divider"/>
+            {/* No `press`: a scaled half would come loose from the pill. pr-2 keeps the icon 30px from the end. */}
             <button
                 type="button"
                 onClick={onOpenFilters}
-                aria-label={strings.map.filters}
+                aria-label={filter?strings.map.filtersOn:strings.map.filters}
                 aria-haspopup="dialog"
-                className="press flex h-full w-12 shrink-0 items-center justify-center rounded-full active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className={"flex h-full w-13 shrink-0 items-center justify-center rounded-r-full pr-2 active:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink "+(filter?"text-accent":"text-ink")}
             >
-                <SlidersHorizontal size={24} weight="bold" aria-hidden="true" className="text-ink"/>
+                {/* Drawn glyph (design.md, Iconography): two sliders, as in the mockup. */}
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 8h9M19 8h1M4 16h1M11 16h9M13 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/>
+                </svg>
             </button>
         </div>
     )

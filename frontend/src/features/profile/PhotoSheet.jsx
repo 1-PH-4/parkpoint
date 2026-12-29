@@ -20,7 +20,7 @@ function OptionRow({icon:Icon,label,onClick,danger=false}){
             onClick={onClick}
             className={"flex h-16 w-full items-center gap-3 border-b border-border text-left text-body last:border-b-0 active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(danger?"text-danger":"")}
         >
-            <Icon fontSize={24} aria-hidden="true" className={"shrink-0 "+(danger?"text-danger":"text-ink-muted")}/>
+            <Icon fontSize={24} aria-hidden="true" className={"shrink-0 text-ink"}/>
             {label}
         </button>
     )
@@ -95,7 +95,6 @@ export default function PhotoSheet({onClose}){
                 {(close)=>picked?(
                     <div className="flex flex-col items-center pt-4">
                         <PhotoCropper key={picked} src={picked} imgRef={imgRef} crop={crop} onChange={setCrop}/>
-                        <p className="mt-2 text-caption text-ink-muted">{t.previewHint}</p>
                         <div className="mt-6 flex w-full flex-col gap-2">
                             <Button busy={saving} busyLabel={t.save} onClick={()=>save(close)}>{t.save}</Button>
                             <Button variant="text" disabled={saving} onClick={()=>choose(null)}>{t.chooseOther}</Button>

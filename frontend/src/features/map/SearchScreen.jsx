@@ -26,7 +26,7 @@ export default function SearchScreen({online,recent,onClearRecent,onSelect,onClo
             {/* Same left/right/top offset and height as the pill on the map (SpotMap + MapHeader), so it does not jump. */}
             <div className="shrink-0 px-3 pt-map-top pb-4">
                 {/* Flat pill (design.md, Hľadanie adresy): no edge and no shadow; the orange caret shows the focus. */}
-                <div className="flex h-12.5 items-center rounded-full bg-surface-search px-1">
+                <div className="flex h-12.5 items-center rounded-full bg-surface-search px-1.5">
                     <button type="button" onClick={onClose} aria-label={strings.search.back} className={iconButton}>
                         <ChevronLeftRegular fontSize={20} aria-hidden="true"/>
                     </button>

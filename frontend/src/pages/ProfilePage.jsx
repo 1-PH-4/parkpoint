@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import NotificationButton from "../components/NotificationButton";
@@ -14,11 +15,16 @@ export default function ProfilePage(){
     const {owner,prefix}=useMode()
     const navigate=useNavigate()
     const unread=useNotifications().some((n)=>!n.is_read)
+    // The "Majiteľ" chip pops in only after a switch on this screen.
+    const [firstMode]=useState(owner)
+    const [switched,setSwitched]=useState(false)
+    if(!switched&&owner!==firstMode) setSwitched(true)
     return(
         <div className="flex h-full flex-col bg-surface-muted">
             <ScreenHeader
                 title={strings.profile.title}
                 owner={owner}
+                chipClassName={switched?"motion-safe:animate-chip-pop":""}
                 right={<NotificationButton unread={unread} onClick={()=>navigate(prefix+"/notifications")}/>}
             />
             {/* The scrolling box is not a flex column itself, otherwise its children would shrink instead of scroll. */}

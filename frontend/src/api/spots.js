@@ -5,4 +5,7 @@ import { mockSpots } from "./mock/spots";
 // (the screens will then need a loading state).
 export const findSpot = (id) => mockSpots.find((spot) => String(spot.id) === String(id)) ?? null;
 
+// The same lookup as a request, for screens that show loading and error. null: the spot no longer exists.
+export const getSpot = async (id) => findSpot(id);
+
 export const findSpots = (ids) => ids.map(findSpot).filter(Boolean);

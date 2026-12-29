@@ -48,6 +48,9 @@ export function clearSpotDraft(){
     emit()
 }
 
+// At least one day of the weekly schedule has a time window. "Zverejniť miesto" needs it.
+export const hasAvailability=(value)=>Object.values(value.weekly_windows??{}).some(Boolean)
+
 // The first step whose data is still missing, so a step opened by a typed address (or after a reload) sends the owner back.
 export function firstMissingStep(value){
     if(value.latitude===null) return "location"

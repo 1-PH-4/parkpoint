@@ -1,5 +1,3 @@
-import { SearchRegular } from "@fluentui/react-icons";
-import { SlidersHorizontal } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 
 import { getReservation } from "../../api/reservations";
@@ -7,6 +5,7 @@ import { strings } from "../../lib/strings";
 import BookedCard from "./BookedCard";
 import MapAttribution from "./MapAttribution";
 import MapCanvas from "./MapCanvas";
+import MapHeader from "./MapHeader";
 import MapMessage from "./MapMessage";
 import useCurrentPosition from "./useCurrentPosition";
 import { useOnline } from "./useMapData";
@@ -44,16 +43,13 @@ export default function BookedMap({reservationId}){
                     mode="booked"
                     bookedSpot={reservation?{position:reservation.position}:null}
                     userPosition={user.position}
-                    online={online}
                     onMapState={setMapState}
                 />
                 <div className="pointer-events-none absolute inset-x-3 top-map-top z-10 flex flex-col gap-3">
-                    <div aria-hidden="true" className="flex h-12.5 w-full items-center gap-2.5 rounded-full border border-border bg-surface pr-1 pl-4 shadow-map">
-                        <SearchRegular fontSize={20} className="shrink-0 stroke-current stroke-1 text-ink-muted"/>
-                        <span className="flex-1 truncate text-body text-ink-muted">{strings.map.searchPlaceholder}</span>
-                        <span className="flex h-full w-12 items-center justify-center"><SlidersHorizontal size={24} weight="bold" className="text-ink"/></span>
-                    </div>
+                    {/* The pill of the main map, as a picture only: `inert` takes its buttons out of taps, focus and screen readers. */}
+                    <div inert><MapHeader/></div>
                     {!online&&<div className="pointer-events-auto"><MapMessage status="offline">{strings.map.offline}</MapMessage></div>}
+                    {online&&mapState.status==="error"&&<div className="pointer-events-auto"><MapMessage status="error" onRetry={mapState.retry}>{strings.map.basemapError}</MapMessage></div>}
                 </div>
                 <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex flex-col gap-2">
                     <div className="flex items-center pl-1"><MapAttribution map={mapState.instance} ready={mapState.status==="ready"}/></div>

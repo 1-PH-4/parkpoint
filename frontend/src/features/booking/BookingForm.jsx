@@ -1,41 +1,41 @@
-import { CalendarCancelRegular } from "@fluentui/react-icons";
-import { useRef, useState } from "react";
+import { CalendarCancelRegular, ChevronDownRegular } from "@fluentui/react-icons";
+import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 
-import { bookableEnds, bookableStarts, getBusyRanges, toTime } from "../../api/availability";
-import { APP_NOW } from "../../api/clock";
+import { toTime } from "../../api/availability";
+import { getNow } from "../../api/clock";
 import Button from "../../components/Button";
-import DatePicker from "../../components/DatePicker";
-import DetailHeader from "../../components/DetailHeader";
 import OfflineBanner from "../../components/OfflineBanner";
-import PickerWindow from "../../components/PickerWindow";
 import useBack from "../../hooks/useBack";
-import { localDate } from "../../lib/formatDate";
+import { localDate, sevenDays } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
-import { formatSheetDate, formatTermDate } from "./bookingFormat";
+import DayStrip from "../spots/DayStrip";
+import { formatDayDate, formatDayLine } from "./bookingFormat";
+import BookingHeader from "./BookingHeader";
+import DatePopover from "./DatePopover";
 import StickyBar from "./StickyBar";
-import TermField from "./TermField";
 import TimeGridSheet from "./TimeGridSheet";
 import VehicleSection from "./VehicleSection";
 
 const t=strings.booking
 
-// Rezervovať (2b): date, start, end and the vehicle. Only free times are offered, so the end is always after the start.
+const time="press flex items-center gap-0.75 rounded-sm tnum text-time-fit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+
+// Rezervovať (2a): the time, the day and the vehicle. Only free times are offered, so the end is always after the start.
 export default function BookingForm(){
-    const {spot,booking,vehicles,online}=useOutletContext()
-    const {term,intervals,taken,price}=booking
+    const {spot,booking,vehicles,online,distance}=useOutletContext()
+    const {term,intervals,taken,price,tick}=booking
     const navigate=useNavigate()
     const goBack=useBack("/spots/"+spot.id)
-    const [open,setOpen]=useState(null) // "from" | "to" (the sheets)
-    const [dateState,setDateState]=useState("closed") // "closed" | "open" | "closing": the date window stays mounted while it plays out
-    const dateField=useRef(null)
+    const [sheet,setSheet]=useState(null) // "from" | "to"
 
-    const closeDate=()=>{
-        setDateState("closing")
-        dateField.current?.focus()
-    }
+    useEffect(()=>{
+        tick()
+        const timer=setInterval(tick,15000)
+        return()=>clearInterval(timer)
+    },[tick])
 
-    const header=<DetailHeader title={t.title} onBack={goBack}/>
+    const header=<BookingHeader spot={spot} distance={distance} onBack={goBack}/>
 
     if(!term){
         return(
@@ -52,61 +52,55 @@ export default function BookingForm(){
         )
     }
 
+    const now=getNow()
+    const today=localDate(now)
+    const days=sevenDays(today).map((day)=>{
+        const available=booking.dayState(day.date)==="free"
+        return{...day,available,info:available?"":t.busyDay}
+    })
     const ready=online&&vehicles.status==="ready"
+
     return(
         <div className="relative flex h-full flex-col bg-surface-muted">
             {header}
             {!online&&<OfflineBanner>{t.offline}</OfflineBanner>}
-            <main className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pt-3 pb-4">
-                <section className="flex flex-col gap-3">
-                    <h2 className="text-heading">{t.term}</h2>
-                    <div className="relative">
-                        <TermField label={t.date} value={formatTermDate(term.date)} open={dateState==="open"} fieldRef={dateField} onClick={()=>setDateState(dateState==="open"?"closing":"open")}/>
-                        {dateState!=="closed"&&(
-                            <PickerWindow label={t.datePicker} onClose={closeDate} closing={dateState==="closing"} onExited={()=>setDateState("closed")}>
-                                <DatePicker
-                                    bare
-                                    value={term.date}
-                                    today={localDate(APP_NOW)}
-                                    dayState={booking.dayState}
-                                    onChange={(date)=>{booking.setDate(date);closeDate()}}
-                                />
-                                <p className="mt-2 pl-3 text-caption text-ink-muted">{t.dateHint}</p>
-                            </PickerWindow>
-                        )}
+            <main className="min-h-0 flex-1 overflow-y-auto pb-4">
+                <section className="mx-4 mt-4 rounded-lg bg-surface pb-4 shadow-group">
+                    <div className="flex items-center gap-2.5 px-4 pt-3.5 whitespace-nowrap">
+                        <button type="button" aria-haspopup="dialog" aria-label={t.changeStart.replace("{time}",toTime(term.from))} onClick={()=>setSheet("from")} className={time}>
+                            {toTime(term.from)}
+                            <ChevronDownRegular fontSize={18} aria-hidden="true" className="text-ink-secondary"/>
+                        </button>
+                        <span aria-hidden="true" className="text-time-fit">–</span>
+                        <button type="button" aria-haspopup="dialog" aria-label={t.changeEnd.replace("{time}",toTime(term.to))} onClick={()=>setSheet("to")} className={time}>
+                            {toTime(term.to)}
+                            <ChevronDownRegular fontSize={18} aria-hidden="true" className="text-ink-secondary"/>
+                        </button>
                     </div>
-                    <div className="flex gap-3">
-                        <TermField label={t.from} value={toTime(term.from)} error={taken} haspopup="dialog" onClick={()=>setOpen("from")}/>
-                        <TermField label={t.to} value={toTime(term.to)} error={taken} haspopup="dialog" onClick={()=>setOpen("to")}/>
+                    <p className="px-4 text-lead text-ink-secondary">{formatDayLine(term.date,term.to-term.from)}</p>
+                    <div className="px-4 pt-4.5 pb-3">
+                        <DayStrip days={days} selected={term.date} onSelect={booking.setDate} label={t.daysLabel}/>
                     </div>
-                    {taken&&<p role="alert" className="text-body-sm">{t.taken}</p>}
+                    <DatePopover value={term.date} today={today} dayState={booking.dayState} onChange={booking.setDate}/>
                 </section>
-                <VehicleSection vehicles={vehicles}/>
+                {taken&&<p role="alert" className="mx-4 mt-3 rounded-md bg-danger-surface p-4 text-body-sm">{t.taken}</p>}
+
+                <div className="px-gutter pt-6">
+                    <VehicleSection vehicles={vehicles}/>
+                </div>
             </main>
-            <StickyBar amount={price.base}>
+            <StickyBar amount={price.total} note={t.withFee}>
                 <Button disabled={!ready} onClick={()=>navigate("/spots/"+spot.id+"/book/summary")}>{t.continue}</Button>
             </StickyBar>
 
-            {open==="from"&&(
+            {sheet&&(
                 <TimeGridSheet
-                    title={t.startTitle}
-                    subtitle={formatSheetDate(term.date)}
-                    options={bookableStarts(intervals)}
-                    value={term.from}
-                    busy={getBusyRanges(spot,term.date)}
-                    onConfirm={booking.setFrom}
-                    onClose={()=>setOpen(null)}
-                />
-            )}
-            {open==="to"&&(
-                <TimeGridSheet
-                    title={t.endTitle}
-                    subtitle={t.startSubtitle+" "+toTime(term.from)}
-                    options={bookableEnds(intervals,term.from)}
-                    value={term.to}
-                    busy={getBusyRanges(spot,term.date)}
-                    onConfirm={booking.setTo}
-                    onClose={()=>setOpen(null)}
+                    side={sheet}
+                    subtitle={formatDayDate(term.date)}
+                    intervals={intervals}
+                    term={term}
+                    onConfirm={booking.setTimes}
+                    onClose={()=>setSheet(null)}
                 />
             )}
         </div>

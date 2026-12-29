@@ -1,17 +1,19 @@
-import { ErrorCircleRegular, LockClosedRegular, ShieldCheckmarkRegular } from "@fluentui/react-icons";
+import { ErrorCircleRegular, InfoRegular, LockClosedRegular, ShieldCheckmarkRegular } from "@fluentui/react-icons";
 import { useState, useSyncExternalStore } from "react";
 import { Navigate, useNavigate, useOutletContext } from "react-router-dom";
 
+import { getNow } from "../../api/clock";
 import { getDefaultPaymentMethod, getPaymentMethodList, subscribePaymentMethods } from "../../api/paymentMethods";
 import { payReservation } from "../../api/reservations";
 import Button from "../../components/Button";
-import DetailHeader from "../../components/DetailHeader";
 import OfflineBanner from "../../components/OfflineBanner";
-import { formatDistance } from "../../lib/distance";
+import { localIso } from "../../lib/formatDate";
 import { formatPrice } from "../../lib/formatPrice";
+import { freeCancelText } from "../../lib/freeCancel";
 import useBack from "../../hooks/useBack";
 import { strings } from "../../lib/strings";
-import { dayWord, formatHours, formatWindow } from "./bookingFormat";
+import { formatDayLine, formatHours, formatWindow } from "./bookingFormat";
+import BookingHeader from "./BookingHeader";
 import ConfirmedSheet from "./ConfirmedSheet";
 import { PaymentRow, PaymentSheet } from "./PaymentChoice";
 import StickyBar from "./StickyBar";
@@ -22,12 +24,25 @@ function Row({label,value,strong=false}){
     return(
         <div className="flex items-baseline justify-between">
             <span className={strong?"text-subhead":"text-button-sm font-medium text-ink-muted"}>{label}</span>
-            <span className={strong?"text-title":"text-button-sm"}>{value}</span>
+            <span className={strong?"text-num-summary":"text-button-sm"}>{value}</span>
         </div>
     )
 }
 
-// Súhrn (2c) and the payment: processing and failed are states of this screen, the confirmation (2d) is a sheet over it.
+// Until when the reservation can be cancelled for free, or that it no longer can.
+function FreeCancel({start}){
+    const text=freeCancelText(start,getNow())
+    return(
+        <div className="mx-4 flex items-center gap-2.5 text-label">
+            {text
+                ?<ShieldCheckmarkRegular fontSize={20} aria-hidden="true" className="shrink-0 text-success"/>
+                :<InfoRegular fontSize={20} aria-hidden="true" className="shrink-0 text-ink-secondary"/>}
+            <span>{text??strings.common.noFreeCancel}</span>
+        </div>
+    )
+}
+
+// Súhrn (2b) and the payment: processing and failed are states of this screen, the confirmation (2c) is a sheet over it.
 export default function BookingSummary(){
     const {spot,booking,vehicles,online,distance}=useOutletContext()
     const {term,price}=booking
@@ -66,41 +81,31 @@ export default function BookingSummary(){
 
     const processing=phase==="processing"
     return(
-        <div className="relative flex h-full flex-col bg-surface">
-            <DetailHeader title={t.title} onBack={goBack} backDisabled={processing}/>
+        <div className="relative flex h-full flex-col bg-surface-muted">
+            <BookingHeader spot={spot} distance={distance} onBack={goBack} backDisabled={processing}/>
             {!online&&<OfflineBanner>{strings.booking.offline}</OfflineBanner>}
-            <main className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-4">
-                <article className="flex-none border-b border-border">
-                    <div className="relative h-47.5 bg-surface-sunken text-on-ink">
-                        {spot.photos[0]&&<img src={spot.photos[0]} alt="" className="size-full object-cover"/>}
-                        <div aria-hidden="true" className="absolute inset-0 bg-photo-fade"/>
-                        <h2 className="absolute inset-x-4 bottom-3.5 text-title">{spot.name}</h2>
+            <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto py-4">
+                <article className="mx-4 flex-none rounded-lg bg-surface shadow-group">
+                    <div className="px-4 pt-3.5">
+                        <p className="tnum whitespace-nowrap text-time-fit">{formatWindow(term.from,term.to)}</p>
+                        <p className="text-lead text-ink-secondary">{formatDayLine(term.date,term.to-term.from)}</p>
                     </div>
-                    <div className="flex flex-col gap-3.5 p-4">
-                        <div className="flex items-end justify-between gap-3">
-                            <div className="flex flex-col">
-                                <span className="text-label-sm font-medium text-ink-soft">{dayWord(term.date)}</span>
-                                <span className="tnum text-num-sheet">{formatWindow(term.from,term.to)}</span>
-                            </div>
-                            {distance!==null&&<span className="flex h-8 flex-none items-center rounded-full bg-surface-muted px-3 text-body-sm font-bold whitespace-nowrap">{formatDistance(distance)}</span>}
-                        </div>
-                        <div className="flex items-center justify-between gap-3 border-t border-border pt-3.5">
-                            <span className="flex items-center gap-2 text-label-sm text-ink-soft">
-                                <LockClosedRegular fontSize={16} aria-hidden="true"/>
-                                {t.addressAfterPayment}
-                            </span>
-                            <span className="flex-none text-body-sm font-bold tracking-wide whitespace-nowrap">{vehicle.plate}</span>
-                        </div>
+                    <div className="flex items-center justify-between gap-3 px-4 pt-4.5 pb-4">
+                        <span className="flex items-center gap-2 text-body-sm text-ink-secondary">
+                            <LockClosedRegular fontSize={16} aria-hidden="true"/>
+                            {t.addressAfterPayment}
+                        </span>
+                        <span className="flex-none text-label font-bold tracking-wide whitespace-nowrap">{vehicle.plate}</span>
                     </div>
+                    <div aria-hidden="true" className="mx-4 h-px bg-border"/>
+                    <section className="flex flex-col gap-2 p-4">
+                        <Row label={formatHours(price.hours)+" "+t.hours+" × "+formatPrice(spot.price)} value={formatPrice(price.base)}/>
+                        <Row label={t.fee} value={formatPrice(price.fee)}/>
+                        <div className="my-1 h-px bg-border"/>
+                        <Row strong label={t.total} value={formatPrice(price.total)}/>
+                        <span className="text-caption font-medium text-ink-muted">{t.vat+" "+formatPrice(price.vat)}</span>
+                    </section>
                 </article>
-
-                <section className="mx-4 flex flex-col gap-2">
-                    <Row label={formatHours(price.hours)+" "+t.hours+" × "+formatPrice(spot.price)} value={formatPrice(price.base)}/>
-                    <Row label={t.fee} value={formatPrice(price.fee)}/>
-                    <div className="my-1 h-px bg-border"/>
-                    <Row strong label={t.total} value={formatPrice(price.total)}/>
-                    <span className="text-caption font-medium text-ink-muted">{t.vat+" "+formatPrice(price.vat)}</span>
-                </section>
 
                 <PaymentRow method={selectedMethod} disabled={processing} onOpen={()=>setSheet(true)}/>
 
@@ -117,12 +122,7 @@ export default function BookingSummary(){
                         </div>
                         <Button variant="text" className="-mt-3 self-start" onClick={()=>setSheet(true)}>{t.changeCard}</Button>
                     </>
-                ):(
-                    <div className="mx-4 flex items-center gap-2.5 text-label">
-                        <ShieldCheckmarkRegular fontSize={20} aria-hidden="true" className="shrink-0 text-success"/>
-                        <span>{t.freeCancel}</span>
-                    </div>
-                )}
+                ):<FreeCancel start={localIso(term.date,term.from)}/>}
             </main>
             <StickyBar amount={price.total}>
                 <Button busy={processing} busyLabel={t.processing} disabled={!online||phase==="unavailable"} onClick={pay}>
