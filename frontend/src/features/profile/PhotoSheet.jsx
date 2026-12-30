@@ -20,7 +20,7 @@ function OptionRow({icon:Icon,label,onClick,danger=false}){
             onClick={onClick}
             className={"flex h-16 w-full items-center gap-3 border-b border-border text-left text-body last:border-b-0 active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(danger?"text-danger":"")}
         >
-            <Icon fontSize={24} aria-hidden="true" className={"shrink-0 text-ink"}/>
+            <Icon fontSize={24} aria-hidden="true" className={"shrink-0 "+(danger?"text-danger":"text-ink")}/>
             {label}
         </button>
     )
