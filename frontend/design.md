@@ -228,6 +228,7 @@ A colour token must not share its name with a custom utility: `--color-X` also c
 - **Press:** everything lightens in dark mode (`press-brightness`, `surface-active`); only a picker field darkens. A photo, a logo or a drawing never lightens: a card lightens only its fill (`press-surface`, `card-active`), and what is only a picture (a card in Uložené, the tiles of Typ mapy and Vzhľad with `press-picture`) only scales.
 - **Bell:** a `surface-sunken` circle while pressed, in both themes.
 - **Typ mapy:** the drawing of the default map uses the dark map colours.
+- **System bars of the installed Android app:** the status bar follows the theme of the app (`theme-color` in `index.html`). The bar with the system buttons cannot: the manifest has no `theme_color`, so that Chrome colours it by the light or dark mode of the phone. The launch screen has one colour for both themes, the orange of the app icon (`background_color`, #FF4D00).
 - **Pin:** the same in both themes, a white teardrop with the orange disc and the white "P".
 - **Mode switch:** the same as in light mode (Slide switch), an `accent` thumb on a `surface-sunken` track; only the track and the label that is not chosen take their dark values.
 - **Settings switch:** a white thumb on `accent` or `track-off`.
