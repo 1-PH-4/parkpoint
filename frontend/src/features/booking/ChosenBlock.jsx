@@ -1,5 +1,5 @@
 import { toTime } from "../../api/availability";
-import { formatDuration } from "../../lib/formatDate";
+import { formatDuration, termMinutes } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
 import { MIN_DURATION, TIME_STEP } from "../../lib/timeRules";
 import { PX_PER_MINUTE, changeTerm, stepTerm } from "../../lib/timeline";
@@ -60,7 +60,7 @@ export default function ChosenBlock({free,term,top,scrollRef,onChange}){
         >
             <div className="pointer-events-none flex justify-between gap-2 px-3.5 py-3 text-label font-bold whitespace-nowrap">
                 <span className="tnum">{formatWindow(from,to)}</span>
-                <span className="font-medium">{formatDuration(to-from)}</span>
+                <span className="font-medium">{formatDuration(termMinutes(term.date,from,to))}</span>
             </div>
             {slider("start",t.startTitle,from,lo,to-MIN_DURATION,"-top-5.5 left-3.5")}
             {slider("end",t.endTitle,to,from+MIN_DURATION,hi,"right-3.5 -bottom-5.5")}

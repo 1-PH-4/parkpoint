@@ -8,9 +8,9 @@ const VAT_PERCENT = 23;
 // The server (backend/app/domain/pricing.py) uses the same formula, so both sides get the same cents.
 const divideHalfUp = (numerator, denominator) => Math.floor((2 * numerator + denominator) / (2 * denominator));
 
-// `startMin` and `endMin` are minutes; the end may pass 1440 (next day).
-export function calcPrice(pricePerHour, startMin, endMin) {
-    const minutes = Math.max(0, endMin - startMin);
+// `minutes` is the real length of the booking (lib/formatDate termMinutes), as booking_price on the server.
+export function calcPrice(pricePerHour, minutes) {
+    minutes = Math.max(0, minutes);
     // Spot prices are whole cents, so Math.round only removes the float error of price * 100.
     const base = divideHalfUp(Math.round(pricePerHour * 100) * minutes, 60);
     const fee = divideHalfUp(base * FEE_PERCENT, 100);

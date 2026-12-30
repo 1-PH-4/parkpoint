@@ -164,6 +164,15 @@ test("other date button: black only for a date outside the seven days",async()=>
     assert.ok(outside.includes(strings.booking.otherDate+", vybraný nedeľa 3. 1."))
 })
 
+test("term length: real minutes, also across midnight and on the nights the clocks change",async()=>{
+    const {termMinutes}=await load("/src/lib/formatDate.js")
+    assert.equal(termMinutes("2026-12-14",60,240),180)
+    assert.equal(termMinutes("2026-12-14",1410,1470),60) // 23:30 to 00:30 of the next day
+    assert.equal(termMinutes("2027-10-31",60,240),240) // the clocks go back: 4 real hours
+    assert.equal(termMinutes("2027-03-28",60,240),120) // the clocks go forward: 2 real hours
+    assert.equal(termMinutes("2027-10-30",1380,1680),360) // Saturday 23:00 to Sunday 04:00, across the change
+})
+
 test("free cancellation: the day stands before the time, today has no day",async()=>{
     const {freeCancelText}=await load("/src/lib/freeCancel.js")
     const text=(start)=>freeCancelText(start,"2026-12-27T08:00:00+01:00")

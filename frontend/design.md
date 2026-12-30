@@ -1308,6 +1308,8 @@ The times follow the clock: a past time is never offered and the default start i
 
 Mockup 2b, 11f, 11g: the same page, header and white top bar, no caret at the time. The bar holds the term, the day line and "Adresa po zaplatení" with a lock and the plate. 16px under it a white card holds the price breakdown (the total in `num-summary`). Under it "Platba" with its own card, then the cancellation line directly on the grey page. The entry code is not mentioned.
 
+**Clock change.** The price is for the real time (team decision, option A of the daylight-saving proposal): a booking across the night the clocks change lasts 60 minutes more (October) or less (March) than the clock times say. The day line, the chosen block on Výber času and the price row show that real length, and under "Vrátane DPH" in the price card one more line in the same style (`text-caption`, `ink-muted`) explains it: "V noci sa mení čas, rezervácia preto trvá 4 h. Platíte za skutočný čas." On any other day the line is not there.
+
 **Free cancellation** ends 60 minutes before the start (one constant, `lib/freeCancel.js`). The line names the exact time: "Zadarmo zrušíte do 09:30", for another day the day comes before the time: "Zadarmo zrušíte do zajtra 16:00", "Zadarmo zrušíte do štv 31. 12. 08:30", with a green `ShieldCheckmark`. With less than 60 minutes left: a grey `Info` icon and "Túto rezerváciu už nezrušíte zadarmo".
 
 **Confirmation** (mockup 2c): a bottom sheet over the dimmed Súhrn with a 64px green `CheckmarkCircle`, "Rezervácia je potvrdená" (`title` at 800), "Platba 3,20 € prebehla úspešne" and "Pokračovať", which opens the map. It cannot be dismissed.

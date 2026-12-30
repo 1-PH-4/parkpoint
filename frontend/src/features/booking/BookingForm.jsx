@@ -6,7 +6,7 @@ import { getNow } from "../../api/clock";
 import Button from "../../components/Button";
 import OfflineBanner from "../../components/OfflineBanner";
 import useBack from "../../hooks/useBack";
-import { localDate, sevenDays } from "../../lib/formatDate";
+import { localDate, sevenDays, termMinutes } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
 import DayStrip from "../spots/DayStrip";
 import { formatDayLine, formatWindow } from "./bookingFormat";
@@ -72,7 +72,7 @@ export default function BookingForm(){
                             <ChevronDownRegular fontSize={18} aria-hidden="true" className="text-ink-secondary"/>
                         </button>
                     </div>
-                    <p className="px-4 text-lead text-ink-secondary">{formatDayLine(term.date,term.to-term.from)}</p>
+                    <p className="px-4 text-lead text-ink-secondary">{formatDayLine(term.date,termMinutes(term.date,term.from,term.to))}</p>
                     <div className="px-4 pt-4.5 pb-3">
                         <DayStrip days={days} selected={term.date} onSelect={booking.setDate} label={t.daysLabel}/>
                     </div>

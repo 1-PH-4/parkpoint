@@ -60,6 +60,17 @@ function offsetAt(ms){
     return name==="GMT"?"+00:00":name.slice(3)
 }
 
+// The real length in minutes of a term on `date` from `from` to `to` (minutes of the day; `to` may pass 1440, the next day).
+// It is `to - from`, except in the night when the clocks change: 60 minutes more in October, 60 less in March. The price is
+// charged for this real time, the same as on the server.
+export function termMinutes(date,from,to){
+    const at=(minutes)=>{
+        const day=new Date(Date.parse(date+"T00:00:00Z")+Math.floor(minutes/1440)*86400000).toISOString().slice(0,10)
+        return Date.parse(localIso(day,minutes%1440))
+    }
+    return (at(to)-at(from))/60000
+}
+
 // A Košice calendar day and clock time as an ISO string with the right offset for that day:
 // ("2026-12-14", 480) -> "2026-12-14T08:00:00+01:00", ("2026-07-14", 480) -> "2026-07-14T08:00:00+02:00".
 // `minutes` is 0..1439; the caller moves to the next day for times past midnight.

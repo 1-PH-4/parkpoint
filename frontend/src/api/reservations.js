@@ -58,7 +58,7 @@ export async function payReservation({ spot, term, vehicle, attemptId }) {
         position: secret.position,
         starts_at: startsAt,
         ends_at: endsAt,
-        amount: calcPrice(spot.price, term.from, term.to).total,
+        amount: calcPrice(spot.price, (Date.parse(endsAt) - Date.parse(startsAt)) / 60000).total,
         vehicle_plate: vehicle.plate,
         secret_code: secret.entry_code,
         paid_late: msToStart <= FREE_CANCEL_MS,
