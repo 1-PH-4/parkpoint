@@ -21,6 +21,7 @@ function ProfileForm({profile}){
 
     return(
         <EditShell
+            plain
             title={t.title}
             owner={owner}
             onBack={goBack}

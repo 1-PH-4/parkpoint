@@ -3,12 +3,12 @@ import { Link } from "react-router-dom";
 import { dayLabel, dayNumber, timeRange, weekdayShort } from "./bookingTimes";
 
 // One upcoming reservation as a ticket stub (mockup 3a/3b): 84px high, photo, name, "Zajtra · 08:00 – 12:00" and the day at the right.
-// The same card as on Prehľad (84px, 1px border, shadow-card); its place in the stack is set by UpcomingStack.
+// A white card (84px, radius-md, shadow-group); its place in the stack is set by UpcomingStack.
 export default function TicketStub({booking}){
     return(
         <Link
             to={"/bookings/"+booking.id}
-            className="press flex h-21 items-center gap-3 overflow-hidden rounded-lg border border-border bg-surface text-ink shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="press flex h-21 items-center gap-3 overflow-hidden rounded-md bg-surface text-ink shadow-group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
             <img src={booking.photos[0]} alt="" className="h-full w-24 shrink-0 object-cover"/>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">

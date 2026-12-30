@@ -17,13 +17,13 @@ function Total({label,value,className=""}){
     )
 }
 
-// Income card (mockup 4a): today's amount over the chart of the last seven days, a dashed line, and the week and month totals.
+// Income (mockup 4a), a full-width white area under the header, not a card: today's amount over the chart of the last seven days, a dashed line, and the week and month totals.
 // `income.days` ends with today, and today's amount is the chart's last point.
 export default function IncomeCard({income}){
     const today=income.days.at(-1).amount
     return(
-        <section className="overflow-hidden rounded-photo bg-surface text-ink shadow-card">
-            <div className="px-5 pt-4 pb-3.5">
+        <section className="border-b border-border bg-surface text-ink">
+            <div className="px-4 pt-1.5 pb-3.5">
                 <h2 className="text-micro tracking-micro text-ink-soft uppercase">{t.incomeToday}</h2>
                 <p className="tnum mt-0.5 flex items-baseline gap-1.5">
                     <span className="text-num-ticket tracking-hero">{formatAmount(today)}</span>
@@ -33,8 +33,8 @@ export default function IncomeCard({income}){
                     <IncomeChart days={income.days}/>
                 </div>
             </div>
-            <div className="relative grid grid-cols-2 px-5 pt-3 pb-3.5">
-                <span aria-hidden="true" className="absolute inset-x-5 top-0 border-t-2 border-dashed border-border"/>
+            <div className="relative grid grid-cols-2 px-4 pt-3 pb-4">
+                <span aria-hidden="true" className="absolute inset-x-4 top-0 border-t-2 border-dashed border-border"/>
                 <Total label={t.week} value={income.week_total}/>
                 <Total label={t.month} value={income.month_total} className="border-l border-border pl-4"/>
             </div>

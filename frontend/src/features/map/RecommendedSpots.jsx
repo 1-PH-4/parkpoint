@@ -14,7 +14,7 @@ import { strings } from "../../lib/strings";
 // 110px high (design.md, Nearest-spot card): the photo is flush with the left edge and clipped by the card.
 // The width follows the row (screen width minus 15px padding on each side = 360px at 390px), so 7px of the next card shows on any screen.
 const card =
-    "flex h-27.5 w-full items-center gap-3 overflow-hidden rounded-lg border border-border bg-surface pr-3 text-left shadow-map";
+    "flex h-27.5 w-full items-center gap-3 overflow-hidden rounded-lg bg-surface pr-3 text-left shadow-map";
 
 export function SpotPhoto({ spot, className, iconSize }) {
     const url = spot.photos?.[0];

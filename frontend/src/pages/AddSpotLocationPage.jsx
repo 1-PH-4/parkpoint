@@ -145,7 +145,7 @@ export default function AddSpotLocationPage(){
                 </div>
                 <Button disabled={loading} onClick={confirm}>{t.confirm}</Button>
             </div>
-            {searchOpen&&<SearchScreen online={online} recent={recent} onClearRecent={clearRecent} onSelect={selectPlace} onClose={()=>setSearchOpen(false)}/>}
+            <SearchScreen open={searchOpen} online={online} recent={recent} onClearRecent={clearRecent} onSelect={selectPlace} onClose={()=>setSearchOpen(false)}/>
         </div>
     )
 }

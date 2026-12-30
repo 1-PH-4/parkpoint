@@ -37,7 +37,7 @@ function LockedRow({label,value}){
 }
 
 // A full-width white block without rounded corners; its text is 20px from the screen edge.
-const block="bg-surface px-5 shadow-group"
+const block="bg-surface px-5 shadow-block"
 
 // Upraviť miesto (5c): the photo screen with the listing status on the photo, four tiles that open the edit screens, then the facts that are locked after publishing.
 // The spot comes from the store by the route id, so every saved change shows here when you come back.

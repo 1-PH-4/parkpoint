@@ -52,8 +52,8 @@ test("time wheel with min: earlier rows are listed in grey, the value and aria a
     const html=render(TimeWheel,{label:"Od",value:"08:00",min:"09:30",onChange:()=>{}})
     assert.deepEqual([...html.matchAll(/aria-valuenow="(\d+)"/g)].map((m)=>m[1]),["9","30"])
     assert.deepEqual([...html.matchAll(/aria-valuemin="(\d+)"/g)].map((m)=>m[1]),["9","30"])
-    // Hours 00 to 08 and the minute 00.
-    assert.equal(html.match(/text-ink-placeholder/g).length,10)
+    // Hours 00 to 08 and the minutes 00, 10 and 20.
+    assert.equal(html.match(/text-ink-placeholder/g).length,12)
     assert.ok(!render(TimeWheel,{label:"Od",value:"08:00",onChange:()=>{}}).includes("text-ink-placeholder"))
 })
 
@@ -199,18 +199,139 @@ test("day strip: one hidden black copy, gone when the date is outside the seven 
     assert.ok(!outside.includes('aria-pressed="true"')&&copy(outside).includes("opacity-0"))
 })
 
-test("edit price: the recommendation card only while the price differs",async()=>{
+test("edit price: the recommendation is always shown, \"Použiť\" is off at the recommended price",async()=>{
     const {default:Page}=await load("/src/pages/OwnerSpotPricePage.jsx")
     const {getOwnerSpots,getRecommendedPrice,updateOwnerSpot}=await load("/src/api/ownerSpots.js")
     const {strings}=await load("/src/lib/strings.js")
     const spot=getOwnerSpots()[0]
     const screen=()=>renderToStaticMarkup(createElement(MemoryRouter,{initialEntries:["/s/"+spot.id]},
         createElement(Routes,null,createElement(Route,{path:"/s/:id",element:createElement(Page)}))))
-    const use=">"+strings.owner.priceScreen.use+"</button>"
+    // The opening tag of "Použiť".
+    const use=()=>screen().match(new RegExp("<button[^>]*>(?="+strings.owner.priceScreen.use+"</button>)"))[0]
 
     await updateOwnerSpot(spot.id,{price:getRecommendedPrice(spot)+0.5})
-    assert.ok(screen().includes(use))
+    assert.ok(use().includes('aria-disabled="false"'))
     // The same price with a rounding error.
     await updateOwnerSpot(spot.id,{price:getRecommendedPrice(spot)+0.000001})
-    assert.ok(!screen().includes(use))
+    assert.ok(use().includes('aria-disabled="true"'))
+})
+
+test("10-minute times: default start, a passing start, the buffer and short gaps",async()=>{
+    const {nextStart,followClock}=await load("/src/features/map/useFilters.js")
+    const {freeIntervals}=await load("/src/lib/timeRules.js")
+    const {isLongEnough}=await load("/src/lib/timeWindow.js")
+    const at=(minutes)=>({date:"2026-12-14",minutes})
+
+    assert.deepEqual(nextStart(at(9*60+11)),{date:"2026-12-14",from:"09:20"})
+    assert.deepEqual(nextStart(at(23*60+55)),{date:"2026-12-15",from:"00:00"})
+    const draft={date:"2026-12-14",from:"09:20",to:"12:20"}
+    assert.equal(followClock(draft,at(9*60+19)),draft)
+    assert.deepEqual(followClock(draft,at(9*60+20)),{date:"2026-12-14",from:"09:30",to:"12:30"})
+
+    // 11:30 to 12:00 takes 11:20 to 12:10; no buffer at the edges of the window 09:00 to 17:00.
+    assert.deepEqual(freeIntervals([[540,1020]],[[690,720]]),[[540,680],[730,1020]])
+    // A reservation at the start of the window, then one that leaves a 20-minute gap after it.
+    assert.deepEqual(freeIntervals([[540,1020]],[[540,600],[640,700]]),[[710,1020]])
+    // A gap of exactly 30 minutes stays.
+    assert.deepEqual(freeIntervals([[540,1020]],[[540,600],[650,700]]),[[610,640],[710,1020]])
+
+    assert.ok(isLongEnough({from:"09:00",to:"09:30"})&&isLongEnough({from:"23:50",to:"00:20"}))
+    assert.ok(!isLongEnough({from:"09:00",to:"09:20"})&&!isLongEnough({from:"09:00",to:"09:00"}))
+})
+
+test("10-minute times: midnight, offered starts and ends, blocks, earliest and refused owner windows",async()=>{
+    const {getFreeIntervals,bookableStarts,bookableEnds}=await load("/src/api/availability.js")
+    const {mockSpotCalendar}=await load("/src/api/mock/spotCalendar.js")
+    const {freeIntervals}=await load("/src/lib/timeRules.js")
+    const {replaceWeeklySchedule}=await load("/src/api/ownerAvailability.js")
+
+    // Tuesday 20:00 to 02:00; a reservation and a block on Wednesday, both past midnight.
+    mockSpotCalendar[999]={one_off_windows:[],reservations:[{date:"2026-12-16",from:"00:00",to:"01:00"}],blocks:[]}
+    const spot={id:999,weekly_windows:{tue:{from:"20:00",to:"02:00"}}}
+    const free=()=>getFreeIntervals(spot,"2026-12-15","2026-12-14T09:11:00+01:00")
+    assert.deepEqual(free(),[[1200,1430],[1510,1560]]) // stops at 23:50, resumes at 01:10
+    mockSpotCalendar[999].blocks.push({date:"2026-12-16",from:"01:30",to:"02:00"})
+    assert.deepEqual(free(),[[1200,1430]]) // the 20 minutes left before the block are too short
+    delete mockSpotCalendar[999]
+
+    assert.deepEqual(bookableStarts([[545,600]]),[550,560,570])
+    assert.deepEqual(bookableEnds([[540,600]],540),[570,580,590,600])
+    // A block takes no buffer; nothing before `earliest` counts.
+    assert.deepEqual(freeIntervals([[540,1020]],[],[[600,660]],560),[[560,600],[660,1020]])
+
+    const save=(from,to)=>replaceWeeklySchedule(999,[{day:"mon",from,to}])
+    await assert.rejects(save("09:05","10:00"),{reason:"invalid_window"})
+    await assert.rejects(save("09:00","09:20"),{reason:"invalid_window"})
+    await save("09:10","09:40")
+})
+
+test("booking timeline: move and resize keep 30 minutes and never cross an occupied time",async()=>{
+    const {changeTerm,stepTerm,moveTo,fitTerm,occupiedRanges}=await load("/src/lib/timeline.js")
+    // Window 17:00 to 21:00, occupied 18:00 to 19:00.
+    const free=[[1020,1080],[1140,1260]]
+    const term={from:1030,to:1060}
+    assert.deepEqual(occupiedRanges([[1020,1260]],free),[[1080,1140]])
+    assert.deepEqual(changeTerm(free,term,"move",500),{from:1050,to:1080})
+    assert.deepEqual(changeTerm(free,term,"move",-500),{from:1020,to:1050})
+    assert.deepEqual(changeTerm(free,term,"start",500),term) // already 30 minutes
+    assert.deepEqual(changeTerm(free,term,"start",-500),{from:1020,to:1060})
+    assert.deepEqual(changeTerm(free,term,"end",500),{from:1030,to:1080})
+    assert.deepEqual(changeTerm(free,term,"end",-500),term)
+
+    // A tap: into another free interval, shortened to it, never on an occupied time.
+    assert.deepEqual(moveTo(free,term,1256),{from:1230,to:1260})
+    assert.deepEqual(moveTo(free,{from:1140,to:1260},1025),{from:1020,to:1080})
+    assert.equal(moveTo(free,term,1100),null)
+
+    // The keyboard: at the edge of a free interval an arrow jumps to the next or previous one, keeping the length.
+    assert.deepEqual(stepTerm(free,term,"move",10),{from:1040,to:1070})
+    assert.deepEqual(stepTerm(free,{from:1050,to:1080},"end",10),{from:1140,to:1170})
+    assert.deepEqual(stepTerm(free,{from:1140,to:1170},"start",-10),{from:1050,to:1080})
+    // Only the 30 minute minimum blocks these: no jump.
+    assert.deepEqual(stepTerm(free,{from:1140,to:1170},"end",-10),{from:1140,to:1170})
+    assert.deepEqual(stepTerm(free,{from:1020,to:1050},"start",10),{from:1020,to:1050})
+    assert.deepEqual(stepTerm(free,{from:1020,to:1050},"start",-10),{from:1020,to:1050}) // nothing before
+
+    // A free interval after midnight cannot be reached on this date, so it is not drawn as free.
+    assert.deepEqual(occupiedRanges([[1380,1620]],[[1380,1430],[1510,1620]]),[[1430,1620]])
+
+    // A term that still fits stays; a passed start moves on to where the length fits.
+    assert.deepEqual(fitTerm(free,term),term)
+    assert.deepEqual(fitTerm([[1060,1080],[1140,1260]],term),{from:1140,to:1170})
+
+    // Over midnight: the end may pass 1440, the start may not.
+    const night=[[1380,1560]]
+    assert.deepEqual(changeTerm(night,{from:1400,to:1430},"move",500),{from:1430,to:1460})
+    assert.equal(changeTerm(night,{from:1400,to:1500},"start",500).from,1430)
+})
+
+test("owner timeline: axis across midnight, buffers, reservation state, shortened surname",async()=>{
+    const {daySegments,axisLayout,bufferStrips,minutesFrom,reservationState}=await load("/src/lib/dayAxis.js")
+    const {ownerCustomer}=await load("/src/api/ownerReservations.js")
+    // 22:00 to 01:00 seen from the next day starts yesterday.
+    assert.equal(minutesFrom("2026-12-17","2026-12-16T22:00:00+01:00"),-120)
+
+    // 17:00 to 02:00: one long segment on its day, the 00:00 to 02:00 tail and a second window on the next.
+    const night=[[1020,1560]]
+    assert.deepEqual(daySegments(night,[],[[1320,1500]]),night)
+    const next=daySegments([[1020,1140]],night,[[-120,60]])
+    assert.deepEqual(next,[[0,120],[1020,1140]])
+    assert.equal(axisLayout(next).hourPx,96) // 4 hours in total
+    assert.equal(axisLayout(night).hourPx,64)
+    assert.equal(axisLayout(next).y(1020),2*96+50)
+    // A reservation outside every window still gets its place.
+    assert.deepEqual(daySegments([],[],[[600,660]]),[[600,660]])
+
+    // Ten minutes on both sides, never outside a segment, a shared strip once.
+    assert.deepEqual(bufferStrips([[600,660],[670,720]],[[600,780]]),[[660,670],[720,730]])
+
+    const r={starts_at:"2026-12-14T09:00:00+01:00",ends_at:"2026-12-14T10:30:00+01:00"}
+    assert.equal(reservationState(r,"2026-12-14T08:59:00+01:00"),"next")
+    assert.equal(reservationState(r,"2026-12-14T09:11:00+01:00"),"live")
+    assert.equal(reservationState(r,"2026-12-14T10:30:00+01:00"),"done")
+
+    const server={first_name:"Jana",last_name:"Horváthová",phone:"+421 900 234 567",avatar_color:"burgundy"}
+    const seen=ownerCustomer(server,r.ends_at,"2026-12-15T10:30:00+01:00")
+    assert.deepEqual(seen,{first_name:"Jana",last_initial:"H",avatar_color:"burgundy",phone:server.phone})
+    assert.equal(ownerCustomer(server,r.ends_at,"2026-12-15T10:31:00+01:00").phone,null)
 })

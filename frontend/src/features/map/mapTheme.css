@@ -38,7 +38,8 @@ DARKMODE
 }
  */
 
-.maplibregl-map {
+/* The container of MapCanvas. The class is ours, so the ground colour is there before MapLibre creates the map. */
+.map-ground {
     color-scheme: light;
 
     --color-map-ground: var(--color-map-meadow);
@@ -74,6 +75,26 @@ DARKMODE
     --color-map-hill-accent: #ccd9b9;
 
     background: var(--color-map-ground);
+}
+
+/* While it loads the map is only its ground colour; then the tiles and markers fade in once (`data-ready`, useMapInstance). */
+.map-ground .maplibregl-canvas-container {
+    opacity: 0;
+}
+
+.map-ground[data-ready] .maplibregl-canvas-container {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .map-ground[data-ready] .maplibregl-canvas-container {
+        transition: opacity 200ms var(--ease-out);
+    }
+}
+
+/* MapLibre puts its attribution into the map; it is shown only after MapAttribution has moved it into our chip. */
+.map-ground .maplibregl-ctrl-attrib {
+    display: none;
 }
 
 /* MapLibre's attribution element lives in our own chip (MapAttribution.jsx): drop its default look, keep text and links. */

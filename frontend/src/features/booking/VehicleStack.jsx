@@ -5,7 +5,7 @@ import { cardGradientClass } from "../../lib/cardGradient";
 import { strings } from "../../lib/strings";
 
 const t=strings.booking
-const CARD=84 // card height, px (h-21); sizes and motion as on Prehľad (features/owner/UpcomingStack)
+const CARD=84 // card height, px (h-21); sizes and motion as features/bookings/UpcomingStack
 const GAP=8 // gap between expanded cards
 const PEEK=10 // how much of each card behind shows when the stack is collapsed
 const PEEKED=2 // at most this many cards show behind the top one
@@ -19,7 +19,7 @@ function VehicleCard({vehicle,style,expanded,selected,onClick}){
                 aria-pressed={expanded?selected:undefined}
                 tabIndex={expanded?0:-1}
                 onClick={onClick}
-                className={"press relative flex h-21 w-full items-stretch gap-3.5 overflow-hidden rounded-lg bg-surface pr-4 text-left shadow-card border "+(expanded&&selected?"border-border-selected":"border-border")}
+                className="press relative flex h-21 w-full items-stretch gap-3.5 overflow-hidden rounded-md bg-surface pr-4 text-left shadow-group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
                 {vehicle.photo
                     ?<img src={vehicle.photo} alt="" className="w-30 flex-none object-cover"/>
@@ -32,8 +32,8 @@ function VehicleCard({vehicle,style,expanded,selected,onClick}){
                         <span className="text-ink-muted">{vehicle.color}</span>
                     </span>
                 </span>
-                {/* The selected edge is 2px: the card's own 1px border plus this one inside it, so nothing shifts by a pixel. */}
-                {expanded&&selected&&<span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-lg border border-border-selected"/>}
+                {/* The selected edge lies over the card, so nothing shifts by a pixel. */}
+                {expanded&&selected&&<span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-md border-2 border-border-selected"/>}
                 {/* Always in the layout (only its opacity changes), so choosing a vehicle moves nothing. */}
                 <CheckmarkRegular fontSize={20} aria-hidden="true" className={"my-auto shrink-0 motion-safe:transition-opacity motion-safe:duration-200 "+(expanded&&selected?"opacity-100":"opacity-0")}/>
             </button>
@@ -91,7 +91,7 @@ export default function VehicleStack({vehicles,selected,onChoose}){
                         )
                     })}
                     {!expanded&&n>1&&(
-                        <button data-card-tap type="button" aria-label={t.expand} onClick={()=>setExpanded(true)} className="absolute inset-0 z-50 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"/>
+                        <button data-card-tap type="button" aria-label={t.expand} onClick={()=>setExpanded(true)} className="absolute inset-0 z-50 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"/>
                     )}
                 </div>
             </div>

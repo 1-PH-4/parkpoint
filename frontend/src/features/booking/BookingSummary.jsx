@@ -84,9 +84,10 @@ export default function BookingSummary(){
         <div className="relative flex h-full flex-col bg-surface-muted">
             <BookingHeader spot={spot} distance={distance} onBack={goBack} backDisabled={processing}/>
             {!online&&<OfflineBanner>{strings.booking.offline}</OfflineBanner>}
-            <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto py-4">
-                <article className="mx-4 flex-none rounded-lg bg-surface shadow-group">
-                    <div className="px-4 pt-3.5">
+            <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-4">
+                {/* The white top bar goes on: term, address and plate, full width. The price stays in its own card. */}
+                <div className="flex-none bg-surface shadow-bar">
+                    <div className="px-4 pt-2.25">
                         <p className="tnum whitespace-nowrap text-time-fit">{formatWindow(term.from,term.to)}</p>
                         <p className="text-lead text-ink-secondary">{formatDayLine(term.date,term.to-term.from)}</p>
                     </div>
@@ -97,7 +98,9 @@ export default function BookingSummary(){
                         </span>
                         <span className="flex-none text-label font-bold tracking-wide whitespace-nowrap">{vehicle.plate}</span>
                     </div>
-                    <div aria-hidden="true" className="mx-4 h-px bg-border"/>
+                </div>
+
+                <article className="mx-4 flex-none rounded-md bg-surface shadow-group">
                     <section className="flex flex-col gap-2 p-4">
                         <Row label={formatHours(price.hours)+" "+t.hours+" × "+formatPrice(spot.price)} value={formatPrice(price.base)}/>
                         <Row label={t.fee} value={formatPrice(price.fee)}/>

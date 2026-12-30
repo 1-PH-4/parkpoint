@@ -22,7 +22,7 @@ function firstTerm(spot,duration){
     return date?make(spot,date,0,duration):null
 }
 
-// A start that has passed moves to the next free half hour where the same length fits. A start in the future stays.
+// A start that has passed moves to the next free 10 minutes where the same length fits. A start in the future stays.
 function followClock(spot,term){
     if(!term) return term
     const now=getNow()

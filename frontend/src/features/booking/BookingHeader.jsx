@@ -5,9 +5,10 @@ import { strings } from "../../lib/strings";
 
 // The top of 2a, 2b, 11f and 11g: the small photo and the name at the left, the back caret in a 32px grey circle at the right
 // (44px tap area), greyed out while a payment runs. It sits outside the scrolling body, so it stays in place.
-export default function BookingHeader({spot,distance,onBack,backDisabled=false}){
+// It has no shadow: the white bar under it (term and days, or term and plate) continues it. `alone` adds one when there is no such bar.
+export default function BookingHeader({spot,distance,onBack,backDisabled=false,alone=false}){
     return(
-        <header className="relative z-10 flex-none bg-surface pt-safe-top shadow-bar">
+        <header className={"relative z-10 flex-none bg-surface pt-safe-top"+(alone?" shadow-bar":"")}>
             <div className="flex items-center gap-3 pt-2 pr-2.5 pb-3 pl-4">
                 <span className="size-12 flex-none overflow-hidden rounded-thumb bg-surface-sunken">
                     {spot.photos[0]&&<img src={spot.photos[0]} alt="" className="size-full object-cover"/>}

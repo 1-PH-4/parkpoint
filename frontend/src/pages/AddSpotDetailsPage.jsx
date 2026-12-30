@@ -22,7 +22,7 @@ const types=[
 ]
 
 // One tile (design.md, Wizard, type tile): a white card with a soft shadow; the selected one instead has a 2px `accent` edge, the pale `accent-tint` fill and an
-// `accent` glyph, one of the three places where the wizard may use orange for a selection.
+// `accent` glyph, one of the two places where the wizard may use orange for a selection.
 function TypeTile({type,selected,onSelect}){
     const Icon=type.icon
     return(
@@ -30,7 +30,7 @@ function TypeTile({type,selected,onSelect}){
             type="button"
             aria-pressed={selected}
             onClick={onSelect}
-            className={"press flex flex-col gap-2 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(selected?"border-2 border-accent bg-accent-tint p-3.5":"bg-surface p-4 shadow-group")}
+            className={"press flex flex-col gap-2 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(selected?"border-2 border-accent bg-accent-tint p-3.5":"bg-surface p-4 shadow-group")}
         >
             <Icon fontSize={26} aria-hidden="true" className={selected?"text-accent":"text-ink"}/>
             <span className="flex flex-col">
@@ -94,7 +94,7 @@ export default function AddSpotDetailsPage(){
                         {types.map((type)=><TypeTile key={type.value} type={type} selected={draft.spot_type===type.value} onSelect={()=>step({spot_type:type.value})}/>)}
                     </div>
                 </div>
-                <div className="mx-4 rounded-lg bg-surface px-4 shadow-group">
+                <div className="mx-4 rounded-md bg-surface px-4 shadow-group">
                     <StepperRow
                         label={t.maxHeight}
                         value={metres}

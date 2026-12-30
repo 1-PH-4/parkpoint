@@ -9,7 +9,7 @@ const t=strings.settings
 export default function AppearancePicker(){
     const value=useAppearance()
     return(
-        <div role="radiogroup" aria-label={t.appearance} className="flex justify-between gap-3 rounded-lg border border-border bg-surface px-4 pt-4.5 pb-4 shadow-card">
+        <div role="radiogroup" aria-label={t.appearance} className="flex justify-between gap-3 rounded-md bg-surface px-4 pt-4.5 pb-4 shadow-group">
             {Object.entries(t.themes).map(([theme,label])=>{
                 const checked=theme===value
                 return(

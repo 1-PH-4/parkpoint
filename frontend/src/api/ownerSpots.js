@@ -1,5 +1,6 @@
 import { toMinutes } from "./availability";
-import { isAllDay } from "../lib/timeWindow";
+import {isLongEnough} from "../lib/timeWindow";
+import {TIME_STEP} from "../lib/timeRules";
 import { mockOwnerSpots, mockOwnerSpotsMode } from "./mock/ownerSpots";
 import { mockSpots } from "./mock/spots";
 import { setSpotAvailability, WEEK_KEYS } from "./ownerAvailability";
@@ -75,9 +76,9 @@ export function toSpotCreateBody(draft){
 }
 
 const inRange=(text,min,max)=>typeof text==="string"&&text.length>=min&&text.length<=max
-const validTime=(time)=>/^([01]\d|2[0-3]):[0-5]\d$/.test(time??"")&&toMinutes(time)%30===0
+const validTime=(time)=>/^([01]\d|2[0-3]):[0-5]\d$/.test(time??"")&&toMinutes(time)%TIME_STEP===0
 
-// The checks of the backend schema, so the screen and the server stay in step (except: the description may be empty and a window may be a whole day here, the backend allows neither yet). Throws the same kind of error as updateOwnerSpot.
+// The checks of the backend schema, so the screen and the server stay in step (except: the description may be empty and a window may be a whole day here and uses 10-minute steps with at least 30 minutes, the backend allows none of these yet). Throws the same kind of error as updateOwnerSpot.
 function checkBody(body){
     const windows=Object.values(body.weekly_windows).filter(Boolean)
     const valid=
@@ -91,7 +92,7 @@ function checkBody(body){
         inRange(body.description,0,200)&&
         (body.entry_method!=="code"||inRange(body.entry_code,1,100))&&
         body.price>0&&body.price<=100&&
-        windows.every((w)=>validTime(w.from)&&validTime(w.to)&&(w.from!==w.to||isAllDay(w)))
+        windows.every((w)=>validTime(w.from)&&validTime(w.to)&&isLongEnough(w))
     if(!valid) throw Object.assign(new Error("Invalid spot"),{code:"invalid"})
 }
 

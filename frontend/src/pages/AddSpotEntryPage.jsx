@@ -40,7 +40,7 @@ export default function AddSpotEntryPage(){
         >
             <div className="flex flex-col gap-5.5 pt-6 pb-4">
                 <h1 className="px-4 text-title-wizard">{t.title}</h1>
-                <div role="radiogroup" aria-label={t.title} className="mx-4 rounded-lg bg-surface px-4 shadow-group">
+                <div role="radiogroup" aria-label={t.title} className="mx-4 rounded-md bg-surface px-4 shadow-group">
                     {methods.map((method)=>(
                         <button
                             key={method}

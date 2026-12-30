@@ -39,7 +39,7 @@ export default function DayItems({day,onBlock,onActivate,onRemove,onAdd}){
                 </>
             )}
             {(items.length>0||reservations.length>0)&&(
-                <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-card">
+                <div className="overflow-hidden rounded-md bg-surface shadow-group">
                     {items.map((item)=>{
                         if(item.reserved) return <Row key={item.kind} icon={item.kind==="one_off"?AddRegular:ArrowClockwiseRegular} time={range(item)} line={t.reservedWindow}/>
                         if(item.kind==="blocked") return <Row key={item.kind} icon={ArrowClockwiseRegular} time={range(item)} struck line={t.blocked} action={t.activate} onAction={()=>onActivate(item)}/>

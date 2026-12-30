@@ -1,19 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { getOwnerOverview } from "../../api/ownerReservations";
-import { dayDiff } from "../../lib/formatDate";
-import { NOW } from "../bookings/bookingTimes";
 
-// "Now" is APP_NOW (api/clock.js) everywhere, like the Rezervácie screens (bookingTimes.js).
-const ms=(iso)=>Date.parse(iso)
-export const isInProgress=(r)=>ms(r.starts_at)<=ms(NOW)&&ms(NOW)<ms(r.ends_at)
-export const isUpcomingToday=(r)=>ms(r.starts_at)>ms(NOW)&&dayDiff(r.starts_at,NOW)===0
-// The detail has a screen only for these two; a finished reservation has none in the mockup.
-export const detailVariant=(r)=>isInProgress(r)?"live":ms(r.starts_at)>ms(NOW)?"upcoming":null
-
-// The income and the reservations of the owner. status: "loading" | "ready" | "error".
+// The income, the spots and the reservations of the owner. status: "loading" | "ready" | "error".
 export default function useOwnerOverview(online){
-    const [data,setData]=useState({income:null,reservations:[]})
+    const [data,setData]=useState({income:null,spots:[],reservations:[]})
     const [status,setStatus]=useState("loading")
     const [attempt,setAttempt]=useState(0)
 

@@ -57,7 +57,7 @@ export default function VehicleForm({draft,errors,onChange,onPhoto}){
                     if(file&&file.type.startsWith("image/")) onPhoto(file)
                 }}
             />
-            <section className="flex flex-col gap-3.5 rounded-lg border border-border bg-surface p-4 shadow-card">
+            <section className="flex flex-col gap-3.5 rounded-md bg-surface p-4 shadow-group">
                 <div className="grid grid-cols-2 items-start gap-3">
                     <Input label={t.brand} {...field("brand",t.errors.brand)}/>
                     <Input label={t.model} {...field("model",t.errors.model)}/>

@@ -40,6 +40,9 @@ export function avatarColorClass(fullName){
     return AVATAR_COLORS[hash%AVATAR_COLORS.length]
 }
 
+// The colour the server sends (a palette key, "ocean"); without a known one it is worked out from the name.
+export const avatarColorByKey=(key,fullName)=>AVATAR_COLORS.find((name)=>name==="bg-card-"+key+"-from")??avatarColorClass(fullName)
+
 // Picks the colour of a new card: random, but one that no card in the list has yet, while any are left.
 // The caller stores the key with the item, so the colour never changes on a re-render or a reload of the list.
 // `usedKeys` is the list of keys the existing items already have.

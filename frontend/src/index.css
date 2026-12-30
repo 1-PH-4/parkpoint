@@ -7,6 +7,9 @@
   --color-surface-muted: #f5f5f5;
   --color-surface-sunken: #ebebeb;
   --color-surface-search: #f1f3f4;
+  --color-surface-pressed: #dedede; /* the pressed filter button of the search pill */
+  --color-surface-hatch: #e6e6e6; /* an occupied time on the booking timeline */
+  --color-hatch: #d6d6d6; /* its stripes */
   --color-border: #e5e5e5;
   --color-border-strong: #767676;
   --color-border-control: #d4d4d4;
@@ -20,7 +23,9 @@
   --color-on-ink: #ffffff;
   --color-accent: #ff4d00;
   --color-on-accent: #ffffff;
-  --color-accent-tint: #fff4ee; /* Pridať miesto only: selected type tile and price callout (design.md) */
+  --color-accent-tint: #fff4ee; /* Pridať miesto only: the selected type tile (design.md) */
+  --color-booking-done: #e0e0e0; /* a finished reservation on the owner's timeline */
+  --color-booking-next: #ffcfba; /* an upcoming one */
   --color-success: #16a34a;
   --color-success-surface: #f0fdf4;
   --color-success-on-dark: #22c55e;
@@ -34,10 +39,11 @@
   --color-chip-on-photo: rgba(23, 23, 23, 0.72);
   --color-map-user-halo: rgba(10, 108, 255, 0.14);
   --color-user-dot: #0a6cff; /* the user position dot and nothing else */
-  --color-map-divider: rgba(0, 0, 0, 0.10); /* between the two buttons of the map capsule */
   --color-search-divider: rgba(0, 0, 0, 0.14); /* between the two buttons of the search pill */
+  --color-ink-search: #1f1f1f; /* an address or a term in the search pill */
+  --color-ink-search-hint: #5e5e5e; /* its default text */
   --color-ink-secondary: #525252; /* the second line of the booking screens */
-  --color-surface-button: #f0f0f0; /* round and secondary buttons of the booking screens */
+  --color-surface-button: #f0f0f0; /* round and secondary buttons of the booking screens and Profil */
   --color-map-pin-ground: rgba(23, 23, 23, 0.14);
   /* Only the two previews in the "Typ mapy" sheet. */
   --color-preview-shade: #171717;
@@ -128,7 +134,7 @@
   --text-title-wizard: 28px;
   --text-title-wizard--line-height: 34px;
   --text-title-wizard--font-weight: 800;
-  /* 22/28/800: the month heading in História and the spot name on the ticket (design.md calls this size `title`). */
+  /* 22/28/800: the month heading in História and the spot name on the ticket. */
   --text-title-section: 22px;
   --text-title-section--line-height: 28px;
   --text-title-section--font-weight: 800;
@@ -145,10 +151,6 @@
   --text-lead: 17px; /* the day under the term; the spot name in the booking header */
   --text-lead--line-height: 24px;
   --text-lead--font-weight: 500;
-  --text-account-name: 20px;
-  --text-account-name--line-height: 26px;
-  --text-account-name--font-weight: 700;
-  --text-account-name--letter-spacing: -0.015em;
   --text-heading: 18px;
   --text-heading--line-height: 24px;
   --text-heading--font-weight: 700;
@@ -179,10 +181,13 @@
   --text-label-sm: 13px;
   --text-label-sm--line-height: 16px;
   --text-label-sm--font-weight: 600;
-  --text-search: 16px; /* the search pill */
-  --text-search--line-height: 21px;
-  --text-search--font-weight: 600;
-  --text-search--letter-spacing: -0.01em;
+  --text-search: 20px; /* the search pill */
+  --text-search--line-height: 26px;
+  --text-search--font-weight: 400;
+  --text-search-both: 17px; /* the pill with both an address and a term */
+  --text-search-both--line-height: 24px;
+  --text-search-both--font-weight: 400;
+  --text-search-both--letter-spacing: -0.01em;
   --text-search-sub: 13px; /* the day names of the day strip */
   --text-search-sub--line-height: 18px;
   --text-search-sub--font-weight: 500;
@@ -201,7 +206,7 @@
   --text-num-photo: 20px;
   --text-num-photo--line-height: 26px;
   --text-num-photo--font-weight: 800;
-  /* The remaining time on the active ticket: design.md calls it num-hero; kept apart because the owner's income card still uses the old num-hero. */
+  /* The remaining time on a ticket and today's income. num-hero below is the time in the owner's reservation sheet. */
   --text-num-ticket: 44px;
   --text-num-ticket--line-height: 46px;
   --text-num-ticket--font-weight: 800;
@@ -254,15 +259,17 @@
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.05);
   --shadow-sheet: 0 -1px 2px rgba(0, 0, 0, 0.06), 0 -4px 12px rgba(0, 0, 0, 0.05);
   --shadow-map: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.10);
-  /* Floating controls over the map: a hairline ring instead of a grey border. */
-  --shadow-float: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 4px 18px rgba(0, 0, 0, 0.13);
-  --shadow-float-pill: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 10px rgba(0, 0, 0, 0.12);
+  /* Floating controls over the map, without a grey border. */
+  --shadow-search: 0 0.5px 6px rgba(0, 0, 0, 0.19); /* the search pill */
+  --shadow-map-button: 0 0.5px 3px rgba(0, 0, 0, 0.2); /* Predikcia, map type, the info button */
+  --shadow-locate: 0 2.5px 2.5px rgba(0, 0, 0, 0.15), 0 0 3px rgba(0, 0, 0, 0.08);
   --drop-shadow-user-dot: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.30));
   --shadow-bar: 0 1px 6px rgba(0, 0, 0, 0.08); /* the wizard header */
   --shadow-bar-up: 0 -1px 6px rgba(0, 0, 0, 0.08); /* the wizard bottom bar */
-  --shadow-group: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 6px rgba(0, 0, 0, 0.07); /* a white card of the wizard */
+  --shadow-group: 0 1px 5px rgba(0, 0, 0, 0.09); /* a white card on the grey page */
+  --shadow-block: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 6px rgba(0, 0, 0, 0.07); /* the full-width blocks of Upraviť miesto */
   --shadow-photo-slot: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 7px rgba(0, 0, 0, 0.11); /* an empty photo slot of the wizard */
-  --shadow-segment: 0 1px 3px rgba(0, 0, 0, 0.16); /* the chosen side of the time switch */
+  --shadow-hour: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 4px rgba(0, 0, 0, 0.05); /* a free hour of the booking timeline */
   --shadow-switch-thumb: 0 1px 3px rgba(0, 0, 0, 0.10), 0 3px 8px rgba(0, 0, 0, 0.08);
   --shadow-mode-thumb: 0 1px 2px rgba(0, 0, 0, 0.10), 0 2px 10px rgba(0, 0, 0, 0.16); /* the thumb of the mode switch */
   --shadow-switch-on: 0 2px 4px rgba(0, 0, 0, 0.18), 0 8px 18px rgba(0, 0, 0, 0.16);
@@ -296,10 +303,12 @@
   /* The exact reverse of ease-out (0, 0, 0.2, 1): a Picker window closes as it opened, played backwards. */
   --ease-out-reverse: cubic-bezier(0.8, 0, 1, 1);
 
+  --ease-slide: cubic-bezier(0.2, 0.8, 0.2, 1); /* the underline of the tabs */
+
   --tracking-title: -0.02em; /* the name on the spot card */
 
-  /* The hint on the spot card: two equal jumps in one second, once, 2s after it opens. */
-  --animate-nudge: nudge 1s ease-in-out 2s;
+  /* The hint on the spot card: two equal jumps in one second, once, 1s after it has opened. */
+  --animate-nudge: nudge 1s ease-in-out 1000ms;
   @keyframes nudge {
     0%, 50%, 100% { translate: 0 0; }
     25%, 75% { translate: 0 -12px; }
@@ -312,6 +321,10 @@
   @keyframes chip-pop {
     from { opacity: 0; transform: scale(0.4); }
     65% { opacity: 1; transform: scale(1.08); }
+  }
+  --animate-fade-in: fade-in 200ms ease-out; /* the map attribution, together with the map */
+  @keyframes fade-in {
+    from { opacity: 0; }
   }
   --animate-fade-up: fade-up 150ms ease-out;
   --animate-pop-in: pop-in 150ms ease-out;
@@ -362,6 +375,12 @@
   background-repeat: no-repeat round;
 }
 
+/* An occupied time of the booking timeline: thin diagonal stripes. */
+@utility bg-hatched {
+  background-color: var(--color-surface-hatch);
+  background-image: repeating-linear-gradient(135deg, var(--color-hatch) 0 2px, transparent 2px 9px);
+}
+
 /* The ten card gradients (sections 8 and 9), 135 degrees as the drawn cards. One utility each, used by lib/cardGradient.js. */
 @utility bg-card-indigo {
   background-image: linear-gradient(135deg, var(--color-card-indigo-from), var(--color-card-indigo-to));
@@ -401,12 +420,7 @@
   background-image: linear-gradient(135deg, var(--color-card-charcoal-from), var(--color-card-charcoal-to));
 }
 
-/* The 1.5px edge of the price recommendation in Pridať miesto (design.md); Tailwind has no half-pixel border width. */
-@utility border-callout {
-  border-width: 1.5px;
-}
-
-/* The term on Rezervovať and Súhrn: `text-time`, smaller on a narrow screen so both times and their carets fit the card. */
+/* The term on Rezervovať and Súhrn: `text-time`, smaller on a narrow screen so both times and the caret fit the screen. */
 @utility text-time-fit {
   font-size: min(var(--text-time), 11.3vw);
   line-height: var(--text-time--line-height);
@@ -434,6 +448,12 @@
 @utility stroke-icon-fine {
   stroke: currentColor;
   stroke-width: 0.25px;
+}
+/* The black outline icons of the bottom navigation; the width is in the icon's 20 x 20 units. */
+@utility stroke-icon-nav {
+  stroke: currentColor;
+  stroke-width: 0.5px;
+  stroke-linejoin: round;
 }
 
 /* The photo of the spot card: 220px, lower by what the detail needs on a low screen (features/map/useCardStretch). */

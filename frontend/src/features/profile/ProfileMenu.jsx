@@ -42,8 +42,8 @@ export default function ProfileMenu(){
 
     return(
         <>
-            {/* 56px a row plus the 2px border: a fixed height, so the card can change it smoothly. */}
-            <ListGroup style={{height:"calc("+rows.length*3.5+"rem + 2px)"}} className="transition-height overflow-hidden">
+            {/* 56px a row: a fixed height, so the card can change it smoothly. */}
+            <ListGroup style={{height:"calc("+rows.length*3.5+"rem)"}} className="transition-height overflow-hidden">
                 {rows.map((row)=><ListRow key={row.label} {...row} inset/>)}
             </ListGroup>
             <ListGroup>

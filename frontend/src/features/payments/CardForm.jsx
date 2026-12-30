@@ -12,7 +12,7 @@ export default function CardForm({draft,errors,onChange}){
     return(
         <div className="flex flex-col gap-3 p-4">
             <h2 className="text-heading">{t.detailsTitle}</h2>
-            <div className="flex flex-col gap-3.5 rounded-lg border border-border bg-surface p-4 shadow-card">
+            <div className="flex flex-col gap-3.5 rounded-md bg-surface p-4 shadow-group">
                 <Input
                     label={t.number}
                     inputMode="numeric"

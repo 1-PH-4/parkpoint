@@ -28,9 +28,13 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
         onCommit()
     }
 
+    const position=drag??Number(side) // 0 = left, 1 = right
+    // The thumb and the black labels share it, so they move together; none while the finger drags.
+    const slide=drag===null?"motion-safe:transition-[transform,clip-path] motion-safe:duration-300 motion-safe:ease-out":""
+
     const startDrag=(event)=>{
         if(event.pointerType==="mouse"&&event.button!==0) return
-        gesture.current={x:event.clientX,base:Number(side),position:null}
+        gesture.current={x:event.clientX,position:null}
     }
     const moveDrag=(event)=>{
         const g=gesture.current
@@ -38,8 +42,14 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
         const distance=event.clientX-g.x
         if(g.position===null&&Math.abs(distance)<DRAG_START) return
         // Capture only once it is a drag, so a plain tap still reaches the button under the finger.
-        if(g.position===null) event.currentTarget.setPointerCapture(event.pointerId)
-        g.position=Math.min(1,Math.max(0,g.base+distance/thumbRef.current.offsetWidth))
+        const thumb=thumbRef.current
+        if(g.position===null){
+            event.currentTarget.setPointerCapture(event.pointerId)
+            // The thumb may still be sliding, so the drag starts from where it is on the screen, not from `side`.
+            const moved=thumb.getBoundingClientRect().left-trackRef.current.getBoundingClientRect().left-thumb.offsetLeft
+            g.base=moved/thumb.offsetWidth
+        }
+        g.position=Math.min(1,Math.max(0,g.base+distance/thumb.offsetWidth))
         setDrag(g.position)
     }
     const endDrag=()=>{
@@ -50,13 +60,14 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
         choose(g.position>0.5)
     }
 
+    const labelClass="h-12 flex-1 text-subhead leading-6"
     // A finger or mouse click anywhere flips the mode. A click from the keyboard or a screen reader (`detail` 0) chooses the half it is on.
     const half=(value,label)=>(
         <button
             type="button"
             aria-pressed={side===value}
             onClick={(event)=>choose(event.detail===0?value:!side)}
-            className={"relative h-12 flex-1 rounded-full text-subhead leading-6 motion-safe:transition-colors motion-safe:duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(side===value?"text-ink":"text-on-accent")}
+            className={"relative rounded-full text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+labelClass}
         >
             {label}
         </button>
@@ -76,11 +87,23 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
             <span
                 ref={thumbRef}
                 aria-hidden="true"
-                style={{transform:"translateX("+(drag??Number(side))*100+"%)"}}
-                className={"absolute inset-y-1 right-1/2 left-1 rounded-full bg-surface shadow-mode-thumb "+(drag===null?"motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out":"")}
+                style={{transform:"translateX("+position*100+"%)"}}
+                className={"absolute inset-y-1 right-1/2 left-1 rounded-full bg-surface shadow-mode-thumb "+slide}
             />
             {half(false,offLabel)}
             {half(true,onLabel)}
+            {/* A black copy of the labels, clipped to the thumb (as in DayStrip): black exactly where the white thumb is.
+                The clip has the same duration and easing as the thumb, so they move together. */}
+            <div
+                aria-hidden="true"
+                // Inline: the clip follows the thumb; the thumb is half of this box wide.
+                style={{clipPath:"inset(0 "+(1-position)*50+"% 0 "+position*50+"% round var(--radius-full))"}}
+                className={"pointer-events-none absolute inset-1 flex text-ink "+slide}
+            >
+                {[offLabel,onLabel].map((label)=>(
+                    <span key={label} className={"flex items-center justify-center "+labelClass}>{label}</span>
+                ))}
+            </div>
             <span aria-live="polite" className="sr-only">{ariaLabel+": "+(side?onLabel:offLabel)}</span>
         </div>
     )
