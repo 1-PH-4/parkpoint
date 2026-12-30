@@ -13,7 +13,7 @@ export default function SpotTodayCard({spot,count,live}){
         <Link
             to={"/owner/spots/"+spot.id+"/timeline"}
             aria-label={[spot.name,countText(count),live&&t.inProgress,t.openTimeline].filter(Boolean).join(", ")}
-            className="press flex h-21 items-center gap-3 overflow-hidden rounded-md bg-surface pr-3 text-ink shadow-group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="press press-surface flex h-21 items-center gap-3 overflow-hidden rounded-md bg-surface pr-3 text-ink shadow-group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
             <img src={spot.photos[0]} alt="" className="h-full w-23 shrink-0 object-cover"/>
             <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5">

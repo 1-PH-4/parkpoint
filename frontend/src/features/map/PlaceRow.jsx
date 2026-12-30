@@ -9,7 +9,7 @@ export default function PlaceRow({place,icon:Icon,onSelect,onFill}){
             <button
                 type="button"
                 onClick={()=>onSelect(place)}
-                className="flex min-h-16 min-w-0 flex-1 items-center gap-3.5 text-left active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ink"
+                className="flex min-h-16 min-w-0 flex-1 items-center gap-3.5 text-left active:bg-surface-active focus-visible:outline-2 focus-visible:outline-ink"
             >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-ink-muted">
                     <Icon fontSize={20} aria-hidden="true"/>
@@ -23,7 +23,7 @@ export default function PlaceRow({place,icon:Icon,onSelect,onFill}){
                 type="button"
                 onClick={()=>onFill(place)}
                 aria-label={strings.search.fill+" "+place.name}
-                className="press flex h-touch w-touch shrink-0 items-center justify-center rounded-full text-ink-muted active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className="press flex h-touch w-touch shrink-0 items-center justify-center rounded-full text-ink-muted active:bg-surface-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
                 <ArrowUpLeftRegular fontSize={20} aria-hidden="true"/>
             </button>

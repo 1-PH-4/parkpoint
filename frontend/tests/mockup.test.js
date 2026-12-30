@@ -157,10 +157,10 @@ test("other date button: black only for a date outside the seven days",async()=>
 
     // The seventh day is still inside.
     const inside=button("2027-01-02")
-    assert.ok(inside.includes("bg-surface-button")&&!inside.includes("bg-ink ")&&!inside.includes("aria-label"))
+    assert.ok(inside.includes("bg-surface-button")&&!inside.includes("bg-ink-fill ")&&!inside.includes("aria-label"))
 
     const outside=button("2027-01-03")
-    assert.ok(outside.includes("bg-ink text-on-ink")&&!outside.includes("bg-surface-button"))
+    assert.ok(outside.includes("bg-ink-fill text-on-ink")&&!outside.includes("bg-surface-button"))
     assert.ok(outside.includes(strings.booking.otherDate+", vybraný nedeľa 3. 1."))
 })
 

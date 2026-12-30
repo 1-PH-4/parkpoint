@@ -29,7 +29,7 @@ export function ErrorState({message,onRetry}){
 }
 
 // Loading state: grey blocks at the height of the final layout, pulsing (still under reduced motion).
-const block="rounded-md bg-border motion-safe:animate-skeleton"
+const block="rounded-md bg-skeleton motion-safe:animate-skeleton"
 
 export function CurrentSkeleton(){
     return(

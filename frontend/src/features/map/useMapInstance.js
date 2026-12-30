@@ -12,8 +12,10 @@ import {
     configureBasemap,
     MAP_CENTER,
     MAP_STYLE_URL,
+    recolorBasemap,
     TERRAIN_SOURCE,
 } from "./mapStyle";
+import { subscribeAppearance } from "../../api/appearance";
 
 import { SATELLITE_SOURCE } from "./useMapType";
 
@@ -73,6 +75,11 @@ export default function useMapInstance(containerRef, mapRef) {
         const container = containerRef.current;
 
         setStatus("loading");
+
+        // A canvas does not follow CSS variables by itself, so the colours are read again when the theme changes.
+        const unsubscribe = subscribeAppearance(() => {
+            if (configured) recolorBasemap(map, container);
+        });
 
         const create = (style) => {
             if (disposed) return;
@@ -153,6 +160,7 @@ export default function useMapInstance(containerRef, mapRef) {
 
         return () => {
             disposed = true;
+            unsubscribe();
 
             observer?.disconnect();
 

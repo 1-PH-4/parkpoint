@@ -35,7 +35,7 @@ export default function Tabs({tabs,value,onChange,label,idPrefix}){
                         aria-controls={prefix+"-panel-"+tab.value}
                         tabIndex={selected?0:-1}
                         onClick={()=>onChange(tab.value)}
-                        className={"active:bg-surface-muted h-11 text-segment focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(selected?"font-bold text-ink":"text-ink-soft")}
+                        className={"active:bg-surface-active h-11 text-segment focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(selected?"font-bold text-ink":"text-ink-soft")}
                     >
                         {tab.label}
                     </button>

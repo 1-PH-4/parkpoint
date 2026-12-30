@@ -41,7 +41,7 @@ function TypeTile({type,selected,onSelect}){
     )
 }
 
-const stepButton="press flex size-10 flex-none items-center justify-center rounded-full border border-border-control bg-surface disabled:text-ink-subtle active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+const stepButton="press flex size-10 flex-none items-center justify-center rounded-full border border-border-control bg-surface disabled:text-ink-subtle active:bg-surface-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 
 // A row of the grouped list with a 40px stepper: label at the left, − value + at the right.
 function StepperRow({label,value,unit,onLess,onMore,lessDisabled,moreDisabled,last}){

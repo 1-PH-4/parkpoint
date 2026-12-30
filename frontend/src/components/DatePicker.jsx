@@ -5,12 +5,12 @@ import { strings } from "../lib/strings";
 
 const pad=(n)=>String(n).padStart(2,"0")
 
-const arrow="press flex size-touch items-center justify-center rounded-full active:bg-surface-muted disabled:text-ink-subtle disabled:active:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+const arrow="press flex size-touch items-center justify-center rounded-full active:bg-surface-active disabled:text-ink-subtle disabled:active:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 
 // A month calendar, Monday first. Knows nothing about filters: days before `today` are disabled.
 // `value` and `today` are "2026-11-26" strings (never the real clock); `onChange` gets the same format.
 // `bare` drops the card (border, padding, shadow) for use inside a PickerWindow or a card of the screen.
-// The selected day is a black rounded square and today a grey one (black when today is also selected).
+// The selected day is a black rounded square and today a grey one, in dark a ring (black when today is also selected).
 // `dayState` (optional, a function date => "free" | "busy" | "past") is for the booking form: any day that is not free
 // is disabled with an aria-label that says why: a busy day is grey and crossed out, a past one only light grey. Without it, only days before `today` are disabled.
 // `marked` (optional, a function date => true | false) is for the owner's calendar: a marked day gets a dot, a day without one is
@@ -80,7 +80,7 @@ export default function DatePicker({value,today,bare=false,dayState,marked,reser
                             onClick={()=>onChange(date)}
                             className={"press tnum flex h-12 items-center justify-center text-segment "+(state==="busy"?"disabled:text-border-strong":"disabled:text-ink-subtle")+(marked&&!hasMark?" text-ink-muted":"")+" focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"}
                         >
-                            <span className={"flex size-11 items-center justify-center rounded-day "+(dot?"flex-col gap-0.5 ":"")+(state==="busy"||closed?"line-through ":"")+(closed&&!selected?"text-border-strong ":"")+(selected?"bg-ink text-on-ink":isToday?"bg-border":"")}>
+                            <span className={"flex size-11 items-center justify-center rounded-day "+(dot?"flex-col gap-0.5 ":"")+(state==="busy"||closed?"line-through ":"")+(closed&&!selected?"text-border-strong ":"")+(selected?"bg-ink-fill text-on-ink":isToday?"bg-today-fill shadow-today":"")}>
                                 {day}
                                 {dot&&<span aria-hidden="true" className={"size-1.5 rounded-full "+(!hasDot?"":selected&&marked?"bg-on-ink":isReserved?"bg-accent":"bg-ink")}/>}
                             </span>

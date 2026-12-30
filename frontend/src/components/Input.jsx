@@ -17,7 +17,7 @@ export default function Input({label,ariaLabel,value,onChange,onBlur,suffix,inpu
         <div className="flex min-w-0 flex-col gap-2">
             <label className="flex min-w-0 flex-col gap-2 text-label">
                 {label}
-                <span className={"flex h-12 items-center rounded-md bg-surface shadow-card "+edge}>
+                <span className={"flex h-12 items-center rounded-md bg-surface-raised shadow-card "+edge}>
                     <input
                         type={type}
                         autoComplete={autoComplete}

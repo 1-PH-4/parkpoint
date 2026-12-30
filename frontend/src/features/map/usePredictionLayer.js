@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { subscribeAppearance } from "../../api/appearance";
 import { isInArea, predictionImage } from "./predictionImage";
 
 const LAYER = "parkpoint-prediction";
@@ -42,12 +43,11 @@ export default function usePredictionLayer(map, ready, prediction, mapType) {
     useEffect(() => {
         if (!visible) return;
 
-        const styles = getComputedStyle(map.getContainer());
-        const colors = ["easy", "mid", "hard"].map((name) =>
-            styles.getPropertyValue(`--color-pred-${name}`),
-        );
-
         const draw = () => {
+            const styles = getComputedStyle(map.getContainer());
+            const colors = ["easy", "mid", "hard"].map((name) =>
+                styles.getPropertyValue(`--color-pred-${name}`),
+            );
             const { screen, around } = viewOf(map, prediction.cell_size);
             const image = predictionImage(prediction, colors, around);
             const source = map.getSource(LAYER);
@@ -71,8 +71,13 @@ export default function usePredictionLayer(map, ready, prediction, mapType) {
 
         draw();
         map.on("moveend", draw);
+        // The dark theme has its own colours, and the picture does not follow CSS variables by itself.
+        const unsubscribe = subscribeAppearance(draw);
 
-        return () => map.off("moveend", draw);
+        return () => {
+            map.off("moveend", draw);
+            unsubscribe();
+        };
     }, [map, visible, prediction, mapType]);
 
     return visible && nothingInView;

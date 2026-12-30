@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import { recolorBasemap } from "./mapStyle";
+
 export const SATELLITE_SOURCE = "parkpoint-aerial";
 
 const KEY = import.meta.env.VITE_MAPY_API_KEY?.trim();
@@ -40,6 +42,11 @@ export default function useMapType(map) {
         };
 
         map.on("error", fail);
+
+        // The satellite map is the same in both themes: the light map colours while it is on (mapTheme.css).
+        const container = map.getContainer();
+        container.dataset.satellite = "";
+        recolorBasemap(map, container);
 
         try {
             const firstLabel = map.getStyle().layers.find(
@@ -85,6 +92,9 @@ export default function useMapType(map) {
             if (map.getSource(SATELLITE_SOURCE)) {
                 map.removeSource(SATELLITE_SOURCE);
             }
+
+            delete container.dataset.satellite;
+            recolorBasemap(map, container);
         };
     }, [map, mapType]);
 

@@ -71,7 +71,7 @@ export default function PriceField({initial,recommended,onChange}){
                     <span className="block text-body-sm text-ink-secondary">{t.recommendHint}</span>
                 </p>
                 {/* aria-disabled, not disabled: the button keeps the focus after a press. */}
-                <button type="button" aria-disabled={used} onClick={apply} className={"h-11 flex-none rounded-full px-4.5 text-button-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(used?"bg-surface-button text-border-strong":"press bg-ink text-on-ink")}>{t.use}</button>
+                <button type="button" aria-disabled={used} onClick={apply} className={"h-11 flex-none rounded-full px-4.5 text-button-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(used?"bg-surface-button text-border-strong":"press bg-ink-fill text-on-ink")}>{t.use}</button>
             </div>
         </div>
     )

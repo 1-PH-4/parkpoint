@@ -9,7 +9,7 @@ export default function WeekStrip({days,selected,today,onSelect}){
         <div role="group" aria-label={t.dayGroup} className="flex justify-between px-3 pt-1 pb-3">
             {days.map((day)=>{
                 const on=day.date===selected
-                const look=on?"bg-ink text-on-ink":(day.date===today?"bg-border ":"")+(day.closed?"text-border-strong":"text-ink")
+                const look=on?"bg-ink-fill text-on-ink":(day.date===today?"bg-today-fill shadow-today ":"")+(day.closed?"text-border-strong":"text-ink")
                 return(
                     <button
                         key={day.date}

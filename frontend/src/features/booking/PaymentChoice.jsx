@@ -17,7 +17,7 @@ const logoOf=(method)=>brandLogos[method?method.brand:GOOGLE_PAY]
 function LogoTile({method}){
     const logo=logoOf(method)
     return(
-        <span aria-hidden="true" className="flex h-9 w-14 flex-none items-center justify-center rounded-sm border border-border bg-surface">
+        <span aria-hidden="true" className="flex h-9 w-14 flex-none items-center justify-center rounded-sm border border-border bg-fixed-white text-on-fixed-white">
             {logo?<img src={logo.src} alt="" className={logo.height+" w-auto"}/>:<span className="text-caption font-bold">{nameOf(method)}</span>}
         </span>
     )
@@ -33,7 +33,7 @@ export function PaymentRow({method,disabled,onOpen}){
                 disabled={disabled}
                 onClick={onOpen}
                 aria-label={t.changeMethod+": "+nameOf(method)}
-                className="press flex min-h-16 items-center gap-3 rounded-md bg-surface px-3 text-left shadow-group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-35"
+                className="press press-surface flex min-h-16 items-center gap-3 rounded-md bg-surface px-3 text-left shadow-group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-35"
             >
                 <LogoTile method={method}/>
                 <span className="tnum flex-1 text-subhead">{nameOf(method)}</span>
@@ -77,7 +77,7 @@ export function PaymentSheet({methods,selected,onSelect,onClose}){
                                     role="radio"
                                     aria-checked={isSelected}
                                     onClick={()=>choose(method,key,close)}
-                                    className={"flex min-h-16 items-center gap-3 border-b border-border text-left last:border-b-0 active:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink "+(tapped===key?"bg-surface-muted":"")}
+                                    className={"flex min-h-16 items-center gap-3 border-b border-border text-left last:border-b-0 active:bg-surface-active focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink "+(tapped===key?"bg-surface-active":"")}
                                 >
                                     <LogoTile method={method}/>
                                     <span className="flex flex-1 flex-col">

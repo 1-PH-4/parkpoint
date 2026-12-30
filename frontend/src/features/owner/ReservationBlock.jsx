@@ -4,7 +4,7 @@ import { strings } from "../../lib/strings";
 import { shortName } from "./ownerFormat";
 
 const t=strings.owner.reservation
-const look={done:"bg-booking-done text-ink-muted",live:"bg-ink text-on-ink",next:"bg-booking-next text-ink"}
+const look={done:"bg-booking-done text-ink-muted",live:"bg-ink-fill text-on-ink",next:"bg-booking-next text-ink"}
 
 // One reservation on the timeline. `carried`: it started the day before, so the top is flat and the start date stands where
 // the income would. A low block shows less; its tap area is stretched to at least 44px (the ::after), which is why

@@ -14,7 +14,7 @@ export default function VehicleSection({vehicles}){
         return(
             <section aria-busy="true" className="flex flex-col gap-3">
                 <h2 className="text-heading">{t.vehicle}</h2>
-                <div className="h-21 rounded-md bg-border motion-safe:animate-skeleton"/>
+                <div className="h-21 rounded-md bg-skeleton motion-safe:animate-skeleton"/>
             </section>
         )
     }

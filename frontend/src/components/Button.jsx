@@ -9,9 +9,9 @@ import { SpinnerIosRegular } from "@fluentui/react-icons";
 const variants={
     primary:"h-14 px-6 gap-2 bg-accent text-on-accent text-button disabled:bg-surface-muted disabled:text-ink-subtle",
     // Only the final confirm of a destructive sheet (design.md, Buttons).
-    danger:"h-14 px-6 gap-2 bg-danger text-on-danger text-button disabled:bg-surface-muted disabled:text-ink-subtle",
+    danger:"h-14 px-6 gap-2 bg-danger-fill text-on-danger text-button disabled:bg-surface-muted disabled:text-ink-subtle",
     google:"h-14 px-6 gap-3 border border-border-control bg-surface shadow-card text-heading text-ink disabled:bg-surface-muted disabled:text-ink-subtle",
-    text:"min-h-touch gap-2 px-4 text-ink text-button-sm active:bg-surface-muted disabled:text-ink-subtle"
+    text:"min-h-touch gap-2 px-4 text-ink text-button-sm active:bg-surface-active disabled:text-ink-subtle"
 }
 
 export default function Button({children,onClick,variant="primary",disabled=false,type="button",className="",href,busy=false,busyLabel}){

@@ -13,7 +13,7 @@ import { localDate } from "../lib/formatDate";
 import { strings } from "../lib/strings";
 
 const t=strings.owner
-const block="bg-border motion-safe:animate-skeleton"
+const block="bg-skeleton motion-safe:animate-skeleton"
 
 // Grey blocks at the height of the final layout: the income and two spot cards.
 function OverviewSkeleton(){

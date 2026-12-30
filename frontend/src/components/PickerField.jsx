@@ -17,7 +17,7 @@ export default function PickerField({label,value,note,open,onClick,ref,icon:Icon
                     aria-label={label+": "+value+(note?" "+note:"")}
                     aria-haspopup="dialog"
                     aria-expanded={open}
-                    className={"press flex h-12 w-full items-center rounded-md text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(disabled?"bg-surface-muted text-ink-subtle ":"bg-surface shadow-card ")+edge}
+                    className={"press press-field flex h-12 w-full items-center rounded-md text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(disabled?"bg-surface-muted text-ink-subtle ":"bg-surface-raised shadow-card ")+edge}
                 >
                     {value}
                     {note&&<span className={"ml-auto text-body-sm "+quiet}>{note}</span>}

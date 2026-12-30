@@ -111,7 +111,7 @@ export default function RecommendedSpots({
                             onFocus={() => setIndex(position)}
                             className={
                                 card +
-                                " press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                " press press-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                             }
                         >
                             <SpotPhoto
@@ -160,7 +160,7 @@ export default function RecommendedSpots({
                     <li className="w-full shrink-0">
                         <div
                             aria-hidden="true"
-                            className="h-27.5 w-full rounded-lg bg-border motion-safe:animate-skeleton"
+                            className="h-27.5 w-full rounded-lg bg-skeleton motion-safe:animate-skeleton"
                         />
                     </li>
                 )}

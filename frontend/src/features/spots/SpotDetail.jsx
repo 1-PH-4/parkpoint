@@ -9,7 +9,7 @@ const t=strings.spotDetail
 
 function Tile({icon,text}){
     return(
-        <li className="flex min-h-15 items-center gap-3 rounded-md bg-surface-muted px-3.5">
+        <li className="flex min-h-15 items-center gap-3 rounded-md bg-code-block px-3.5">
             {icon}
             <span className="min-w-0 text-button-sm">{text}</span>
         </li>

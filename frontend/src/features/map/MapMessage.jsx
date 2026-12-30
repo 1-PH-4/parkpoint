@@ -23,7 +23,7 @@ export default function MapMessage({
     const Icon = icons[status] ?? ErrorCircleRegular;
 
     const appearance = status === "offline"
-        ? "border-ink bg-ink text-on-ink"
+        ? "border-ink-fill bg-ink-fill text-on-ink"
         : "border-border bg-surface text-ink";
 
     return (
@@ -50,7 +50,7 @@ export default function MapMessage({
                 <button
                     type="button"
                     onClick={onRetry}
-                    className="press active:bg-surface-muted min-h-touch shrink-0 rounded-sm px-2 text-button-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    className="press active:bg-surface-active min-h-touch shrink-0 rounded-sm px-2 text-button-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
                     {strings.common.retry}
                 </button>

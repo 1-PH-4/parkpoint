@@ -22,6 +22,7 @@ export default function MapCanvas({
                                       focusKey = 0,
                                       mode = "browse",
                                       bookedSpot = null,
+                                      selectedId,
                                       onSpotClick,
                                       onMapState,
                                   }) {
@@ -131,6 +132,7 @@ export default function MapCanvas({
                     map={instance}
                     ready={status === "ready"}
                     spots={spots}
+                    selectedId={selectedId}
                     onSpotClick={onSpotClick}
                 />
             )}

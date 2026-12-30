@@ -23,7 +23,7 @@ export default function UpcomingStack({bookings}){
             <div className="flex items-center justify-between">
                 <h2 id="upcoming-heading" className="flex items-center gap-2 text-segment font-bold text-ink-soft">
                     {t.upcoming}
-                    <span className="flex h-5.5 min-w-5.5 items-center justify-center rounded-full bg-border px-1.5 text-caption font-extrabold text-ink">{n}</span>
+                    <span className="flex h-5.5 min-w-5.5 items-center justify-center rounded-full bg-count-fill px-1.5 text-caption font-extrabold text-ink">{n}</span>
                 </h2>
                 {n>1&&(
                     <button

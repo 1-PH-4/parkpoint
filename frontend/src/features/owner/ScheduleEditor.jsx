@@ -92,7 +92,7 @@ export default function ScheduleEditor({initial,intro,note,onSave,onBack,getQues
                                             type="button"
                                             onClick={()=>setEditing(key)}
                                             aria-label={strings.owner.windowSheet.every[index]+": "+windowText(window)}
-                                            className="press tnum h-10 flex-none rounded-full border border-border-control bg-surface px-4 text-body-sm font-semibold whitespace-nowrap shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                            className="press tnum h-10 flex-none rounded-full border border-border-control bg-surface-raised px-4 text-body-sm font-semibold whitespace-nowrap shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                                         >
                                             {windowText(window)}
                                         </button>

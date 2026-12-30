@@ -45,7 +45,7 @@ export default function BookingsPage(){
             </ScreenHeader>
             {!online&&<OfflineBanner>{t.offline}</OfflineBanner>}
             <div className="min-h-0 flex-1 overflow-y-auto">
-                <div role="tabpanel" id={PREFIX+"-panel-"+tab} aria-labelledby={PREFIX+"-tab-"+tab} className={"min-h-full "+(tab==="history"?"bg-surface":"")}>
+                <div role="tabpanel" id={PREFIX+"-panel-"+tab} aria-labelledby={PREFIX+"-tab-"+tab} className={"min-h-full "+(tab==="history"?"bg-history-ground":"")}>
                     {body}
                 </div>
             </div>

@@ -45,6 +45,35 @@
   --color-ink-secondary: #525252; /* the second line of the booking screens */
   --color-surface-button: #f0f0f0; /* round and secondary buttons of the booking screens and Profil */
   --color-map-pin-ground: rgba(23, 23, 23, 0.14);
+  /* One job each, because these part in the dark theme (design.md, Dark mode, New tokens). */
+  --color-ink-fill: #171717; /* every dark fill except the ticket; `ink` is for text and icons */
+  --color-ink-fill-pressed: #404040;
+  --color-ticket: #171717;
+  --color-surface-active: #f5f5f5;
+  --color-search-active: #ffffff;
+  --color-predict-on: #171717;
+  --color-card-active: #ffffff; /* the fill of a pressed card (press-surface) */
+  --press-brightness: 0.9;
+  --press-card-brightness: 0.9; /* 1 in dark: a filter would lighten the photo on the card too */
+  --color-surface-raised: #ffffff; /* inputs, picker fields, time capsules */
+  --color-code-block: #f5f5f5;
+  --color-skeleton: #e5e5e5;
+  --color-count-fill: #e5e5e5;
+  --color-history-ground: #ffffff;
+  --color-track-off: #767676;
+  --color-sheet-handle: #d4d4d4;
+  --color-perforation-stub: #d4d4d4;
+  --color-danger-fill: #dc2626;
+  --color-fixed-white: #ffffff; /* stays white in both themes */
+  --color-on-fixed-white: #171717;
+  --color-pin-shade: #000000;
+  --color-scrim-map: rgba(23, 23, 23, 0.40); /* behind a sheet over the map */
+  --color-ring-map: transparent; /* the 1px ring of what floats over the map */
+  --color-ring-card: transparent; /* the ring of a stack card, a payment card and a free hour */
+  --color-sheet-map-drop: transparent; /* the extra shadow of a sheet over the map */
+  /* Today in a calendar: a grey square in light, a 1px ring in dark, where the grey looks like the selected day. */
+  --color-today-fill: #e5e5e5;
+  --color-today-ring: transparent;
   /* Only the two previews in the "Typ mapy" sheet. */
   --color-preview-shade: #171717;
   --color-preview-street: #c9d0d6;
@@ -117,6 +146,10 @@
   --color-card-charcoal-to: #262626;
   /* The pale circle in the corner of a payment card. */
   --color-card-sheen: rgba(255, 255, 255, 0.06);
+  /* The light end of the metal chip on a payment card (the other is ink-on-dark); the card looks the same in both themes. */
+  --color-card-chip: #e5e5e5;
+
+  --pin-dimmed-brightness: 1; /* the other pins while the spot card is open */
 
   --text-*: initial;
   --text-title-login: 40px; /* the product name on Prihlásenie */
@@ -258,18 +291,22 @@
   --shadow-*: initial;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.05);
   --shadow-sheet: 0 -1px 2px rgba(0, 0, 0, 0.06), 0 -4px 12px rgba(0, 0, 0, 0.05);
-  --shadow-map: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.10);
+  --shadow-map: 0 0 0 1px var(--color-ring-map), 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.10);
   /* Floating controls over the map, without a grey border. */
-  --shadow-search: 0 0.5px 6px rgba(0, 0, 0, 0.19); /* the search pill */
-  --shadow-map-button: 0 0.5px 3px rgba(0, 0, 0, 0.2); /* Predikcia, map type, the info button */
-  --shadow-locate: 0 2.5px 2.5px rgba(0, 0, 0, 0.15), 0 0 3px rgba(0, 0, 0, 0.08);
+  --shadow-search: 0 0 0 1px var(--color-ring-map), 0 0.5px 6px rgba(0, 0, 0, 0.19); /* the search pill */
+  --shadow-map-button: 0 0 0 1px var(--color-ring-map), 0 0.5px 3px rgba(0, 0, 0, 0.2); /* Predikcia, map type, the info button */
+  --shadow-locate: 0 0 0 1px var(--color-ring-map), 0 2.5px 2.5px rgba(0, 0, 0, 0.15), 0 0 3px rgba(0, 0, 0, 0.08);
   --drop-shadow-user-dot: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.30));
+  --shadow-sheet-map: 0 0 0 1px var(--color-ring-map), 0 -1px 2px rgba(0, 0, 0, 0.06), 0 -4px 12px rgba(0, 0, 0, 0.05), 0 -8px 24px var(--color-sheet-map-drop);
+  --shadow-stack: 0 0 0 1px var(--color-ring-card), 0 1px 5px rgba(0, 0, 0, 0.09); /* shadow-group for a card in a stack */
+  --shadow-payment-card: 0 0 0 1px var(--color-ring-card), 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.05);
   --shadow-bar: 0 1px 6px rgba(0, 0, 0, 0.08); /* the wizard header */
   --shadow-bar-up: 0 -1px 6px rgba(0, 0, 0, 0.08); /* the wizard bottom bar */
   --shadow-group: 0 1px 5px rgba(0, 0, 0, 0.09); /* a white card on the grey page */
   --shadow-block: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 6px rgba(0, 0, 0, 0.07); /* the full-width blocks of Upraviť miesto */
   --shadow-photo-slot: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 7px rgba(0, 0, 0, 0.11); /* an empty photo slot of the wizard */
-  --shadow-hour: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 4px rgba(0, 0, 0, 0.05); /* a free hour of the booking timeline */
+  --shadow-hour: 0 0 0 1px var(--color-ring-card), 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 4px rgba(0, 0, 0, 0.05); /* a free hour of the booking timeline */
+  --shadow-today: inset 0 0 0 1px var(--color-today-ring);
   --shadow-switch-thumb: 0 1px 3px rgba(0, 0, 0, 0.10), 0 3px 8px rgba(0, 0, 0, 0.08);
   --shadow-mode-thumb: 0 1px 2px rgba(0, 0, 0, 0.10), 0 2px 10px rgba(0, 0, 0, 0.16); /* the thumb of the mode switch */
   --shadow-switch-on: 0 2px 4px rgba(0, 0, 0, 0.18), 0 8px 18px rgba(0, 0, 0, 0.16);
@@ -347,6 +384,87 @@
   }
 }
 
+/* The dark theme (design.md, Dark mode): the same variables with other values, nothing else changes. `data-theme` is set by
+   index.html before the first paint and by src/api/appearance.js. */
+:root {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface-muted: #121212;
+  --color-surface: #1e1e1e;
+  --color-surface-sunken: #2a2a2a;
+  --color-surface-button: #2a2a2a;
+  --color-surface-pressed: #2a2a2a;
+  --color-surface-search: #2a2a2a;
+  --color-surface-hatch: #242424;
+  --color-hatch: #383838;
+  --color-border: #333333;
+  --color-border-control: #4a4a4a;
+  --color-border-strong: #8a8a8a;
+  --color-ink: #f5f5f5;
+  --color-ink-muted: #d4d4d4;
+  --color-ink-secondary: #b3b3b3;
+  --color-ink-search-hint: #b3b3b3;
+  --color-ink-soft: #a3a3a3;
+  --color-ink-placeholder: #8a8a8a;
+  --color-ink-subtle: #8a8a8a;
+  --color-ink-search: #f5f5f5;
+  --color-ink-nav: #f5f5f5;
+  --color-accent-tint: #3a1c0e;
+  --color-booking-done: #2a2a2a;
+  --color-booking-next: #5c2a14;
+  --color-success: #22c55e;
+  --color-success-surface: #12291a;
+  --color-danger-surface: #331616;
+  --color-danger: #f87171;
+  --color-line-on-dark: #4a4a4a;
+  --color-perforation-on-dark: #6b6b6b;
+  --color-search-divider: rgba(255, 255, 255, 0.18);
+  --color-map-pin-ground: rgba(0, 0, 0, 0.35);
+  --color-scrim: rgba(0, 0, 0, 0.60);
+  --color-card-black-from: #3d3d3d;
+  --color-card-black-to: #1e1e1e;
+  --color-ink-fill: #3d3d3d;
+  --color-ink-fill-pressed: #454545;
+  --color-ticket: #1e1e1e;
+  --color-surface-active: #2a2a2a;
+  --color-search-active: #333333;
+  --color-predict-on: #ff4d00;
+  --color-card-active: #2a2a2a;
+  --press-brightness: 1.2;
+  --press-card-brightness: 1;
+  /* The drawing of the default map in Typ mapy takes the colours of the dark map (mapTheme.css). */
+  --color-preview-street: #4d5259;
+  --color-preview-ground: #33373c;
+  --color-preview-park: #2e5140;
+  --color-preview-water: #23546d;
+  --color-preview-building: #3b4046;
+  --color-surface-raised: #2a2a2a;
+  --color-code-block: #2a2a2a;
+  --color-skeleton: #2a2a2a;
+  --color-count-fill: #3d3d3d;
+  --color-history-ground: #121212;
+  --color-track-off: #5a5a5a;
+  --color-sheet-handle: #5a5a5a;
+  --color-perforation-stub: #525252;
+  --color-scrim-map: transparent;
+  --color-ring-map: #3a3a3a;
+  --color-ring-card: #333333;
+  --color-sheet-map-drop: rgba(0, 0, 0, 0.35);
+  --color-today-fill: transparent;
+  --color-today-ring: #8a8a8a;
+  --pin-dimmed-brightness: 0.5;
+  /* Stronger than in light, where they would disappear in the dark ground and its parks. */
+  --color-pred-easy: rgba(34, 197, 94, 0.65);
+  --color-pred-mid: rgba(250, 204, 21, 0.55);
+  --color-pred-hard: rgba(255, 64, 64, 0.72);
+}
+/* Set for one moment while the theme changes, so the colours change at once. */
+.theme-switching *, .theme-switching *::before, .theme-switching *::after {
+  transition: none !important;
+}
+
 /* Darkens the lower part of a photo so white text on it is readable (design.md, photo-fade). */
 @utility bg-photo-fade {
   background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.55) 70%, rgba(0, 0, 0, 0.88) 100%);
@@ -354,12 +472,12 @@
 
 /* The lighter fade of a 208px photo card (Uložené): 0 to 0.70 over the lower 55 %. */
 @utility bg-photo-fade-card {
-  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.7) 100%);
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.8) 100%);
 }
 
-/* The fade over the photo of a ticket; it ends in solid ink, so the photo meets the dark body without an edge. */
+/* The fade over the photo of a ticket; it ends in the solid ticket fill, so the photo meets the dark body without an edge. */
 @utility bg-photo-fade-ticket {
-  background-image: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--color-ink) 38%, transparent) 78%, var(--color-ink) 100%);
+  background-image: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--color-ticket) 38%, transparent) 78%, var(--color-ticket) 100%);
 }
 
 /* The tear lines of tickets and stubs. A CSS border cannot set the dash length, so it is a repeated tile with the dash centred
@@ -369,8 +487,8 @@
   background-size: 20px 100%;
   background-repeat: round no-repeat;
 }
-@utility bg-perforation-stub {
-  background-image: linear-gradient(180deg, transparent 20%, var(--color-border-control) 20% 80%, transparent 80%);
+@utility bg-tear-stub {
+  background-image: linear-gradient(180deg, transparent 20%, var(--color-perforation-stub) 20% 80%, transparent 80%);
   background-size: 100% 12px;
   background-repeat: no-repeat round;
 }
@@ -461,7 +579,24 @@
   height: calc(--spacing(55) - var(--photo-shrink, 0px));
 }
 
-/* Press feedback of buttons and chips (design.md, Components): darker and, unless motion is reduced, slightly smaller. */
+/* A pin that is not the chosen one while the spot card is open: darker, never see-through (design.md, Dark mode). */
+@utility pin-dimmed {
+  filter: brightness(var(--pin-dimmed-brightness));
+}
+/* A field you fill in (PickerField) darkens when pressed in both themes. */
+@utility press-field {
+  --press-brightness: 0.9;
+}
+/* Beside `press` on a white card: in dark only its fill lightens, never the photo or logo on it.
+   The second selector is the card inside a collapsed stack, where the tap lands on the stack (press-card). */
+@utility press-surface {
+  --press-brightness: var(--press-card-brightness);
+  &:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]),
+  .press-card:has([data-card-tap]:active) & {
+    background-color: var(--color-card-active);
+  }
+}
+/* Press feedback of buttons and chips (design.md, Components): darker (lighter in dark) and, unless motion is reduced, slightly smaller. */
 @utility transition-height {
   @media (prefers-reduced-motion: no-preference) {
     transition: height 420ms cubic-bezier(0.3, 1.15, 0.4, 1);
@@ -472,7 +607,7 @@
   transition: scale 200ms, filter 200ms, background-color 200ms;
   &:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
     transition-duration: 0s;
-    filter: brightness(0.9);
+    filter: brightness(var(--press-brightness));
     @media (prefers-reduced-motion: no-preference) {
       scale: 0.97;
     }
@@ -483,17 +618,21 @@
   transition: scale 200ms, filter 200ms;
   &:active {
     transition-duration: 0s;
-    filter: brightness(0.9);
+    filter: brightness(var(--press-brightness));
     @media (prefers-reduced-motion: no-preference) {
       scale: 0.95;
     }
   }
 }
+/* Beside `press` on a tile that is only a picture (Typ mapy, Vzhľad): in dark it only scales. */
+@utility press-picture {
+  --press-brightness: var(--press-card-brightness);
+}
 /* The same feedback for a whole card whose link or button (marked data-card-tap) is laid over it. */
 @utility press-card {
   transition: scale 120ms, filter 120ms;
   &:has([data-card-tap]:active) {
-    filter: brightness(0.9);
+    filter: brightness(var(--press-card-brightness));
     @media (prefers-reduced-motion: no-preference) {
       scale: 0.97;
     }

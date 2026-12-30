@@ -13,7 +13,7 @@ export default function SpotPin({ width = 40, height = 48, shade = true }) {
             height={height}
             viewBox="0 0 60 71.5"
             aria-hidden="true"
-            className="block overflow-visible text-ink-nav drop-shadow-pin"
+            className="block overflow-visible text-pin-shade drop-shadow-pin"
         >
             <linearGradient id={shadeId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0.35" stopColor="currentColor" stopOpacity="0" />
@@ -21,7 +21,7 @@ export default function SpotPin({ width = 40, height = 48, shade = true }) {
             </linearGradient>
             <path
                 d="M30 0C46.6 0 60 13.4 60 30C60 39 57.7 46.6 50 54.5L36 68.8Q30 74.2 24 68.8L10 54.5C2.3 46.6 0 39 0 30C0 13.4 13.4 0 30 0Z"
-                className="fill-surface"
+                className="fill-fixed-white"
             />
             <circle cx="30" cy="30" r="25" className="fill-accent" />
             {shade && <circle cx="30" cy="30" r="25" fill={"url(#" + shadeId + ")"} />}

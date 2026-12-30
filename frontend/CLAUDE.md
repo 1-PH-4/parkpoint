@@ -23,6 +23,7 @@ React web app for ParkPoint. Shared project rules (what to build, language, git 
 
 ## Design rules (short version of design.md)
 
+- Two themes, light and dark: only token values change, and a component never asks which theme is on (no `dark:` variants, no theme checks in JSX).
 - Tokens or nothing: use only classes generated from the `@theme` block. No raw hex or `rgb()`, no arbitrary Tailwind values such as `p-[13px]`. Tailwind's default palette, text sizes, radii and shadows are emptied, so a class like `bg-gray-100`, `text-sm` or `shadow` produces no CSS.
 - One orange (`accent`). One orange button per screen; never orange text or a solid orange card.
 - Almost flat: no blur or glass, and no gradients except those `design.md` lists (fades on photos, card gradients, the income chart, the pin). Separate surfaces with whitespace and a 1px `border`, except for the white cards named below. Use only the shadow tokens from the `@theme` block, and only where `design.md` (Elevation and focus) lists them. White cards there may have a shadow instead of a border. Never put a shadow on the map layer or below a button that design.md does not list.

@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 
 import useOwnTouchMove from "../hooks/useOwnTouchMove";
 
-// Two-halves switch from design.md (Components, Slide switch): a white thumb on an orange track, tapped or dragged.
+// Two-halves switch from design.md (Components, Slide switch): an orange thumb on a sunken track, tapped or dragged.
 // `checked` is the state the app is in now (true = the right half); `onCommit` is called when the user picks the other one.
 const DRAG_START=6 // px the finger may wobble and still count as a tap
 
@@ -29,7 +29,7 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
     }
 
     const position=drag??Number(side) // 0 = left, 1 = right
-    // The thumb and the black labels share it, so they move together; none while the finger drags.
+    // The thumb and the on-accent labels share it, so they move together; none while the finger drags.
     const slide=drag===null?"motion-safe:transition-[transform,clip-path] motion-safe:duration-300 motion-safe:ease-out":""
 
     const startDrag=(event)=>{
@@ -67,7 +67,7 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
             type="button"
             aria-pressed={side===value}
             onClick={(event)=>choose(event.detail===0?value:!side)}
-            className={"relative rounded-full text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+labelClass}
+            className={"relative rounded-full text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+labelClass}
         >
             {label}
         </button>
@@ -82,23 +82,23 @@ export default function SlideSwitch({checked,onCommit,offLabel,onLabel,ariaLabel
             onPointerMove={moveDrag}
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
-            className="relative flex h-14 cursor-pointer touch-pan-y select-none rounded-full bg-accent p-1"
+            className="relative flex h-14 cursor-pointer touch-pan-y select-none rounded-full bg-surface-sunken p-1"
         >
             <span
                 ref={thumbRef}
                 aria-hidden="true"
                 style={{transform:"translateX("+position*100+"%)"}}
-                className={"absolute inset-y-1 right-1/2 left-1 rounded-full bg-surface shadow-mode-thumb "+slide}
+                className={"absolute inset-y-1 right-1/2 left-1 rounded-full bg-accent shadow-mode-thumb "+slide}
             />
             {half(false,offLabel)}
             {half(true,onLabel)}
-            {/* A black copy of the labels, clipped to the thumb (as in DayStrip): black exactly where the white thumb is.
+            {/* An on-accent copy of the labels, clipped to the thumb (as in DayStrip): on-accent exactly where the orange thumb is.
                 The clip has the same duration and easing as the thumb, so they move together. */}
             <div
                 aria-hidden="true"
                 // Inline: the clip follows the thumb; the thumb is half of this box wide.
                 style={{clipPath:"inset(0 "+(1-position)*50+"% 0 "+position*50+"% round var(--radius-full))"}}
-                className={"pointer-events-none absolute inset-1 flex text-ink "+slide}
+                className={"pointer-events-none absolute inset-1 flex text-on-accent "+slide}
             >
                 {[offLabel,onLabel].map((label)=>(
                     <span key={label} className={"flex items-center justify-center "+labelClass}>{label}</span>

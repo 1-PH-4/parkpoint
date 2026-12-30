@@ -15,7 +15,7 @@ function Row({icon:Icon,time,line,struck=false,action,onAction}){
                 <span className={"tnum text-body "+(struck?"text-ink-muted line-through":"")}>{time}</span>
                 <span className="text-body-sm text-ink-muted">{line}</span>
             </div>
-            {action&&<button type="button" onClick={onAction} className="press rounded-full active:bg-surface-muted min-h-touch flex-none px-1 text-button-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">{action}</button>}
+            {action&&<button type="button" onClick={onAction} className="press rounded-full active:bg-surface-active min-h-touch flex-none px-1 text-button-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">{action}</button>}
         </div>
     )
 }
