@@ -5,7 +5,7 @@ export const mockSpotCalendar = {
     1: {
         one_off_windows: [{ date: "2026-12-17", from: "17:00", to: "19:00" }],
         blocks: [{ date: "2026-12-22", from: "17:00", to: "18:00" }],
-        reservations: [{ date: "2026-12-15", from: "17:30", to: "18:30" }],
+        reservations: [{ date: "2026-12-15", from: "17:30", to: "18:30" }, { date: "2026-12-16", from: "22:00", to: "01:00" }],
     },
     2: {
         one_off_windows: [],

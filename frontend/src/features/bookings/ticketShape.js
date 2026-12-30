@@ -1,4 +1,4 @@
-// The shape of the dark ticket, shared by the customer's ticket (Rezervácie) and the owner's reservation detail.
+// The shape of the dark ticket, of the customer's ticket (Rezervácie).
 export const RING=2*Math.PI*25 // circumference of the ring (radius 25), the length the arc is measured against
 
 // A semicircular notch on one side, cut with a mask. Tailwind has no utility for it, so it is a style object (no colours:

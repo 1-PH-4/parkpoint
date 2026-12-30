@@ -95,7 +95,7 @@ export const mockSpots = [
         capacity: 1,
         provider_type: "private",
         availability: { days: ["mon", "sat", "sun"], from: "09:00", to: "20:00" },
-        weekly_windows: { mon: { from: "09:00", to: "15:00" }, sat: { from: "09:00", to: "20:00" }, sun: { from: "09:00", to: "20:00" } },
+        weekly_windows: { mon: { from: "06:00", to: "20:00" }, sat: { from: "09:00", to: "20:00" }, sun: { from: "09:00", to: "20:00" } },
         photos: ["/mock-images/spot-06.jpg", "/mock-images/spot-06-2.jpg"],
     },
     {

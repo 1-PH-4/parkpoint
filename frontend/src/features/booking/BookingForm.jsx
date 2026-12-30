@@ -1,8 +1,7 @@
 import { CalendarCancelRegular, ChevronDownRegular } from "@fluentui/react-icons";
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 
-import { toTime } from "../../api/availability";
 import { getNow } from "../../api/clock";
 import Button from "../../components/Button";
 import OfflineBanner from "../../components/OfflineBanner";
@@ -10,32 +9,30 @@ import useBack from "../../hooks/useBack";
 import { localDate, sevenDays } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
 import DayStrip from "../spots/DayStrip";
-import { formatDayDate, formatDayLine } from "./bookingFormat";
+import { formatDayLine, formatWindow } from "./bookingFormat";
 import BookingHeader from "./BookingHeader";
 import DatePopover from "./DatePopover";
 import StickyBar from "./StickyBar";
-import TimeGridSheet from "./TimeGridSheet";
+import useClockTick from "./useClockTick";
 import VehicleSection from "./VehicleSection";
 
 const t=strings.booking
 
-const time="press flex items-center gap-0.75 rounded-sm tnum text-time-fit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+const time="press flex items-center gap-1.5 rounded-sm tnum whitespace-nowrap text-time-fit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 
 // Rezervovať (2a): the time, the day and the vehicle. Only free times are offered, so the end is always after the start.
 export default function BookingForm(){
-    const {spot,booking,vehicles,online,distance}=useOutletContext()
-    const {term,intervals,taken,price,tick}=booking
+    const {spot,booking,vehicles,online,distance,takeTimeFocus}=useOutletContext()
+    const {term,taken,price,tick}=booking
     const navigate=useNavigate()
     const goBack=useBack("/spots/"+spot.id)
-    const [sheet,setSheet]=useState(null) // "from" | "to"
+    useClockTick(tick)
+    // Back from the time screen, the focus returns to the time that opened it.
+    const timeRef=useCallback((node)=>{
+        if(node&&takeTimeFocus()) node.focus({preventScroll:true})
+    },[takeTimeFocus])
 
-    useEffect(()=>{
-        tick()
-        const timer=setInterval(tick,15000)
-        return()=>clearInterval(timer)
-    },[tick])
-
-    const header=<BookingHeader spot={spot} distance={distance} onBack={goBack}/>
+    const header=<BookingHeader spot={spot} distance={distance} onBack={goBack} alone={!term}/>
 
     if(!term){
         return(
@@ -65,15 +62,12 @@ export default function BookingForm(){
             {header}
             {!online&&<OfflineBanner>{t.offline}</OfflineBanner>}
             <main className="min-h-0 flex-1 overflow-y-auto pb-4">
-                <section className="mx-4 mt-4 rounded-lg bg-surface pb-4 shadow-group">
-                    <div className="flex items-center gap-2.5 px-4 pt-3.5 whitespace-nowrap">
-                        <button type="button" aria-haspopup="dialog" aria-label={t.changeStart.replace("{time}",toTime(term.from))} onClick={()=>setSheet("from")} className={time}>
-                            {toTime(term.from)}
-                            <ChevronDownRegular fontSize={18} aria-hidden="true" className="text-ink-secondary"/>
-                        </button>
-                        <span aria-hidden="true" className="text-time-fit">–</span>
-                        <button type="button" aria-haspopup="dialog" aria-label={t.changeEnd.replace("{time}",toTime(term.to))} onClick={()=>setSheet("to")} className={time}>
-                            {toTime(term.to)}
+                {/* The white top bar goes on: term, days and "Vybrať iný dátum", full width. */}
+                <section className="bg-surface pb-4 shadow-bar">
+                    <div className="px-4 pt-2.25">
+                        <h2 className="text-label text-ink-secondary">{t.chooseTime}</h2>
+                        <button ref={timeRef} type="button" aria-label={t.changeTime.replace("{time}",formatWindow(term.from,term.to))} onClick={()=>navigate("/spots/"+spot.id+"/book/time")} className={time}>
+                            {formatWindow(term.from,term.to)}
                             <ChevronDownRegular fontSize={18} aria-hidden="true" className="text-ink-secondary"/>
                         </button>
                     </div>
@@ -81,7 +75,9 @@ export default function BookingForm(){
                     <div className="px-4 pt-4.5 pb-3">
                         <DayStrip days={days} selected={term.date} onSelect={booking.setDate} label={t.daysLabel}/>
                     </div>
-                    <DatePopover value={term.date} today={today} dayState={booking.dayState} onChange={booking.setDate}/>
+                    <div className="px-4">
+                        <DatePopover value={term.date} today={today} dayState={booking.dayState} onChange={booking.setDate}/>
+                    </div>
                 </section>
                 {taken&&<p role="alert" className="mx-4 mt-3 rounded-md bg-danger-surface p-4 text-body-sm">{t.taken}</p>}
 
@@ -92,17 +88,6 @@ export default function BookingForm(){
             <StickyBar amount={price.total} note={t.withFee}>
                 <Button disabled={!ready} onClick={()=>navigate("/spots/"+spot.id+"/book/summary")}>{t.continue}</Button>
             </StickyBar>
-
-            {sheet&&(
-                <TimeGridSheet
-                    side={sheet}
-                    subtitle={formatDayDate(term.date)}
-                    intervals={intervals}
-                    term={term}
-                    onConfirm={booking.setTimes}
-                    onClose={()=>setSheet(null)}
-                />
-            )}
         </div>
     )
 }

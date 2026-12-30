@@ -29,9 +29,12 @@ export default function ProfilePage(){
             />
             {/* The scrolling box is not a flex column itself, otherwise its children would shrink instead of scroll. */}
             <div className="min-h-0 flex-1 overflow-y-auto">
-                <div className="flex flex-col gap-6 p-4">
+                {/* One white area that continues the header; it scrolls, only the title row above stays. */}
+                <div className="flex flex-col gap-4 border-b border-border bg-surface px-4 pt-1 pb-5">
                     <AccountCard/>
                     <ModeSwitch/>
+                </div>
+                <div className="flex flex-col gap-4 p-4">
                     <ProfileMenu/>
                 </div>
             </div>

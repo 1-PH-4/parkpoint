@@ -12,7 +12,7 @@ import FilterSheet from "./FilterSheet";
 import { filterSpots } from "./filterSpots";
 
 import MapCanvas from "./MapCanvas";
-import MapControls, { PredictionPill, PredictionTimePill } from "./MapControls";
+import MapControls, { MapTypeButton, PredictionPill, PredictionTimePill } from "./MapControls";
 import MapHeader from "./MapHeader";
 import MapMessage from "./MapMessage";
 import MapTypeSheet from "./MapTypeSheet";
@@ -448,31 +448,35 @@ export default function SpotMap() {
 
                     {/* Prediction */}
 
-                    <div className="flex items-center gap-2">
-                        <PredictionPill
-                            active={predictionOn}
-                            onToggle={() => {
-                                setPredictionOn((on) => !on);
-                            }}
-                        />
-
-                        {predictionOn && (
-                            <PredictionTimePill
-                                time={`${formatDay(predictionAt, APP_NOW)} ${formatTime(predictionAt)}`}
-                                onOpen={() => {
-                                    setPredictionTimeOpen(true);
-                                }}
-                                onEarlier={
-                                    // Not before today, like in the calendar.
-                                    dayDiff(hourEarlier, APP_NOW) >= 0
-                                        ? () => pickTime(hourEarlier)
-                                        : undefined
-                                }
-                                onLater={() => {
-                                    pickTime(shiftHour(predictionAt, 1));
+                    <div className="flex w-full items-start gap-2">
+                        {/* Wraps: with a longer prediction time the time pill goes under Predikcia, not under the map type button. */}
+                        <div className="flex min-w-0 flex-wrap items-center gap-2">
+                            <PredictionPill
+                                active={predictionOn}
+                                onToggle={() => {
+                                    setPredictionOn((on) => !on);
                                 }}
                             />
-                        )}
+
+                            {predictionOn && (
+                                <PredictionTimePill
+                                    time={`${formatDay(predictionAt, APP_NOW)} ${formatTime(predictionAt)}`}
+                                    onOpen={() => {
+                                        setPredictionTimeOpen(true);
+                                    }}
+                                    onEarlier={
+                                        // Not before today, like in the calendar.
+                                        dayDiff(hourEarlier, APP_NOW) >= 0
+                                            ? () => pickTime(hourEarlier)
+                                            : undefined
+                                    }
+                                    onLater={() => {
+                                        pickTime(shiftHour(predictionAt, 1));
+                                    }}
+                                />
+                            )}
+                        </div>
+                        <MapTypeButton onClick={openMapType}/>
                     </div>
 
                     {/* Map messages */}
@@ -540,7 +544,6 @@ export default function SpotMap() {
                 <MapControls
                     onLocate={locate}
                     locating={location.status === "locating"}
-                    onMapType={openMapType}
                     map={mapState.instance}
                     ready={mapState.status === "ready"}
                     legend={predictionOn && <PredictionLegend mock={prediction.prediction?.is_mock} />}
@@ -553,7 +556,7 @@ export default function SpotMap() {
                                 absolute
                                 left-12
                                 flex
-                                ${predictionOn ? "bottom-0 right-44" : "top-0 h-touch items-center"}
+                                ${predictionOn ? "bottom-0 right-44" : "top-0 h-12 items-center"}
                             `}
                         >
                             <div
@@ -651,15 +654,14 @@ export default function SpotMap() {
 
             {/* Search screen */}
 
-            {searchOpen && (
-                <SearchScreen
-                    online={online}
-                    recent={recent}
-                    onClearRecent={clearRecent}
-                    onSelect={selectPlace}
-                    onClose={closeSearch}
-                />
-            )}
+            <SearchScreen
+                open={searchOpen}
+                online={online}
+                recent={recent}
+                onClearRecent={clearRecent}
+                onSelect={selectPlace}
+                onClose={closeSearch}
+            />
 
             {/* Filters */}
 

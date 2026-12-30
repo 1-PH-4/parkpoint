@@ -5,7 +5,6 @@ import { strings } from "../../lib/strings";
 import TicketStub from "./TicketStub";
 
 const t=strings.bookings
-// The same sizes and motion as the stack on Prehľad (features/owner/UpcomingStack).
 const CARD=84 // height of a stub, px (h-21)
 const GAP=8 // gap between the stubs when the stack is open
 const PEEK=10 // how much of a stub behind shows when the stack is closed
@@ -62,7 +61,7 @@ export default function UpcomingStack({bookings}){
                         )
                     })}
                     {!open&&(
-                        <button data-card-tap type="button" aria-label={t.expandStack} onClick={()=>setExpanded(true)} className="absolute inset-0 z-50 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"/>
+                        <button data-card-tap type="button" aria-label={t.expandStack} onClick={()=>setExpanded(true)} className="absolute inset-0 z-50 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"/>
                     )}
                 </div>
             </div>

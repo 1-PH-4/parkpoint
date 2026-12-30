@@ -20,7 +20,8 @@ const t=strings.owner
 // `sheet` is a BottomSheet to draw over the whole screen: it must sit directly in the root, which is "relative" for that reason.
 // The add-a-spot wizard uses the same frame: `header` replaces the detail header (the wizard has its own, with the progress segments)
 // and `onSaved` is where a successful save goes when that is not "back" (the next step, or the end of the flow).
-export default function EditShell({title,onBack,onSave,onSaved,header,saveLabel=t.saveLabel,saveDisabled=false,blocker,saveError=t.saveError,notFound=strings.owner.edit.notFound,draftKey,missing=false,owner=false,sheet,children}){
+// `plain` makes it one white screen with no line above the bar (Upraviť profil).
+export default function EditShell({title,onBack,onSave,onSaved,header,saveLabel=t.saveLabel,saveDisabled=false,blocker,saveError=t.saveError,notFound=strings.owner.edit.notFound,draftKey,missing=false,owner=false,sheet,plain=false,children}){
     const [busy,setBusy]=useState(false)
     const [failed,setFailed]=useState(null) // {key,text}
     const shown=failed&&failed.key===draftKey?failed:null
@@ -45,11 +46,11 @@ export default function EditShell({title,onBack,onSave,onSaved,header,saveLabel=
     }
 
     return(
-        <div className="relative flex h-full flex-col bg-surface-muted pb-keyboard motion-safe:animate-fade-up">
+        <div className={"relative flex h-full flex-col pb-keyboard motion-safe:animate-fade-up "+(plain?"bg-surface":"bg-surface-muted")}>
             {header??<DetailHeader title={title} onBack={onBack} owner={owner}/>}
             <div className="min-h-0 flex-1 overflow-y-auto">{missing?<ErrorState message={notFound}/>:children}</div>
             {!missing&&(
-                <div className={"flex flex-none flex-col gap-3 bg-surface px-4 pt-4 pb-sheet "+(header?"relative z-10 shadow-bar-up":"border-t border-border")}>
+                <div className={"flex flex-none flex-col gap-3 bg-surface px-4 pt-4 pb-sheet "+(header?"relative z-10 shadow-bar-up":plain?"":"border-t border-border")}>
                     {shown&&<MessageBlock kind="error">{shown.text}</MessageBlock>}
                     {blocked&&blocker&&<MessageBlock kind="error">{blocker}</MessageBlock>}
                     <Button disabled={saveDisabled} busy={busy} busyLabel={saveLabel} onClick={save}>{saveLabel}</Button>

@@ -27,15 +27,20 @@ export default function SpotSheet({spot,distance,expanded,instant,onBook,pin,onE
     const stretch=useCardStretch(areaRef)
     // The hint jumps once; a card that was touched or opened never jumps (again), nor does one the user returns to.
     const [quiet,setQuiet]=useState(expanded||instant)
+    // True once the sheet has come to rest: the jump must not mix with the opening.
+    const [opened,setOpened]=useState(false)
 
     return(
         // The spot name is content, not a sheet title, so it only labels the dialog.
         <BottomSheet coverNav card ariaLabel={spot.name} overlay={pin}
-            stretch={stretch} expanded={expanded} instant={instant} onSettle={(open)=>open!==expanded&&(open?onExpand:onCollapse)()} onClosing={onClosing} onClose={onClose}>
+            stretch={stretch} expanded={expanded} instant={instant} onSettle={(open)=>{
+                setOpened(true)
+                if(open!==expanded) (open?onExpand:onCollapse)()
+            }} onClosing={onClosing} onClose={onClose}>
             {({cardDrag,closing,stretchTo})=>(
             <div ref={rootRef} {...cardDrag} onPointerDownCapture={()=>setQuiet(true)} className="flex touch-none flex-col">
                 {/* The part that bounces: it hints that the card can be pulled up. The white strip under it fills the gap it leaves. */}
-                <div onAnimationEnd={()=>setQuiet(true)} className={"relative flex flex-col rounded-t-sheet bg-surface shadow-sheet after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-surface"+(expanded||closing||quiet?"":" motion-safe:animate-nudge")}>
+                <div onAnimationEnd={()=>setQuiet(true)} className={"relative flex flex-col rounded-t-sheet bg-surface shadow-sheet after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-surface"+(opened&&!expanded&&!closing&&!quiet?" motion-safe:animate-nudge":"")}>
                     <div>
                         {/* `relative`: the tap area of the handle fills this box, so it is as high as the header. */}
                         <div className="relative">

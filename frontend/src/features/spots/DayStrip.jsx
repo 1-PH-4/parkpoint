@@ -62,7 +62,7 @@ export default function DayStrip({days,selected,onSelect,label}){
                 // Inline: the clip depends on the selected day.
                 style={{clipPath:clip(mark.at)}}
                 className={"pointer-events-none absolute inset-0 flex justify-between bg-ink text-on-ink motion-safe:ease-out "
-                    +(mark.slide&&shown?"motion-safe:transition-[clip-path] motion-safe:duration-300 ":"motion-safe:transition-opacity motion-safe:duration-200 ")
+                    +(mark.slide&&shown?"motion-safe:transition-[clip-path] motion-safe:duration-150 ":"motion-safe:transition-opacity motion-safe:duration-100 ")
                     +(shown?"opacity-100":"opacity-0")}
             >
                 {days.map((day)=>(

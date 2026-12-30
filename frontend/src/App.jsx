@@ -5,6 +5,7 @@ import BookingDetailPage from "./pages/BookingDetailPage";
 import BookingsPage from "./pages/BookingsPage";
 import BookingForm from "./features/booking/BookingForm";
 import BookingSummary from "./features/booking/BookingSummary";
+import TimeScreen from "./features/booking/TimeScreen";
 import AddSpotAvailabilityPage from "./pages/AddSpotAvailabilityPage";
 import AddSpotDetailsPage from "./pages/AddSpotDetailsPage";
 import AddSpotEntryPage from "./pages/AddSpotEntryPage";
@@ -21,6 +22,7 @@ import OwnerCalendarPage from "./pages/OwnerCalendarPage";
 import OwnerSpotsPage from "./pages/OwnerSpotsPage";
 import OwnerOverviewPage from "./pages/OwnerOverviewPage";
 import OwnerReservationPage from "./pages/OwnerReservationPage";
+import OwnerTimelinePage from "./pages/OwnerTimelinePage";
 import OwnerSpotCodePage from "./pages/OwnerSpotCodePage";
 import OwnerSpotEditPage from "./pages/OwnerSpotEditPage";
 import OwnerSpotPhotosPage from "./pages/OwnerSpotPhotosPage";
@@ -70,16 +72,18 @@ export default function App(){
                         <Route path="price" element={<AddSpotPricePage/>}/>
                         <Route path="availability" element={<AddSpotAvailabilityPage/>}/>
                     </Route>
+                    <Route path="owner/spots/:id/timeline" element={<OwnerTimelinePage/>}/>
                     <Route path="owner/spots/:id/edit" element={<OwnerSpotEditPage/>}/>
                     <Route path="owner/spots/:id/photos" element={<OwnerSpotPhotosPage/>}/>
                     <Route path="owner/spots/:id/code" element={<OwnerSpotCodePage/>}/>
                     <Route path="owner/spots/:id/price" element={<OwnerSpotPricePage/>}/>
                     <Route path="owner/spots/:id/availability" element={<OwnerAvailabilityPage/>}/>
                     <Route path="owner/spots/:id/availability/calendar" element={<OwnerCalendarPage/>}/>
-                    {/* Booking flow: the form (2b) and the summary (2c) share the term through the layout route. */}
+                    {/* Booking flow: the form (2a), the time (12e) and the summary (2b) share the term through the layout route. */}
                     <Route path="spots/:id/book" element={<BookingPage/>}>
                         <Route index element={<BookingForm/>}/>
                         <Route path="summary" element={<BookingSummary/>}/>
+                        <Route path="time" element={<TimeScreen/>}/>
                     </Route>
                     <Route path="profile/vehicles" element={<VehiclesPage/>}/>
                     <Route path="profile/vehicles/new" element={<VehicleEditPage/>}/>

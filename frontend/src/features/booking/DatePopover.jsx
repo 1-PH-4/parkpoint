@@ -45,20 +45,18 @@ export default function DatePopover({value,today,dayState,onChange}){
             {/* Invisible, not dimmed: it takes the tap outside, so that tap only closes and does not press what is under it. */}
             {open&&<div aria-hidden="true" onClick={close} className="fixed inset-0 z-20"/>}
             <div className={"relative "+(mounted?"z-30":"")}>
-                <div className="px-3">
-                    <button
-                        ref={buttonRef}
-                        type="button"
-                        aria-haspopup="dialog"
-                        aria-expanded={open}
-                        aria-label={outside?t.otherDateChosen.replace("{date}",formatDayDate(value).toLowerCase()):undefined}
-                        onClick={open?close:show}
-                        className={"press flex h-touch w-full items-center justify-center gap-2 rounded-full border-2 text-button-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(open?"border-border-selected ":"border-transparent ")+(outside?"bg-ink text-on-ink active:bg-ink-muted":"bg-surface-button")}
-                    >
-                        <Icon fontSize={20} aria-hidden="true"/>
-                        {t.otherDate}
-                    </button>
-                </div>
+                <button
+                    ref={buttonRef}
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-expanded={open}
+                    aria-label={outside?t.otherDateChosen.replace("{date}",formatDayDate(value).toLowerCase()):undefined}
+                    onClick={open?close:show}
+                    className={"press flex h-touch w-full items-center justify-center gap-2 rounded-full border-2 text-button-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(open?"border-border-selected ":"border-transparent ")+(outside?"bg-ink text-on-ink active:bg-ink-muted":"bg-surface-button")}
+                >
+                    <Icon fontSize={20} aria-hidden="true"/>
+                    {t.otherDate}
+                </button>
                 {mounted&&(
                     <PickerWindow below label={t.datePicker} onClose={close} closeOnOutsideTap={false} closing={!open} onExited={()=>setMounted(false)}>
                         <DatePicker bare value={value} today={today} dayState={dayState} onChange={pick}/>

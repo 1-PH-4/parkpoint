@@ -29,12 +29,12 @@ export function ErrorState({message,onRetry}){
 }
 
 // Loading state: grey blocks at the height of the final layout, pulsing (still under reduced motion).
-const block="rounded-lg bg-border motion-safe:animate-skeleton"
+const block="rounded-md bg-border motion-safe:animate-skeleton"
 
 export function CurrentSkeleton(){
     return(
         <div aria-hidden="true" className="flex flex-col gap-3 px-4 pt-5 pb-4">
-            <div className={block+" h-72"}/>
+            <div className={block+" h-72 rounded-photo"}/>
             <div className={block+" mt-3 h-6 w-40"}/>
             <div className={block+" h-21"}/>
             <div className={block+" h-21"}/>

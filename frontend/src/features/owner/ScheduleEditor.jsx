@@ -80,7 +80,7 @@ export default function ScheduleEditor({initial,intro,note,onSave,onBack,getQues
         >
             <div className="flex flex-col gap-6 p-4">
                 <p className="text-body-sm text-ink-muted">{intro}</p>
-                <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-card">
+                <div className="overflow-hidden rounded-md bg-surface shadow-group">
                     {WEEK_KEYS.map((key,index)=>{
                         const window=week[key]
                         return(

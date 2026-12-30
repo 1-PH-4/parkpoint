@@ -18,7 +18,7 @@ export function dayWord(date){
     return d.dayNames[(weekdayIndex(date)+6)%7]
 }
 
-// "Zajtra 15. 12." (subtitle of the time sheet)
+// "Zajtra 15. 12." (the date behind the day line and the other-date button)
 export const formatDayDate=(date)=>dayWord(date)+" "+shortDate(date)
 
 // The line under the big time: "Zajtra, 30 min" / "Streda 16. 12., 1 h"

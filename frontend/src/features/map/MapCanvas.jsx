@@ -105,7 +105,7 @@ export default function MapCanvas({
         <>
             <div
                 ref={containerRef}
-                className="h-full w-full"
+                className="map-ground h-full w-full"
                 aria-label={strings.nav.map}
             />
 

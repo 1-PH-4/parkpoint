@@ -7,14 +7,15 @@ import DatePicker from "../../components/DatePicker";
 import TimeWheel from "../../components/TimeWheel";
 import { localDate, localIso, minutesOfDay } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
+import { TIME_STEP } from "../../lib/timeRules";
 
 const pad = (number) => String(number).padStart(2, "0");
 
-// The wheel knows only :00 and :30, so 09:11 opens as 09:00.
+// The wheel goes in 10-minute steps, so 09:11 opens as 09:10.
 function wheelTime(iso) {
     const minutes = minutesOfDay(iso);
 
-    return `${pad(Math.floor(minutes / 60))}:${minutes % 60 < 30 ? "00" : "30"}`;
+    return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60 - (minutes % TIME_STEP))}`;
 }
 
 // The day and time the prediction is for. `at` is the time shown now, `onChange` gets the new one (both ISO strings).

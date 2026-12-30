@@ -1,19 +1,25 @@
+import { getNow } from "./clock";
 import { mockOwnerIncome } from "./mock/ownerIncome";
 import { mockOwnerMode, mockOwnerReservations } from "./mock/ownerReservations";
-import { mockOwnerSpots } from "./mock/ownerSpots";
+import { getOwnerSpots } from "./ownerSpots";
 
-// Plays the server for the owner's Prehľad and the reservation detail: the income and the reservations of the owner's
-// spots, each joined with the public data of its spot (name, district, photos).
-// shortcut: one call for both screens, reads the mock; becomes GET /api/owner/overview (or two endpoints) with the backend.
+const PHONE_VISIBLE_AFTER_END_MS = 24 * 3600000;
+
+// What the server tells an owner about a customer: never the whole surname, and no phone 24 hours after the end.
+export function ownerCustomer({ first_name, last_name, phone, avatar_color }, endsAt, nowIso) {
+    const expired = Date.parse(nowIso) > Date.parse(endsAt) + PHONE_VISIBLE_AFTER_END_MS;
+    return { first_name, last_initial: Array.from(last_name)[0] ?? "", avatar_color, phone: expired ? null : phone };
+}
+
+// Plays the server for the owner's Prehľad and the timeline of a spot: the income, the owner's spots and their reservations.
+// shortcut: one call for both screens, all reservations at once; with the backend it becomes GET /api/owner/overview and
+// a per-spot request for a range of days.
 export async function getOwnerOverview(signal) {
     await Promise.resolve();
     signal.throwIfAborted();
 
     if (mockOwnerMode === "error") throw new Error("Mock owner overview request failed");
-    const reservations = mockOwnerMode === "empty" ? [] : mockOwnerReservations.map((r) => {
-        const spot = mockOwnerSpots.find((s) => s.id === r.spot_id);
-        // The owner knows the spot's street address, so the owner screens show "street, city" (not the district).
-        return { ...r, spot_name: spot.name, address: spot.address, district: spot.district, city: spot.city, photos: spot.photos };
-    });
-    return { income: mockOwnerIncome, reservations };
+    const now = getNow();
+    const reservations = mockOwnerMode === "empty" ? [] : mockOwnerReservations.map((r) => ({ ...r, customer: ownerCustomer(r.customer, r.ends_at, now) }));
+    return { income: mockOwnerIncome, spots: getOwnerSpots(), reservations };
 }

@@ -8,7 +8,7 @@ import PickerWindow from "../../components/PickerWindow";
 import Switch from "../../components/Switch";
 import TimeWheel from "../../components/TimeWheel";
 import { strings } from "../../lib/strings";
-import { ALL_DAY, isAllDay } from "../../lib/timeWindow";
+import { ALL_DAY, isAllDay, isLongEnough } from "../../lib/timeWindow";
 
 const t=strings.owner.windowSheet
 const DEFAULT_TIMES={from:"09:00",to:"17:00"} // what Od and Do show for a window that was saved as the whole day
@@ -80,7 +80,7 @@ export default function WindowSheet({title,subtitle,from,to,saveLabel,onSave,onC
                         {field("to",t.to)}
                     </div>
                     <div className="mt-6 flex flex-col gap-2">
-                        <Button disabled={!allDay&&time.from===time.to&&!isAllDay(time)} onClick={()=>{onSave(allDay?ALL_DAY:time);close()}}>{saveLabel}</Button>
+                        <Button disabled={!allDay&&!isLongEnough(time)} onClick={()=>{onSave(allDay?ALL_DAY:time);close()}}>{saveLabel}</Button>
                         <Button variant="text" onClick={close}>{t.back}</Button>
                     </div>
                 </div>

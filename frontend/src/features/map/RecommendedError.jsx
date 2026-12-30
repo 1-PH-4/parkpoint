@@ -8,7 +8,7 @@ import { strings } from "../../lib/strings";
 export default function RecommendedError({onRetry}){
     return(
         <div className="pointer-events-auto px-3.75 motion-safe:animate-row-in">
-            <div role="alert" className="flex h-27.5 w-full items-center gap-3 overflow-hidden rounded-lg border border-border bg-surface pr-3 shadow-map">
+            <div role="alert" className="flex h-27.5 w-full items-center gap-3 overflow-hidden rounded-lg bg-surface pr-3 shadow-map">
                 <CardIconPanel icon={ErrorCircleRegular}/>
                 <div className="flex min-w-0 flex-1 flex-col items-start">
                     <p className="text-heading">{strings.map.recommendedError}</p>

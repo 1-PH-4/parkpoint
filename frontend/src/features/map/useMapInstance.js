@@ -70,6 +70,7 @@ export default function useMapInstance(containerRef, mapRef) {
         let observer;
         let disposed = false;
         let configured = false;
+        const container = containerRef.current;
 
         setStatus("loading");
 
@@ -114,6 +115,8 @@ export default function useMapInstance(containerRef, mapRef) {
 
                 map.on("load", () => {
                     if (!disposed && configured) {
+                        // Stays set: a later tile error must not hide the map again (mapTheme.css).
+                        container.dataset.ready = "";
                         setStatus("ready");
                     }
                 });
@@ -154,6 +157,8 @@ export default function useMapInstance(containerRef, mapRef) {
             observer?.disconnect();
 
             map?.remove();
+
+            delete container.dataset.ready;
 
             mapRef.current = null;
         };

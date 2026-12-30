@@ -20,6 +20,8 @@ export default function MapAttribution({map,ready}){
     // On a later visit to the map screen it starts collapsed (ALL).
     const [closedFor,setClosedFor]=useState(shownThisSession?ALL:null)
     const open=closedFor!==ALL&&closedFor!==map
+    // The text fades in together with the map, only on that first showing; the info button brings it back at once.
+    const [fading,setFading]=useState(!shownThisSession)
     const wrapRef=useRef(null)
     const chipRef=useRef(null)
 
@@ -90,14 +92,15 @@ export default function MapAttribution({map,ready}){
                 aria-expanded={show}
                 className="press pointer-events-auto flex size-touch shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
-                <span className="flex size-7 items-center justify-center rounded-full border border-border bg-surface text-ink-muted shadow-map">
+                <span className="flex size-7 items-center justify-center rounded-full bg-surface text-ink-muted shadow-map-button">
                     <InfoRegular fontSize={16} aria-hidden="true"/>
                 </span>
             </button>
             {/* Always mounted (only hidden), so MapLibre's element stays in it. min-w-0 lets it shrink before the locate button. */}
             <div
                 ref={chipRef}
-                className={"map-attribution pointer-events-auto min-w-0 rounded-xs bg-surface/70 px-2 py-1 text-caption text-ink-muted "+(show?"":"hidden")}
+                onAnimationEnd={()=>setFading(false)}
+                className={"map-attribution pointer-events-auto min-w-0 rounded-xs bg-surface/70 px-2 py-1 text-caption text-ink-muted "+(show?"":"hidden ")+(fading?"motion-safe:animate-fade-in":"")}
             />
         </div>
     )

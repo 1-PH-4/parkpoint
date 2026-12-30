@@ -1,68 +1,59 @@
-import { CalendarLtrRegular } from "@fluentui/react-icons";
+import { LocationRegular } from "@fluentui/react-icons";
 
+import { getNow } from "../api/clock";
 import OfflineBanner from "../components/OfflineBanner";
 import ScreenHeader from "../components/ScreenHeader";
 import { EmptyState, ErrorState } from "../features/bookings/BookingStates";
 import { useOnline } from "../features/map/useMapData";
 import IncomeCard from "../features/owner/IncomeCard";
-import OwnerReservationRow from "../features/owner/OwnerReservationRow";
-import UpcomingStack from "../features/owner/UpcomingStack";
-import useOwnerOverview, { isInProgress, isUpcomingToday } from "../features/owner/useOwnerOverview";
+import SpotTodayCard from "../features/owner/SpotTodayCard";
+import useOwnerOverview from "../features/owner/useOwnerOverview";
+import { minutesFrom, reservationState, touchesDay } from "../lib/dayAxis";
+import { localDate } from "../lib/formatDate";
 import { strings } from "../lib/strings";
 
 const t=strings.owner
-const byStart=(a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at)
-const block="rounded-lg bg-border motion-safe:animate-skeleton"
+const block="bg-border motion-safe:animate-skeleton"
 
-function Section({title,children}){
-    return(
-        <section className="flex flex-col gap-2">
-            <h2 className="text-segment font-bold text-ink-soft">{title}</h2>
-            {children}
-        </section>
-    )
-}
-
-// Grey blocks at the height of the final layout: the income card and two sections with one card each.
+// Grey blocks at the height of the final layout: the income and two spot cards.
 function OverviewSkeleton(){
     return(
-        <div aria-hidden="true" className="flex flex-col gap-4.5 px-4 pt-3.5 pb-4">
-            <div className={block+" h-44 rounded-photo"}/>
-            <div className="flex flex-col gap-2">
-                <div className={block+" h-5 w-40"}/>
-                <div className={block+" h-21"}/>
-            </div>
-            <div className="flex flex-col gap-2">
-                <div className={block+" h-5 w-44"}/>
-                <div className={block+" h-21"}/>
+        <div aria-hidden="true">
+            <div className={block+" h-56"}/>
+            <div className="flex flex-col gap-3 px-4 pt-4.5">
+                <div className={block+" h-5 w-40 rounded-md"}/>
+                <div className={block+" h-21 rounded-md"}/>
+                <div className={block+" h-21 rounded-md"}/>
             </div>
         </div>
     )
 }
 
-// Prehľad (mockup 4a), the main tab of owner mode: the income, the spots occupied now and the reservations still to come today.
-// A card opens the owner's reservation detail (4b in progress, 4c upcoming). A section with nothing in it is left out.
-// The upcoming ones are a stack that rolls out (UpcomingStack).
+// Prehľad (mockup 4a), the main tab of owner mode: the income and one card per spot with what happens on it today.
 export default function OwnerOverviewPage(){
     const online=useOnline()
-    const {income,reservations,status,retry}=useOwnerOverview(online)
-    const occupied=reservations.filter(isInProgress).sort(byStart)
-    const upcoming=reservations.filter(isUpcomingToday).sort(byStart)
+    const {income,spots,reservations,status,retry}=useOwnerOverview(online)
+    const now=getNow()
+    const today=localDate(now)
+    // A reservation that started yesterday and ends today counts too, as on the timeline.
+    const todays=reservations.filter((r)=>touchesDay([minutesFrom(today,r.starts_at),minutesFrom(today,r.ends_at)]))
 
     let body
     if(status==="loading") body=online?<OverviewSkeleton/>:<ErrorState message={t.offline}/>
     else if(status==="error") body=<ErrorState message={t.error} onRetry={retry}/>
     else body=(
-        <div className="flex flex-col gap-4.5 px-4 pt-3.5 pb-4">
+        <>
             <IncomeCard income={income}/>
-            {occupied.length>0&&(
-                <Section title={t.occupiedNow}>
-                    {occupied.map((r)=><OwnerReservationRow key={r.id} reservation={r} occupied/>)}
-                </Section>
+            {spots.length===0?<EmptyState icon={LocationRegular} title={t.spotsEmpty} hint={t.spotsEmptyHint}/>:(
+                <section className="flex flex-col gap-3 px-4 pt-4.5 pb-4">
+                    <h2 className="-mb-1 text-segment font-bold text-ink-soft">{t.spotsToday}</h2>
+                    {spots.map((spot)=>{
+                        const own=todays.filter((r)=>r.spot_id===spot.id)
+                        return <SpotTodayCard key={spot.id} spot={spot} count={own.length} live={own.some((r)=>reservationState(r,now)==="live")}/>
+                    })}
+                </section>
             )}
-            {upcoming.length>0&&<UpcomingStack reservations={upcoming}/>}
-            {occupied.length===0&&upcoming.length===0&&<EmptyState icon={CalendarLtrRegular} title={t.emptyToday} hint={t.emptyTodayHint}/>}
-        </div>
+        </>
     )
 
     return(

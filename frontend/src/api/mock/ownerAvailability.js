@@ -13,7 +13,7 @@ export const mockOwnerAvailability = {
         blocked_dates: ["2026-12-22"],
     },
     6: {
-        weekly_windows: { mon: w("09:00", "15:00"), tue: null, wed: null, thu: null, fri: null, sat: w("09:00", "20:00"), sun: w("09:00", "20:00") },
+        weekly_windows: { mon: w("06:00", "20:00"), tue: null, wed: null, thu: null, fri: null, sat: w("09:00", "20:00"), sun: w("09:00", "20:00") },
         one_off_windows: [{ date: "2026-12-25", from: "10:00", to: "14:00" }],
         blocked_dates: ["2026-12-26"],
     },

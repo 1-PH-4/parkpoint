@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { strings } from "../lib/strings";
+import { TIME_STEP } from "../lib/timeRules";
 import { clampTime } from "../lib/timeWindow";
 
 const ROW=44 // px, the height of one row
 // Classes per number of visible rows (the chosen one is in the middle): column height, empty space above and below, band position.
 const SIZES={3:{column:"h-33 py-11",band:"top-11"},5:{column:"h-55 py-22",band:"top-22"}}
 const HOURS=Array.from({length:24},(_,i)=>String(i).padStart(2,"0"))
-const MINUTES=["00","30"]
+const MINUTES=Array.from({length:60/TIME_STEP},(_,i)=>String(i*TIME_STEP).padStart(2,"0"))
 // An endless column repeats its list so the wheel never ends: it starts in the middle copy and jumps back there after a scroll.
 // A column that is not endless (the minutes) lists each value once; the padding of the column gives the empty rows, and scrolling stops at both ends.
 const ROWS_WANTED=120
@@ -108,7 +109,7 @@ function Column({label,values,value,onChange,focusRef,size,endless=false,first=0
     )
 }
 
-// Two scrolling columns, hours and minutes (00 / 30), like an alarm clock. Knows nothing about filters.
+// Two scrolling columns, hours and minutes (00, 10 ... 50), like an alarm clock. Knows nothing about filters.
 // `value` is "09:30" (read on mount only); `onChange` gets "HH:MM". `label` names the group for screen readers ("Od" or "Do").
 // With `min` ("09:30") earlier times are listed in light grey but cannot be chosen, and the hours do not go round.
 export default function TimeWheel({label,value,onChange,min,rows=5}){
