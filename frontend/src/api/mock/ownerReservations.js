@@ -21,7 +21,7 @@ export const mockOwnerReservations = [
     { id: 4, spot_id: 1, starts_at: at(15, "17:30"), ends_at: at(15, "18:30"), earnings: 2.5, vehicle: tiguan, customer: jana },
     // Finished today.
     { id: 5, spot_id: 6, starts_at: at(14, "06:40"), ends_at: at(14, "08:10"), earnings: 0.9, vehicle: fabia, customer: eva },
-    // Ended more than 24 hours ago: the phone is no longer sent.
+    // Ended two days ago: the phone is still sent (it is hidden 30 days after the end).
     { id: 6, spot_id: 6, starts_at: at(12, "09:00"), ends_at: at(12, "11:00"), earnings: 1.2, vehicle: tiguan, customer: jana },
     // Across midnight; on 17. 12. the spot also has a second window.
     { id: 7, spot_id: 1, starts_at: at(16, "22:00"), ends_at: at(17, "01:00"), earnings: 7.5, vehicle: fabia, customer: peter },

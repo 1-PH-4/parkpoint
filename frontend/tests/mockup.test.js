@@ -331,9 +331,9 @@ test("owner timeline: axis across midnight, buffers, reservation state, shortene
     assert.equal(reservationState(r,"2026-12-14T10:30:00+01:00"),"done")
 
     const server={first_name:"Jana",last_name:"Horváthová",phone:"+421 900 234 567",avatar_color:"burgundy"}
-    const seen=ownerCustomer(server,r.ends_at,"2026-12-15T10:30:00+01:00")
+    const seen=ownerCustomer(server,r.ends_at,"2027-01-13T10:29:00+01:00")
     assert.deepEqual(seen,{first_name:"Jana",last_initial:"H",avatar_color:"burgundy",phone:server.phone})
-    assert.equal(ownerCustomer(server,r.ends_at,"2026-12-15T10:31:00+01:00").phone,null)
+    assert.equal(ownerCustomer(server,r.ends_at,"2027-01-13T10:30:00+01:00").phone,null)
 })
 
 test("booking timeline: no windows left today gives [] and the time screen still renders",async()=>{

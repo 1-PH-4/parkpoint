@@ -3,11 +3,12 @@ import { mockOwnerIncome } from "./mock/ownerIncome";
 import { mockOwnerMode, mockOwnerReservations } from "./mock/ownerReservations";
 import { getOwnerSpots } from "./ownerSpots";
 
-const PHONE_VISIBLE_AFTER_END_MS = 24 * 3600000;
+// Fixed 30 days, not a calendar month, the same as PHONE_VISIBLE_AFTER_END in the backend.
+const PHONE_VISIBLE_AFTER_END_MS = 30 * 24 * 3600000;
 
-// What the server tells an owner about a customer: never the whole surname, and no phone 24 hours after the end.
+// What the server tells an owner about a customer: never the whole surname, and no phone 30 days after the end.
 export function ownerCustomer({ first_name, last_name, phone, avatar_color }, endsAt, nowIso) {
-    const expired = Date.parse(nowIso) > Date.parse(endsAt) + PHONE_VISIBLE_AFTER_END_MS;
+    const expired = Date.parse(nowIso) >= Date.parse(endsAt) + PHONE_VISIBLE_AFTER_END_MS;
     return { first_name, last_initial: Array.from(last_name)[0] ?? "", avatar_color, phone: expired ? null : phone };
 }
 
