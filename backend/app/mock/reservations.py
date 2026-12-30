@@ -46,7 +46,7 @@ def _reservation(spot: Spot, day: date, reservation_id: int) -> Reservation | No
     starts_at = datetime.combine(day, window.starts_at, tzinfo=LOCAL_ZONE).astimezone(UTC)
     ends_at = starts_at + timedelta(hours=1)
     customer_id, plate = _DEMO_GUESTS[reservation_id % len(_DEMO_GUESTS)]
-    owner_earnings, amount = booking_price(spot.price, 1)
+    owner_earnings, amount = booking_price(spot.price, 60)
     return Reservation(
         id=reservation_id,
         spot_id=spot.id,

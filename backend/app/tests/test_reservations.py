@@ -280,7 +280,7 @@ async def test_finished_reservation_never_gets_a_code() -> None:
 
 @pytest.mark.anyio
 async def test_amount_rounds_half_up_like_the_frontend_price() -> None:
-    # 1.25 EUR/h for 30 minutes: base 0.625 -> 0.63 (half up, as Math.round in bookingPrice.js), fee 0.08, total 0.71.
+    # 1.25 EUR/h for 30 minutes: base 62.5 cents -> 63 (half up in whole cents, as bookingPrice.js), fee 8, total 71.
     spot = replace(MOCK_SPOTS[4], price=1.25, confirmed_bookings=())
     repository = MemorySpotRepository((spot,))
     starts_at = datetime(2026, 12, 22, 18, tzinfo=UTC)

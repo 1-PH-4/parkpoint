@@ -89,8 +89,9 @@ async def create_reservation(
     if not is_spot_available(spot, payload.starts_at, payload.ends_at):
         raise ReservationConflict("Selected reservation time is not available")
 
-    hours = (payload.ends_at - payload.starts_at).total_seconds() / 3600
-    owner_earnings, amount = booking_price(spot.price, hours)
+    # Whole minutes: reservation times use 30-minute steps.
+    minutes = int((payload.ends_at - payload.starts_at).total_seconds()) // 60
+    owner_earnings, amount = booking_price(spot.price, minutes)
     paid_late = payload.starts_at - current_time <= FREE_CANCELLATION
     reservation = await repository.add_reservation(
         spot_id=spot.id,
