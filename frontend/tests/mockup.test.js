@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
 import { createServer } from "vite";
 
 let server
@@ -334,4 +334,17 @@ test("owner timeline: axis across midnight, buffers, reservation state, shortene
     const seen=ownerCustomer(server,r.ends_at,"2026-12-15T10:30:00+01:00")
     assert.deepEqual(seen,{first_name:"Jana",last_initial:"H",avatar_color:"burgundy",phone:server.phone})
     assert.equal(ownerCustomer(server,r.ends_at,"2026-12-15T10:31:00+01:00").phone,null)
+})
+
+test("booking timeline: no windows left today gives [] and the time screen still renders",async()=>{
+    const {getAxisWindows}=await load("/src/api/availability.js")
+    const {default:TimeScreen}=await load("/src/features/booking/TimeScreen.jsx")
+    const spot={id:998,price:2,weekly_windows:{mon:{from:"08:00",to:"10:00"}}}
+    const axisWindows=getAxisWindows(spot,"2026-12-14","2026-12-14T10:00:00+01:00")
+    assert.deepEqual(axisWindows,[])
+
+    const booking={term:{date:"2026-12-14",from:540,to:600},intervals:[],axisWindows,tick:()=>{}}
+    const Layout=()=>createElement(Outlet,{context:{spot,booking,online:true,askTimeFocus:()=>{}}})
+    assert.doesNotThrow(()=>renderToStaticMarkup(createElement(MemoryRouter,null,createElement(Routes,null,
+        createElement(Route,{element:createElement(Layout)},createElement(Route,{path:"/",element:createElement(TimeScreen)}))))))
 })

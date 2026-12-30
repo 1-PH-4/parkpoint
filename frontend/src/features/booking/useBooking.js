@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-import { bookableEnds, bookableStarts, findNearestFreeDate, getDayState, getFreeIntervals, toMinutes } from "../../api/availability";
+import { bookableEnds, bookableStarts, findNearestFreeDate, getAxisWindows, getDayState, getFreeIntervals, toMinutes } from "../../api/availability";
 import { getNow } from "../../api/clock";
 import { calcPrice } from "../../lib/bookingPrice";
 import { formatTime, localDate } from "../../lib/formatDate";
@@ -57,6 +57,8 @@ export default function useBooking(spot){
     return{
         term,
         intervals:term?getFreeIntervals(spot,term.date,now):[],
+        // From the same `now` as `intervals`, so the two never disagree. Empty once today's last window has ended.
+        axisWindows:term?getAxisWindows(spot,term.date,now):[],
         taken,
         setTaken,
         tick,

@@ -1,6 +1,6 @@
 import { LocationRegular } from "@fluentui/react-icons";
 
-import { APP_NOW } from "../api/clock";
+import { getNow } from "../api/clock";
 import OfflineBanner from "../components/OfflineBanner";
 import ScreenHeader from "../components/ScreenHeader";
 import { EmptyState, ErrorState } from "../features/bookings/BookingStates";
@@ -33,7 +33,8 @@ function OverviewSkeleton(){
 export default function OwnerOverviewPage(){
     const online=useOnline()
     const {income,spots,reservations,status,retry}=useOwnerOverview(online)
-    const today=localDate(APP_NOW)
+    const now=getNow()
+    const today=localDate(now)
     // A reservation that started yesterday and ends today counts too, as on the timeline.
     const todays=reservations.filter((r)=>touchesDay([minutesFrom(today,r.starts_at),minutesFrom(today,r.ends_at)]))
 
@@ -48,7 +49,7 @@ export default function OwnerOverviewPage(){
                     <h2 className="-mb-1 text-segment font-bold text-ink-soft">{t.spotsToday}</h2>
                     {spots.map((spot)=>{
                         const own=todays.filter((r)=>r.spot_id===spot.id)
-                        return <SpotTodayCard key={spot.id} spot={spot} count={own.length} live={own.some((r)=>reservationState(r,APP_NOW)==="live")}/>
+                        return <SpotTodayCard key={spot.id} spot={spot} count={own.length} live={own.some((r)=>reservationState(r,now)==="live")}/>
                     })}
                 </section>
             )}

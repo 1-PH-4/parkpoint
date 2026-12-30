@@ -1,4 +1,4 @@
-import { APP_NOW } from "./clock";
+import { getNow } from "./clock";
 import { mockOwnerIncome } from "./mock/ownerIncome";
 import { mockOwnerMode, mockOwnerReservations } from "./mock/ownerReservations";
 import { getOwnerSpots } from "./ownerSpots";
@@ -19,6 +19,7 @@ export async function getOwnerOverview(signal) {
     signal.throwIfAborted();
 
     if (mockOwnerMode === "error") throw new Error("Mock owner overview request failed");
-    const reservations = mockOwnerMode === "empty" ? [] : mockOwnerReservations.map((r) => ({ ...r, customer: ownerCustomer(r.customer, r.ends_at, APP_NOW) }));
+    const now = getNow();
+    const reservations = mockOwnerMode === "empty" ? [] : mockOwnerReservations.map((r) => ({ ...r, customer: ownerCustomer(r.customer, r.ends_at, now) }));
     return { income: mockOwnerIncome, spots: getOwnerSpots(), reservations };
 }

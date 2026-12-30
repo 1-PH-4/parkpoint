@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
-import { APP_NOW } from "../api/clock";
+import { getNow } from "../api/clock";
 import { getAvailability, subscribeAvailability } from "../api/ownerAvailability";
 import DetailHeader from "../components/DetailHeader";
 import OfflineBanner from "../components/OfflineBanner";
@@ -29,7 +29,7 @@ export default function OwnerTimelinePage(){
     const online=useOnline()
     const {spots,reservations,status,retry}=useOwnerOverview(online)
     const calendar=useSyncExternalStore(subscribeAvailability,()=>getAvailability(id))
-    const today=localDate(APP_NOW)
+    const today=localDate(getNow())
     const date=validDate(params.get("date"))?params.get("date"):today
     // `direct`: the app was opened on this screen, so there is nothing to go back to.
     const [direct]=useState(()=>key==="default"||!!state?.direct)

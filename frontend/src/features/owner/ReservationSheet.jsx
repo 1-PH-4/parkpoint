@@ -1,6 +1,6 @@
 import { CallFilled, ChatRegular } from "@fluentui/react-icons";
 
-import { APP_NOW } from "../../api/clock";
+import { getNow } from "../../api/clock";
 import Avatar from "../../components/Avatar";
 import BottomSheet from "../../components/BottomSheet";
 import CarFrontIcon from "../../components/CarFrontIcon";
@@ -15,20 +15,21 @@ const t=strings.owner.reservation
 const round="press flex size-touch shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 
 // "Prebieha, zostáva 1 h 19 min", "Dokončená, 1 h 30 min", "Začína o 3 h 49 min" or "Zajtra, 1 h".
-function stateLine({starts_at,ends_at},state){
+function stateLine({starts_at,ends_at},state,now){
     const length=formatDuration((Date.parse(ends_at)-Date.parse(starts_at))/60000)
-    if(state==="live") return t.remaining.replace("{time}",formatRemaining(ends_at,APP_NOW))
+    if(state==="live") return t.remaining.replace("{time}",formatRemaining(ends_at,now))
     if(state==="done") return t.done+", "+length
     const date=localDate(starts_at)
-    const diff=dayDiff(starts_at,APP_NOW)
-    if(diff===0) return t.startsIn.replace("{time}",formatRemaining(starts_at,APP_NOW))
+    const diff=dayDiff(starts_at,now)
+    if(diff===0) return t.startsIn.replace("{time}",formatRemaining(starts_at,now))
     return (diff===1?dayWord(date):formatDayDate(date))+", "+length
 }
 
 // The reservation opened from the timeline (mockups 4c, 4e).
 export default function ReservationSheet({reservation,onClose}){
     const {starts_at,ends_at,earnings,customer,vehicle}=reservation
-    const state=reservationState(reservation,APP_NOW)
+    const now=getNow()
+    const state=reservationState(reservation,now)
     const time=formatTimeRange(starts_at,ends_at)
     const number=customer.phone?.replaceAll(" ","")
 
@@ -36,7 +37,7 @@ export default function ReservationSheet({reservation,onClose}){
         <BottomSheet handle ariaLabel={t.name+" "+time} onClose={onClose}>
             <p className="flex items-center gap-1.75 text-label text-ink-muted">
                 {state==="live"&&<span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-success-on-dark"/>}
-                {stateLine(reservation,state)}
+                {stateLine(reservation,state,now)}
             </p>
             <h2 className="tnum text-num-hero font-extrabold tracking-hero whitespace-nowrap">{time}</h2>
             <div className="mt-4 flex items-center justify-between border-t border-border py-3.5">

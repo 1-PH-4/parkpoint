@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 
 import { toTime } from "../../api/availability";
-import { APP_NOW } from "../../api/clock";
+import { getNow } from "../../api/clock";
 import { axisLayout, bufferStrips, reservationState } from "../../lib/dayAxis";
 import { strings } from "../../lib/strings";
 import ReservationBlock from "./ReservationBlock";
@@ -17,6 +17,7 @@ function hoursOf({a,b}){
 // `items` are [{reservation,from,to}] in minutes of the shown day.
 export default function DayAxis({segments,items,onOpen}){
     const {px,y,parts,gap,height}=axisLayout(segments)
+    const now=getNow()
     // An hour under one reservation from end to end has no white block: it would frame the pressed (shrunk) reservation.
     const covered=(minute,length)=>items.some(({from,to})=>from<=minute&&to>=minute+length)
 
@@ -47,7 +48,7 @@ export default function DayAxis({segments,items,onOpen}){
                         <span aria-hidden="true" style={{top,height:blockHeight+2}} className={"pointer-events-none absolute -right-px left-12.75 z-1 bg-surface-muted "+(from<0?"rounded-b-sm":"rounded-sm")}/>
                         <ReservationBlock
                             reservation={reservation}
-                            state={reservationState(reservation,APP_NOW)}
+                            state={reservationState(reservation,now)}
                             carried={from<0}
                             top={top+1}
                             height={blockHeight}

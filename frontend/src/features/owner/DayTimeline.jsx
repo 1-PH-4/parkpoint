@@ -1,4 +1,4 @@
-import { APP_NOW } from "../../api/clock";
+import { getNow } from "../../api/clock";
 import { dayDiff, formatShortDate, localIso } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
 import { dayWord } from "../booking/bookingFormat";
@@ -8,7 +8,7 @@ import { countText } from "./ownerFormat";
 // "Dnes", "Zajtra", "Včera", otherwise "Štvrtok 17. 12."
 function title(date){
     const noon=localIso(date,720)
-    const diff=dayDiff(noon,APP_NOW)
+    const diff=dayDiff(noon,getNow())
     if(diff===-1) return strings.dates.yesterdayCap
     return diff===0||diff===1?dayWord(date):dayWord(date)+" "+formatShortDate(noon)
 }

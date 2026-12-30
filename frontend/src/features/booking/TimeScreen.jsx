@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useOutletContext } from "react-router-dom";
 
-import { getAxisWindows } from "../../api/availability";
-import { getNow } from "../../api/clock";
 import Button from "../../components/Button";
 import DetailHeader from "../../components/DetailHeader";
 import OfflineBanner from "../../components/OfflineBanner";
@@ -20,7 +18,7 @@ const t=strings.booking
 // The choice is a draft: only "Potvrdiť" writes it to the booking.
 export default function TimeScreen(){
     const {spot,booking,online,askTimeFocus}=useOutletContext()
-    const {term,intervals,tick}=booking
+    const {term,intervals,axisWindows,tick}=booking
     const goBack=useBack("/spots/"+spot.id+"/book")
     const [picked,setPicked]=useState(term)
     const screenRef=useRef(null)
@@ -53,7 +51,10 @@ export default function TimeScreen(){
                 <DetailHeader title={t.timeTitle} onBack={goBack}/>
             </div>
             {!online&&<OfflineBanner>{t.offline}</OfflineBanner>}
-            <TimeAxis windows={getAxisWindows(spot,term.date,getNow())} free={intervals} term={draft} onChange={setPicked}/>
+            {/* No windows left today: the next tick moves the term to another day. */}
+            {axisWindows.length
+                ?<TimeAxis windows={axisWindows} free={intervals} term={draft} onChange={setPicked}/>
+                :<div className="flex-1"/>}
             <StickyBar amount={calcPrice(spot.price,draft.from,draft.to).total} note={t.withFee}>
                 <Button onClick={confirm}>{t.confirm}</Button>
             </StickyBar>
