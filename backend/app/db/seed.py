@@ -53,7 +53,8 @@ DEMO_OWNER_PROVIDER_TYPE = "private"
 
 # The mock customers have only a first name and a phone; the database also needs these.
 _CUSTOMER_DETAILS = {
-    1: ("Drevený", "dano.drevo@example.com", "/mock-images/user-profile.jpg"),
+    # No sample photo: without one the app shows the initials in a coloured circle.
+    1: ("Drevený", "dano.drevo@example.com", None),
     2: ("Kováč", "marek.kovac@example.com", None),
     3: ("Horváthová", "jana.horvathova@example.com", None),
     4: ("Novák", "peter.novak@example.com", None),

@@ -25,6 +25,13 @@ def test_seed_ids_are_unique():
         assert len(ids) == len(set(ids))
 
 
+def test_seed_users_have_no_sample_photo():
+    # The sample profile photo was removed from the frontend; without a photo the app shows initials.
+    rows = build_rows()
+
+    assert [user.photo_url for user in rows.users if user.photo_url is not None] == []
+
+
 def test_seed_rows_point_to_existing_rows():
     rows = build_rows()
     user_ids = {user.id for user in rows.users}
