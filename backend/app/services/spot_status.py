@@ -9,6 +9,10 @@ class OwnerSpotNotFound(Exception):
     pass
 
 
+class SpotHasNoAvailability(Exception):
+    pass
+
+
 async def lock_owner_spot(repository: SpotRepository, spot_id: int) -> Spot:
     """One of the demo owner's listings, locked for the rest of the transaction."""
     spot = await repository.get_by_id_for_update(spot_id)
@@ -28,6 +32,9 @@ async def update_spot_status(
 
     if status == "active" and not await repository.is_owner_registration_complete():
         raise OwnerRegistrationIncomplete
+    # A spot without a weekly window cannot be published (specification 32a, open point 9).
+    if status == "active" and not spot.availability.windows:
+        raise SpotHasNoAvailability
 
     updated = replace(spot, status=status)
     await repository.save(updated)

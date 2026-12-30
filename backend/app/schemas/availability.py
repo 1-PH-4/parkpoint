@@ -55,6 +55,9 @@ class WeeklyScheduleWrite(BaseModel):
 
     @model_validator(mode="after")
     def validate_one_window_per_day(self) -> "WeeklyScheduleWrite":
+        # The last enabled day cannot be switched off; the owner pauses the spot instead (specification 32a).
+        if not self.windows:
+            raise ValueError("At least one weekly window is required")
         days = [window.day for window in self.windows]
         if len(days) != len(set(days)):
             raise ValueError("A weekday can have at most one window")
