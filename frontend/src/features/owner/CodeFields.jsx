@@ -26,7 +26,7 @@ export default function CodeFields({hasCode,code,onCode,description,onDescriptio
             <div className="flex flex-col gap-2 px-4">
                 <label className="flex flex-col gap-2 text-label">
                     {t.description}
-                    <span className="flex rounded-md border border-border-control bg-surface p-px shadow-card focus-within:border-2 focus-within:border-border-selected focus-within:p-0">
+                    <span className="flex rounded-md border border-border-control bg-surface-raised p-px shadow-card focus-within:border-2 focus-within:border-border-selected focus-within:p-0">
                         <textarea
                             value={description}
                             maxLength={MAX_DESCRIPTION}

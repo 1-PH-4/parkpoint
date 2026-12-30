@@ -47,7 +47,7 @@ function PositionMarker({ map, position, booked = false }) {
                 className="block"
             >
                 <circle cx="21" cy="21" r="21" className="fill-map-user-halo" />
-                <circle cx="21" cy="21" r="11" className="fill-surface drop-shadow-user-dot" />
+                <circle cx="21" cy="21" r="11" className="fill-fixed-white drop-shadow-user-dot" />
                 <circle cx="21" cy="21" r="8" className="fill-user-dot" />
             </svg>
         ),

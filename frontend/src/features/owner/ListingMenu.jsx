@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-const item="flex min-h-12 w-full items-center gap-3 px-4 text-left text-button-sm active:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
+const item="flex min-h-12 w-full items-center gap-3 px-4 text-left text-button-sm active:bg-surface-active focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
 
 // The row menu of a card (spot cards 5b, vehicle cards 8b, payment cards 9b), anchored under the menu button of the card,
 // right edges aligned. `items` is a list of {key, label, icon, onClick, danger}; `label` names the menu for a screen reader.

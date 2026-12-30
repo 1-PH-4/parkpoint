@@ -1,5 +1,5 @@
 import { CalendarRegular, CheckmarkRegular } from "@fluentui/react-icons";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import DatePicker from "../../components/DatePicker";
 import PickerWindow from "../../components/PickerWindow";
@@ -14,9 +14,9 @@ const t=strings.booking
 // A tap on a day selects it and closes; a tap outside or Escape closes without a change.
 // A date that is not in the day strip turns the button black (mockup 2e): it is then the only place that shows the choice.
 // The parent gives the box its width: the window is as wide as this component.
-export default function DatePopover({value,today,dayState,onChange}){
-    // Two states, as in the filter sheet: `open` is what the user asked for, `mounted` keeps the window until its closing animation ends.
-    const [open,setOpen]=useState(false)
+// The parent also holds `open`, because a sheet must be able to close the calendar on a tap on its scrim (Čas predikcie).
+export default function DatePopover({value,today,dayState,open,onOpenChange,onChange}){
+    // `open` is what the user asked for, `mounted` keeps the window until its closing animation ends.
     const [mounted,setMounted]=useState(false)
     const buttonRef=useRef(null)
     const timer=useRef(null)
@@ -24,16 +24,21 @@ export default function DatePopover({value,today,dayState,onChange}){
     const outside=!sevenDays(today).some((day)=>day.date===value)
     const Icon=outside?CheckmarkRegular:CalendarRegular
 
-    const show=()=>{
-        clearTimeout(timer.current)
-        setOpen(true)
-        setMounted(true)
-    }
-    const close=()=>{
-        clearTimeout(timer.current)
-        setOpen(false)
-        buttonRef.current?.focus({preventScroll:true})
-    }
+    const wasOpen=useRef(open)
+
+    // Setting state while rendering (guarded), as in DayStrip.
+    if(open&&!mounted) setMounted(true)
+
+    // However it was closed, the focus goes back to the button.
+    useEffect(()=>{
+        if(wasOpen.current&&!open){
+            clearTimeout(timer.current)
+            buttonRef.current?.focus({preventScroll:true})
+        }
+        wasOpen.current=open
+    },[open])
+
+    const close=()=>onOpenChange(false)
     const pick=(date)=>{
         onChange(date)
         clearTimeout(timer.current)
@@ -51,8 +56,8 @@ export default function DatePopover({value,today,dayState,onChange}){
                     aria-haspopup="dialog"
                     aria-expanded={open}
                     aria-label={outside?t.otherDateChosen.replace("{date}",formatDayDate(value).toLowerCase()):undefined}
-                    onClick={open?close:show}
-                    className={"press flex h-touch w-full items-center justify-center gap-2 rounded-full border-2 text-button-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(open?"border-border-selected ":"border-transparent ")+(outside?"bg-ink text-on-ink active:bg-ink-muted":"bg-surface-button")}
+                    onClick={()=>onOpenChange(!open)}
+                    className={"press flex h-touch w-full items-center justify-center gap-2 rounded-full border-2 text-button-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(open?"border-border-selected ":"border-transparent ")+(outside?"bg-ink-fill text-on-ink active:bg-ink-fill-pressed":"bg-surface-button")}
                 >
                     <Icon fontSize={20} aria-hidden="true"/>
                     {t.otherDate}

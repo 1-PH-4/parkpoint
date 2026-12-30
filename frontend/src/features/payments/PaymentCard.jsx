@@ -11,7 +11,7 @@ const t=strings.payments
 function BrandChip({brand}){
     const logo=brandLogos[brand]
     return(
-        <span className="flex h-9 flex-none items-center rounded-sm bg-surface px-3 text-label-sm text-ink">
+        <span className="flex h-9 flex-none items-center rounded-sm bg-fixed-white px-3 text-label-sm text-on-fixed-white">
             {logo?<img src={logo.src} alt={t.brands[brand]} className={logo.height+" w-auto"}/>:t.brands[brand]}
         </span>
     )
@@ -28,9 +28,9 @@ export default function PaymentCard({method,menuOpen,onMenu,onCloseMenu,onMakeDe
     ]
     return(
         <div className="relative">
-            <article className={"relative h-52 overflow-hidden rounded-photo text-on-ink shadow-card "+cardGradientClass(method.card_gradient)}>
+            <article className={"relative h-52 overflow-hidden rounded-photo text-on-ink shadow-payment-card "+cardGradientClass(method.card_gradient)}>
                 <div aria-hidden="true" className="absolute -top-17.5 -right-15 size-55 rounded-full bg-card-sheen"/>
-                <div aria-hidden="true" className="absolute top-21 left-4 h-7.5 w-10 rounded-xs bg-linear-to-br from-border to-ink-on-dark"/>
+                <div aria-hidden="true" className="absolute top-21 left-4 h-7.5 w-10 rounded-xs bg-linear-to-br from-card-chip to-ink-on-dark"/>
                 {method.is_default&&(
                     <span className="absolute top-3 left-3 flex h-7 items-center gap-1.5 rounded-full bg-chip-on-photo px-2.5 text-caption">
                         <CheckmarkCircleRegular fontSize={16} aria-hidden="true"/>

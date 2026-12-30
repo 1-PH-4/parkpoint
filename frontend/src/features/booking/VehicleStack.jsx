@@ -19,7 +19,7 @@ function VehicleCard({vehicle,style,expanded,selected,onClick}){
                 aria-pressed={expanded?selected:undefined}
                 tabIndex={expanded?0:-1}
                 onClick={onClick}
-                className="press relative flex h-21 w-full items-stretch gap-3.5 overflow-hidden rounded-md bg-surface pr-4 text-left shadow-group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className="press press-surface relative flex h-21 w-full items-stretch gap-3.5 overflow-hidden rounded-md bg-surface pr-4 text-left shadow-stack focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
                 {vehicle.photo
                     ?<img src={vehicle.photo} alt="" className="w-30 flex-none object-cover"/>

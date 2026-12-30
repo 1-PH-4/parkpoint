@@ -427,6 +427,7 @@ export default function SpotMap() {
                     focusPosition={focus.position}
                     focusKey={focus.key}
                     onSpotClick={selectSpot}
+                    selectedId={spotClosing ? undefined : sheetSpot?.id}
                     onMapState={setMapState}
                 />
 

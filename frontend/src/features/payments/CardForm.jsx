@@ -20,7 +20,7 @@ export default function CardForm({draft,errors,onChange}){
                     placeholder={t.numberPlaceholder}
                     maxLength={19}
                     error={errors.number?t.errors.number:undefined}
-                    suffix={<span className="flex items-center gap-2"><img src={brandLogos.visa.src} alt="" className="h-3 w-auto"/><img src={brandLogos.mastercard.src} alt="" className="h-5 w-auto"/></span>}
+                    suffix={<span className="-m-1 flex items-center gap-2 rounded-xs bg-fixed-white p-1"><img src={brandLogos.visa.src} alt="" className="h-3 w-auto"/><img src={brandLogos.mastercard.src} alt="" className="h-5 w-auto"/></span>}
                     {...set("number",formatNumber)}
                 />
                 <div className="grid grid-cols-2 items-start gap-3">

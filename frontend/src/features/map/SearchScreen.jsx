@@ -5,7 +5,7 @@ import { strings } from "../../lib/strings";
 import SearchResults from "./SearchResults";
 import { useAddressSearch } from "./useMapData";
 
-const iconButton="press flex size-touch shrink-0 items-center justify-center rounded-full text-ink-muted active:bg-surface focus-visible:outline-2 focus-visible:outline-ink";
+const iconButton="press flex size-touch shrink-0 items-center justify-center rounded-full text-ink-muted active:bg-search-active focus-visible:outline-2 focus-visible:outline-ink";
 
 // The fade in and out (design.md, Motion). The classes below say the same: 200, or two halves of 100.
 const FADE_MS=200

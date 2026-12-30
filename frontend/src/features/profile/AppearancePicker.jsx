@@ -13,7 +13,7 @@ export default function AppearancePicker(){
             {Object.entries(t.themes).map(([theme,label])=>{
                 const checked=theme===value
                 return(
-                    <label key={theme} className="press flex w-25 min-w-0 cursor-pointer flex-col items-center rounded-md has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ink">
+                    <label key={theme} className="press press-picture flex w-25 min-w-0 cursor-pointer flex-col items-center rounded-md has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ink">
                         <input type="radio" name="appearance" value={theme} checked={checked} onChange={()=>setAppearance(theme)} className="sr-only"/>
                         <span className={"block w-full overflow-hidden rounded-preview "+(checked?"outline-2 outline-offset-2 outline-accent":"border border-border")}>
                             <ThemePreview theme={theme}/>

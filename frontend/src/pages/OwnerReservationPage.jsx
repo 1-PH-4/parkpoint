@@ -24,7 +24,7 @@ export default function OwnerReservationPage(){
     if(found) return <Navigate replace state={{direct:key==="default"}} to={"/owner/spots/"+found.spot_id+"/timeline?date="+localDate(found.starts_at)+"&reservation="+found.id}/>
 
     let body
-    if(status==="loading") body=online?<div aria-hidden="true" className="m-4 h-72 rounded-md bg-border motion-safe:animate-skeleton"/>:<ErrorState message={t.offline}/>
+    if(status==="loading") body=online?<div aria-hidden="true" className="m-4 h-72 rounded-md bg-skeleton motion-safe:animate-skeleton"/>:<ErrorState message={t.offline}/>
     else if(status==="error") body=<ErrorState message={t.error} onRetry={retry}/>
     else body=<ErrorState message={t.reservation.notFound}/>
 

@@ -46,7 +46,7 @@ function ScheduleForm({spot}){
             onSave={(windows)=>replaceWeeklySchedule(spot.id,windows)}
             getQuestion={getQuestion}
             renderLink={(week)=>(
-                <Link to={"/owner/spots/"+spot.id+"/availability/calendar"} onClick={()=>setWeeklyDraft(spot.id,week)} className="press flex min-h-16 items-center gap-3 rounded-md bg-surface px-4 py-2.5 shadow-group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+                <Link to={"/owner/spots/"+spot.id+"/availability/calendar"} onClick={()=>setWeeklyDraft(spot.id,week)} className="press press-surface flex min-h-16 items-center gap-3 rounded-md bg-surface px-4 py-2.5 shadow-group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
                     <CalendarRegular fontSize={24} aria-hidden="true" className="flex-none text-ink-muted"/>
                     <span className="flex min-w-0 flex-1 flex-col">
                         <span className="text-body">{t.calendar}</span>

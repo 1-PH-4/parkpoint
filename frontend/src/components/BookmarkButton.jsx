@@ -8,7 +8,7 @@ import { BookmarkFilled, BookmarkRegular } from "@fluentui/react-icons";
 export default function BookmarkButton({saved,label,pressed,small=false,plain=false,onClick}){
     const Icon=saved?BookmarkFilled:BookmarkRegular
     const size=plain
-        ?"relative size-12 shrink-0 active:bg-surface-muted"
+        ?"relative size-12 shrink-0 active:bg-surface-active"
         :"absolute before:absolute before:content-[''] "+(small
             ?"top-2.5 right-2.5 size-9 bg-surface-button before:-inset-1.5"
             :"top-3 right-3 size-10 bg-surface shadow-photo-button before:-inset-0.5")

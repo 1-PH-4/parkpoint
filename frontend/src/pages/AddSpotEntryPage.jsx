@@ -48,7 +48,7 @@ export default function AddSpotEntryPage(){
                             role="radio"
                             aria-checked={draft.entry_method===method}
                             onClick={()=>updateSpotDraft({entry_method:method})}
-                            className="active:bg-surface-muted flex min-h-14.5 w-full items-center gap-3.5 border-b border-border py-1.5 text-left last:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                            className="active:bg-surface-active flex min-h-14.5 w-full items-center gap-3.5 border-b border-border py-1.5 text-left last:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                         >
                             <span className="flex flex-1 flex-col">
                                 <span className="text-subhead">{t[method]}</span>

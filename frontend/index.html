@@ -4,9 +4,20 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content" />
-    <!-- PWA: the manifest makes the app installable; theme-color paints the Android system bars white. -->
+    <!-- PWA: the manifest makes the app installable; theme-color paints the Android system bars in the header colour. -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Before the first paint, so a dark theme does not flash white.
+      // Same key and rules as src/api/appearance.js: change both together.
+      (function () {
+        var choice
+        try { choice = localStorage.getItem("parkpoint.appearance") } catch (e) {}
+        var dark = choice === "dark" || (choice !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
+        document.documentElement.dataset.theme = dark ? "dark" : "light"
+        if (dark) document.querySelector('meta[name="theme-color"]').content = "#1e1e1e"
+      })()
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <!-- EXPERIMENT: "black-translucent" = the page draws under the status bar (safe-area-inset-top > 0) and the status text is always white. Revert to "default" if unreadable. -->

@@ -1,5 +1,5 @@
 import { CalendarCancelRegular, ChevronDownRegular } from "@fluentui/react-icons";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 
 import { getNow } from "../../api/clock";
@@ -24,6 +24,7 @@ const time="press flex items-center gap-1.5 rounded-sm tnum whitespace-nowrap te
 export default function BookingForm(){
     const {spot,booking,vehicles,online,distance,takeTimeFocus}=useOutletContext()
     const {term,taken,price,tick}=booking
+    const [calendarOpen,setCalendarOpen]=useState(false)
     const navigate=useNavigate()
     const goBack=useBack("/spots/"+spot.id)
     useClockTick(tick)
@@ -76,7 +77,7 @@ export default function BookingForm(){
                         <DayStrip days={days} selected={term.date} onSelect={booking.setDate} label={t.daysLabel}/>
                     </div>
                     <div className="px-4">
-                        <DatePopover value={term.date} today={today} dayState={booking.dayState} onChange={booking.setDate}/>
+                        <DatePopover value={term.date} today={today} dayState={booking.dayState} open={calendarOpen} onOpenChange={setCalendarOpen} onChange={booking.setDate}/>
                     </div>
                 </section>
                 {taken&&<p role="alert" className="mx-4 mt-3 rounded-md bg-danger-surface p-4 text-body-sm">{t.taken}</p>}

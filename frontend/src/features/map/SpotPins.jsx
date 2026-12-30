@@ -7,7 +7,7 @@ import SpotPin from "./SpotPin";
 
 // One pin = one MapLibre marker whose tip stands on `spot.position`. The position is drawn exactly as given:
 // the server will later send a shifted one in the same field (design.md, Open question 18), so nothing is shifted here.
-function SpotMarker({ map, spot, onSpotClick }) {
+function SpotMarker({ map, spot, dimmed, onSpotClick }) {
     const [longitude, latitude] = spot.position;
 
     const [element] = useState(() => document.createElement("div"));
@@ -27,7 +27,7 @@ function SpotMarker({ map, spot, onSpotClick }) {
             type="button"
             aria-label={spot.name}
             onClick={() => onSpotClick?.(spot.id)}
-            className="press block h-12 w-10 cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-safe:animate-pin-in"
+            className={"press block h-12 w-10 cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-safe:animate-pin-in"+(dimmed?" pin-dimmed":"")}
         >
             <SpotPin />
         </button>,
@@ -36,12 +36,13 @@ function SpotMarker({ map, spot, onSpotClick }) {
 }
 
 // All spot pins. They are drawn only after the tiles have loaded (`ready`), and they fade in (design.md, Map loading).
-export default function SpotPins({ map, ready, spots, onSpotClick }) {
+// `selectedId` is set while the spot card is open: every other pin is dimmed.
+export default function SpotPins({ map, ready, spots, selectedId, onSpotClick }) {
     if (!map || !ready) return null;
 
     return spots
         .filter((spot) => spot && isPosition(spot.position))
         .map((spot) => (
-            <SpotMarker key={spot.id} map={map} spot={spot} onSpotClick={onSpotClick} />
+            <SpotMarker key={spot.id} map={map} spot={spot} dimmed={selectedId !== undefined && spot.id !== selectedId} onSpotClick={onSpotClick} />
         ));
 }

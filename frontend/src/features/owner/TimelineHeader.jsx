@@ -26,7 +26,7 @@ export default function TimelineHeader({spot,date,today,isClosed,isReserved,onSe
     return(
         <header className="relative z-10 flex-none bg-surface pt-safe-top shadow-bar">
             <div className="flex h-15 items-center gap-1 pr-4 pl-1.5">
-                <button type="button" onClick={onBack} aria-label={strings.common.back} className={round+" active:bg-surface-muted"}>
+                <button type="button" onClick={onBack} aria-label={strings.common.back} className={round+" active:bg-surface-active"}>
                     <ChevronLeftRegular fontSize={24} aria-hidden="true"/>
                 </button>
                 <div className="min-w-0 flex-1">
@@ -40,7 +40,7 @@ export default function TimelineHeader({spot,date,today,isClosed,isReserved,onSe
                     aria-expanded={open}
                     aria-label={outside?t.chosenDate.replace("{date}",formatShortDate(date+"T12:00:00Z")):t.chooseDate}
                     onClick={()=>setOpen(!open)}
-                    className={round+" "+(outside?"bg-ink text-on-ink":"bg-surface-button")}
+                    className={round+" "+(outside?"bg-ink-fill text-on-ink":"bg-surface-button")}
                 >
                     <CalendarLtrRegular fontSize={24} aria-hidden="true"/>
                 </button>

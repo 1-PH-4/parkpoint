@@ -4,9 +4,9 @@ import { strings } from "../../lib/strings";
 import MapAttribution from "./MapAttribution";
 
 const base="press pointer-events-auto flex items-center justify-center border shadow-map focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
-const off="border-border bg-surface text-ink active:bg-surface-muted";
+const off="border-border bg-surface text-ink active:bg-surface-active";
 // The white buttons that float over the map on their own.
-const floating="press pointer-events-auto flex shrink-0 items-center justify-center bg-surface text-ink active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ";
+const floating="press pointer-events-auto flex shrink-0 items-center justify-center bg-surface text-ink active:bg-surface-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ";
 
 // The prediction time pills: 38px high, the invisible ::before grows the tap area to 44px without moving anything.
 const pill=" relative h-9.5 rounded-full px-3 text-caption before:absolute before:inset-x-0 before:-inset-y-0.75 before:content-[''] ";
@@ -20,7 +20,7 @@ export function PredictionPill({active,onToggle}){
             aria-pressed={active}
             onClick={onToggle}
             // Black when on: the one exception to "active is orange" (design.md, Predikcia pill).
-            className={"press pointer-events-auto relative flex h-9.5 items-center gap-1.75 rounded-full pr-3.5 pl-3 text-label shadow-map-button before:absolute before:inset-x-0 before:-inset-y-0.75 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(active?"bg-ink text-on-ink":"bg-surface text-ink active:bg-surface-muted")}
+            className={"press pointer-events-auto relative flex h-9.5 items-center gap-1.75 rounded-full pr-3.5 pl-3 text-label shadow-map-button before:absolute before:inset-x-0 before:-inset-y-0.75 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(active?"bg-predict-on text-on-ink":"bg-surface text-ink active:bg-surface-active")}
         >
             {/* Drawn glyph: four bars. */}
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">

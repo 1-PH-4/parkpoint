@@ -39,7 +39,7 @@ export default function DayStrip({days,selected,onSelect,label}){
         <div role="group" aria-label={label} className="relative -mx-1">
             <div className="flex justify-between">
                 {days.map((day)=>{
-                    const look=!day.available?"text-border-strong line-through":"text-ink"+(day.date===selected?"":" active:bg-surface-muted")
+                    const look=!day.available?"text-border-strong line-through":"text-ink"+(day.date===selected?"":" active:bg-surface-active")
                     return(
                         <button
                             key={day.date}
@@ -61,7 +61,7 @@ export default function DayStrip({days,selected,onSelect,label}){
                 aria-hidden="true"
                 // Inline: the clip depends on the selected day.
                 style={{clipPath:clip(mark.at)}}
-                className={"pointer-events-none absolute inset-0 flex justify-between bg-ink text-on-ink motion-safe:ease-out "
+                className={"pointer-events-none absolute inset-0 flex justify-between bg-ink-fill text-on-ink motion-safe:ease-out "
                     +(mark.slide&&shown?"motion-safe:transition-[clip-path] motion-safe:duration-150 ":"motion-safe:transition-opacity motion-safe:duration-100 ")
                     +(shown?"opacity-100":"opacity-0")}
             >

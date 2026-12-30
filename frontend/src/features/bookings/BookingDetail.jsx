@@ -26,7 +26,7 @@ function Row({icon:Icon,label,children}){
 function CodeBlock({code,variant}){
     if(!code&&variant!=="upcoming") return null
     return(
-        <section aria-label={t.codeSection} className="mx-4 mt-4 flex min-h-18 items-center gap-3 rounded-lg bg-surface-muted px-4">
+        <section aria-label={t.codeSection} className="mx-4 mt-4 flex min-h-18 items-center gap-3 rounded-lg bg-code-block px-4">
             {!code&&<LockClosedRegular fontSize={20} aria-hidden="true" className="shrink-0"/>}
             <div className={code?"flex flex-1 items-center justify-between gap-3":""}>
                 <h2 className="text-heading">{t.codeSection}</h2>

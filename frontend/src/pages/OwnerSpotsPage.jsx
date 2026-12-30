@@ -27,8 +27,8 @@ export default function OwnerSpotsPage(){
     let body
     if(status==="loading") body=(
         <div aria-hidden="true" className="flex flex-col gap-3.5 p-4">
-            <div className="h-52 rounded-photo bg-border motion-safe:animate-skeleton"/>
-            <div className="h-52 rounded-photo bg-border motion-safe:animate-skeleton"/>
+            <div className="h-52 rounded-photo bg-skeleton motion-safe:animate-skeleton"/>
+            <div className="h-52 rounded-photo bg-skeleton motion-safe:animate-skeleton"/>
         </div>
     )
     else if(status==="error") body=<ErrorState message={online?t.spotsError:t.offline} onRetry={online?retry:undefined}/>

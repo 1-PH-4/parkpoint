@@ -99,7 +99,7 @@ export default function IncomeChart({days}){
                     <span
                         aria-hidden="true"
                         style={{left:left+"%",top:top+"%",transform:"translate(-"+left+"%,calc(-100% - 8px))"}}
-                        className={"tnum pointer-events-none absolute rounded-xs bg-ink px-1.5 py-0.5 text-caption font-bold whitespace-nowrap text-on-ink "+glide+(picked===null?" opacity-0":"")}
+                        className={"tnum pointer-events-none absolute rounded-xs bg-ink-fill px-1.5 py-0.5 text-caption font-bold whitespace-nowrap text-on-ink "+glide+(picked===null?" opacity-0":"")}
                     >
                         {amountText}
                     </span>

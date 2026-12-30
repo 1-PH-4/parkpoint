@@ -32,7 +32,7 @@ export default function SpotSheet({spot,distance,expanded,instant,onBook,pin,onE
 
     return(
         // The spot name is content, not a sheet title, so it only labels the dialog.
-        <BottomSheet coverNav card ariaLabel={spot.name} overlay={pin}
+        <BottomSheet coverNav overMap card ariaLabel={spot.name} overlay={pin}
             stretch={stretch} expanded={expanded} instant={instant} onSettle={(open)=>{
                 setOpened(true)
                 if(open!==expanded) (open?onExpand:onCollapse)()
@@ -40,7 +40,7 @@ export default function SpotSheet({spot,distance,expanded,instant,onBook,pin,onE
             {({cardDrag,closing,stretchTo})=>(
             <div ref={rootRef} {...cardDrag} onPointerDownCapture={()=>setQuiet(true)} className="flex touch-none flex-col">
                 {/* The part that bounces: it hints that the card can be pulled up. The white strip under it fills the gap it leaves. */}
-                <div onAnimationEnd={()=>setQuiet(true)} className={"relative flex flex-col rounded-t-sheet bg-surface shadow-sheet after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-surface"+(opened&&!expanded&&!closing&&!quiet?" motion-safe:animate-nudge":"")}>
+                <div onAnimationEnd={()=>setQuiet(true)} className={"relative flex flex-col rounded-t-sheet bg-surface shadow-sheet-map after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-surface"+(opened&&!expanded&&!closing&&!quiet?" motion-safe:animate-nudge":"")}>
                     <div>
                         {/* `relative`: the tap area of the handle fills this box, so it is as high as the header. */}
                         <div className="relative">
@@ -55,7 +55,7 @@ export default function SpotSheet({spot,distance,expanded,instant,onBook,pin,onE
                                 }}
                                 className="mx-auto block w-10 rounded-full pt-2 before:absolute before:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                             >
-                                <span aria-hidden="true" className="block h-1.25 rounded-full bg-border-control"/>
+                                <span aria-hidden="true" className="block h-1.25 rounded-full bg-sheet-handle"/>
                             </button>
                             <div className="flex items-center gap-1 pt-2 pr-2 pb-3 pl-5">
                                 <div className="min-w-0 flex-1">

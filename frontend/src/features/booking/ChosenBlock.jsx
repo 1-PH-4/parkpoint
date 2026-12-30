@@ -45,7 +45,7 @@ export default function ChosenBlock({free,term,top,scrollRef,onChange}){
             aria-valuetext={toTime(value)}
             className={handle+" "+position}
         >
-            <span className="size-3.5 rounded-full border-3 border-ink bg-surface"/>
+            <span className="size-3.5 rounded-full border-3 border-ink-fill bg-fixed-white"/>
         </button>
     )
 
@@ -56,7 +56,7 @@ export default function ChosenBlock({free,term,top,scrollRef,onChange}){
             onKeyDown={onKeyDown}
             data-drag="move"
             style={{top,height:(to-from)*PX_PER_MINUTE-1}}
-            className="absolute right-0 left-13 z-10 cursor-grab touch-none rounded-sm bg-ink text-on-ink"
+            className="absolute right-0 left-13 z-10 cursor-grab touch-none rounded-sm bg-ink-fill text-on-ink"
         >
             <div className="pointer-events-none flex justify-between gap-2 px-3.5 py-3 text-label font-bold whitespace-nowrap">
                 <span className="tnum">{formatWindow(from,to)}</span>

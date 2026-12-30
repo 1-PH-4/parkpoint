@@ -20,7 +20,7 @@ export default function SpotDetailView({spot,status,online=true,saved,onToggleSa
                 <DetailHeader title={t.detailTitle} onBack={onBack}/>
                 {offline}
                 <div className="min-h-0 flex-1 overflow-y-auto">
-                    {status==="loading"&&<div role="status" aria-label={t.loading} className="h-55 bg-border motion-safe:animate-skeleton"/>}
+                    {status==="loading"&&<div role="status" aria-label={t.loading} className="h-55 bg-skeleton motion-safe:animate-skeleton"/>}
                     {status==="error"&&<ErrorState message={t.loadError} onRetry={onRetry}/>}
                     {status==="missing"&&<ErrorState message={t.gone}/>}
                 </div>

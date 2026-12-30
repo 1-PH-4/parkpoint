@@ -18,7 +18,7 @@ function OptionRow({icon:Icon,label,onClick,danger=false}){
         <button
             type="button"
             onClick={onClick}
-            className={"flex h-16 w-full items-center gap-3 border-b border-border text-left text-body last:border-b-0 active:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(danger?"text-danger":"")}
+            className={"flex h-16 w-full items-center gap-3 border-b border-border text-left text-body last:border-b-0 active:bg-surface-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink "+(danger?"text-danger":"")}
         >
             <Icon fontSize={24} aria-hidden="true" className={"shrink-0 "+(danger?"text-danger":"text-ink")}/>
             {label}
@@ -71,7 +71,7 @@ export default function PhotoSheet({onClose}){
         canvas.width=canvas.height=Math.min(OUTPUT_SIZE,Math.round(side))
         const context=canvas.getContext("2d")
         // JPEG has no transparency: without a background a transparent PNG would turn black.
-        context.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--color-surface")
+        context.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--color-fixed-white")
         context.fillRect(0,0,canvas.width,canvas.height)
         context.drawImage(img,sx,sy,side,side,0,0,canvas.width,canvas.height)
         // toBlob turns the drawing into a file in the background and calls us when it is ready.

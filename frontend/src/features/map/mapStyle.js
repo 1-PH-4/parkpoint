@@ -510,6 +510,7 @@ export function configureBasemap(map, container) {
 
 
 import { MAP_CENTER } from "../../lib/mapDefaults";
+import { paint, repaint } from "./mapPaint";
 
 import "./mapTheme.css";
 
@@ -571,6 +572,7 @@ export function getMapColors(container) {
         text: token("map-text"),
         mutedText: token("map-muted-text"),
         halo: token("map-label-halo"),
+        parkingHalo: token("map-parking-halo"),
 
         hillShadow: token("map-hill-shadow"),
         hillLight: token("map-hill-light"),
@@ -619,12 +621,12 @@ function addSurfaceLayers(map, colors) {
             "source-layer": "landuse",
             filter: ["==", ["get", "class"], "residential"],
             paint: {
-                "fill-color": colors.urban,
                 "fill-opacity": 1,
             },
         },
         before,
     );
+    paint(map, colors, "parkpoint-settlement-base", "fill-color", (c) => c.urban);
 
     map.addLayer(
         {
@@ -659,18 +661,18 @@ function addSurfaceLayers(map, colors) {
             ],
 
             paint: {
-                "fill-color": [
-                    "match",
-                    ["get", "class"],
-                    "quarry",
-                    colors.rock,
-                    colors.urban,
-                ],
                 "fill-opacity": 1,
             },
         },
         before,
     );
+    paint(map, colors, "parkpoint-landuse", "fill-color", (c) => [
+        "match",
+        ["get", "class"],
+        "quarry",
+        c.rock,
+        c.urban,
+    ]);
 
     // Colour physical vegetation, never an entire protected-area boundary.
     map.addLayer(
@@ -696,38 +698,23 @@ function addSurfaceLayers(map, colors) {
                 ],
             ],
             paint: {
-                "fill-color": [
-                    "match",
-                    ["get", "class"],
-
-                    "wood",
-                    colors.forest,
-
-                    "grass",
-                    colors.meadow,
-
-                    "wetland",
-                    colors.park,
-
-                    "farmland",
-                    colors.farmland,
-
-                    "rock",
-                    colors.rock,
-
-                    "sand",
-                    colors.sand,
-
-                    "ice",
-                    colors.ice,
-
-                    colors.meadow,
-                ],
                 "fill-opacity": 1,
             },
         },
         before,
     );
+    paint(map, colors, "parkpoint-landcover", "fill-color", (c) => [
+        "match",
+        ["get", "class"],
+        "wood", c.forest,
+        "grass", c.meadow,
+        "wetland", c.park,
+        "farmland", c.farmland,
+        "rock", c.rock,
+        "sand", c.sand,
+        "ice", c.ice,
+        c.meadow,
+    ]);
 
     const roadAnchor = map.getStyle().layers.find(
         (layer) =>
@@ -758,34 +745,36 @@ function addSurfaceLayers(map, colors) {
                 ],
             ],
             paint: {
-                "fill-color": colors.paved,
                 "fill-opacity": 1,
             },
         },
         roadAnchor,
     );
+    paint(map, colors, "parkpoint-paved-areas", "fill-color", (c) => c.paved);
 }
 
 function styleFill(map, layer, colors) {
     const source = layer["source-layer"];
 
-    const color = source === "water"
-        ? colors.water
+    const color = (c) => source === "water"
+        ? c.water
         : source === "building"
-            ? colors.building
-            : colors.paved;
+            ? c.building
+            : c.paved;
 
-    map.setPaintProperty(layer.id, "fill-color", color);
+    paint(map, colors, layer.id, "fill-color", color);
     map.setPaintProperty(layer.id, "fill-opacity", 1);
 
     if (
         source === "building" ||
         layer.paint?.["fill-outline-color"] !== undefined
     ) {
-        map.setPaintProperty(
+        paint(
+            map,
+            colors,
             layer.id,
             "fill-outline-color",
-            source === "building" ? colors.buildingEdge : color,
+            source === "building" ? (c) => c.buildingEdge : color,
         );
     }
 }
@@ -810,25 +799,29 @@ function addRoadOutline(map, layer, colors, width, major) {
             },
             paint: {
                 ...currentLayer.paint,
-                "line-color": major
-                    ? colors.majorRoadEdge
-                    : colors.roadEdge,
                 "line-width": outlineWidth,
                 "line-opacity": 1,
             },
         },
         layer.id,
     );
+    paint(
+        map,
+        colors,
+        `parkpoint-outline-${layer.id}`,
+        "line-color",
+        major ? (c) => c.majorRoadEdge : (c) => c.roadEdge,
+    );
 }
 
 function styleLine(map, layer, colors) {
     const source = layer["source-layer"];
 
-    let color = colors.path;
+    let color = (c) => c.path;
     let opacity = 0.6;
 
     if (source === "waterway") {
-        color = colors.water;
+        color = (c) => c.water;
         opacity = 1;
     } else if (source === "boundary") {
         opacity = 0.25;
@@ -837,10 +830,10 @@ function styleLine(map, layer, colors) {
         const path = /path|railway/.test(layer.id);
 
         color = major
-            ? colors.majorRoad
+            ? (c) => c.majorRoad
             : path
-                ? colors.path
-                : colors.road;
+                ? (c) => c.path
+                : (c) => c.road;
 
         opacity = path ? 0.8 : 1;
 
@@ -895,7 +888,7 @@ function styleLine(map, layer, colors) {
         }
     }
 
-    map.setPaintProperty(layer.id, "line-color", color);
+    paint(map, colors, layer.id, "line-color", color);
     map.setPaintProperty(layer.id, "line-opacity", opacity);
 }
 
@@ -910,14 +903,14 @@ function styleLabels(map, layer, colors) {
 
     const source = layer["source-layer"];
 
-    const color = ["water_name", "waterway"].includes(source)
-        ? colors.waterLabel
+    const color = (c) => ["water_name", "waterway"].includes(source)
+        ? c.waterLabel
         : source === "place"
-            ? colors.text
-            : colors.mutedText;
+            ? c.text
+            : c.mutedText;
 
-    map.setPaintProperty(layer.id, "text-color", color);
-    map.setPaintProperty(layer.id, "text-halo-color", colors.halo);
+    paint(map, colors, layer.id, "text-color", color);
+    paint(map, colors, layer.id, "text-halo-color", (c) => c.halo);
     map.setPaintProperty(layer.id, "text-halo-width", 1);
     map.setPaintProperty(layer.id, "text-opacity", 0.95);
 }
@@ -953,13 +946,13 @@ function addRelief(map, colors) {
                 "hillshade-illumination-direction": 315,
                 "hillshade-illumination-anchor": "map",
                 "hillshade-exaggeration": 0.12,
-                "hillshade-shadow-color": colors.hillShadow,
-                "hillshade-highlight-color": colors.hillLight,
-                "hillshade-accent-color": colors.hillAccent,
             },
         },
         before,
     );
+    paint(map, colors, "parkpoint-hillshade", "hillshade-shadow-color", (c) => c.hillShadow);
+    paint(map, colors, "parkpoint-hillshade", "hillshade-highlight-color", (c) => c.hillLight);
+    paint(map, colors, "parkpoint-hillshade", "hillshade-accent-color", (c) => c.hillAccent);
 }
 
 function addParkingLabels(map, colors) {
@@ -984,12 +977,12 @@ function addParkingLabels(map, colors) {
             "text-ignore-placement": false,
         },
         paint: {
-            "text-color": colors.text,
             "text-opacity": 0.95,
-            "text-halo-color": colors.urban,
             "text-halo-width": 1.5,
         },
     });
+    paint(map, colors, "parking-labels", "text-color", (c) => c.text);
+    paint(map, colors, "parking-labels", "text-halo-color", (c) => c.parkingHalo);
 }
 
 export function configureBasemap(map, container) {
@@ -1059,11 +1052,7 @@ export function configureBasemap(map, container) {
         }
 
         if (layer.type === "background") {
-            map.setPaintProperty(
-                layer.id,
-                "background-color",
-                colors.meadow,
-            );
+            paint(map, colors, layer.id, "background-color", (c) => c.meadow);
         } else if (layer.type === "fill") {
             styleFill(map, layer, colors);
         } else if (layer.type === "line") {
@@ -1078,4 +1067,10 @@ export function configureBasemap(map, container) {
     addSurfaceLayers(map, colors);
     addRelief(map, colors);
     addParkingLabels(map, colors);
+}
+
+// Reads the CSS variables again and recolours the layers that exist; the map, its camera and its markers stay.
+export function recolorBasemap(map, container) {
+    // A removed map (after a failed load) has no style left to paint.
+    if (map.style) repaint(map, getMapColors(container));
 }

@@ -106,7 +106,7 @@ export default function AddSpotLocationPage(){
                         <button type="button" onClick={()=>setSearchOpen(true)} aria-label={strings.map.searchLabel} className="press pointer-events-auto flex h-12.5 min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-surface px-4 text-left text-heading leading-6 font-medium shadow-map focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
                             <SearchRegular fontSize={20} aria-hidden="true" className="flex-none stroke-current stroke-1"/>
                             {loading
-                                ?<span aria-hidden="true" className="h-3.5 w-44 rounded-sm bg-border motion-safe:animate-skeleton"/>
+                                ?<span aria-hidden="true" className="h-3.5 w-44 rounded-sm bg-skeleton motion-safe:animate-skeleton"/>
                                 :<span aria-live="polite" className="truncate">{formatArea(place.address,place.city)}</span>}
                         </button>
                     </div>
@@ -132,8 +132,8 @@ export default function AddSpotLocationPage(){
                         ?(
                             // Bars with the same line heights as the two lines of text, so the row does not change size when the address arrives.
                             <span aria-hidden="true" className="flex min-w-0 flex-1 flex-col">
-                                <span className="flex h-5.5 items-center"><span className="h-3.5 w-40 rounded-sm bg-border motion-safe:animate-skeleton"/></span>
-                                <span className="flex h-5 items-center"><span className="h-3 w-28 rounded-sm bg-border motion-safe:animate-skeleton"/></span>
+                                <span className="flex h-5.5 items-center"><span className="h-3.5 w-40 rounded-sm bg-skeleton motion-safe:animate-skeleton"/></span>
+                                <span className="flex h-5 items-center"><span className="h-3 w-28 rounded-sm bg-skeleton motion-safe:animate-skeleton"/></span>
                             </span>
                         )
                         :(

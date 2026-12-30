@@ -25,7 +25,7 @@ export default function MapHeader({placeName,filter,onOpenSearch,onOpenFilters,s
                 ref={searchRef}
                 type="button"
                 onClick={onOpenSearch}
-                className="active:bg-surface-muted flex h-full min-w-0 flex-1 items-center gap-3 rounded-l-full pr-2 pl-5 text-left text-ink outline-none"
+                className="active:bg-surface-active flex h-full min-w-0 flex-1 items-center gap-3 rounded-l-full pr-2 pl-5 text-left text-ink outline-none"
             >
                 <SearchRegular fontSize={22} aria-hidden="true" className="shrink-0 stroke-icon-search"/>
                 {placeName&&filter?(

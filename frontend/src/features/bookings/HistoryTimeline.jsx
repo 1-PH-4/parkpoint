@@ -30,7 +30,7 @@ function Row({booking,position}){
             </span>
             <span aria-hidden="true" className="relative w-3.5 shrink-0">
                 {line&&<span className={"absolute left-1/2 -ml-px w-0.5 bg-border "+line}/>}
-                <span className={"absolute top-5.25 left-0 size-3.5 rounded-full border-2 "+(cancelled?"border-ink-placeholder bg-surface":"border-ink bg-ink")}/>
+                <span className={"absolute top-5.25 left-0 size-3.5 rounded-full border-2 "+(cancelled?"border-ink-placeholder bg-history-ground":"border-ink bg-ink")}/>
             </span>
             <span className="flex min-w-0 flex-1 items-center gap-3 pt-2 pb-3.5">
                 <img src={booking.photos[0]} alt="" className={"size-13 shrink-0 rounded-thumb object-cover "+(cancelled?"opacity-55 grayscale":"")}/>

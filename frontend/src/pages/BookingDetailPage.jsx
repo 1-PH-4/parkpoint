@@ -25,7 +25,7 @@ export default function BookingDetailPage(){
 
     let body
     if(booking) body=<BookingDetail booking={booking} onBack={goBack}/>
-    else if(status==="loading") body=online?<div aria-hidden="true" className="h-55 bg-border motion-safe:animate-skeleton"/>:<ErrorState message={t.offline}/>
+    else if(status==="loading") body=online?<div aria-hidden="true" className="h-55 bg-skeleton motion-safe:animate-skeleton"/>:<ErrorState message={t.offline}/>
     else if(status==="error") body=<ErrorState message={t.error} onRetry={retry}/>
     else body=<ErrorState message={t.notFound}/>
 
