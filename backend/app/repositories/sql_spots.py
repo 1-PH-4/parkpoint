@@ -133,10 +133,14 @@ class SqlSpotRepository:
     async def get_customer_contact(self, customer_id: int) -> CustomerContact | None:
         row = (
             await self._session.execute(
-                select(UserRow.first_name, UserRow.phone).where(UserRow.id == customer_id)
+                select(UserRow.first_name, UserRow.last_name, UserRow.phone).where(
+                    UserRow.id == customer_id
+                )
             )
         ).one_or_none()
-        return CustomerContact(first_name=row.first_name, phone=row.phone) if row else None
+        if row is None:
+            return None
+        return CustomerContact(first_name=row.first_name, last_name=row.last_name, phone=row.phone)
 
     async def is_owner_registration_complete(self) -> bool:
         return await self.get_owner_provider_type() is not None

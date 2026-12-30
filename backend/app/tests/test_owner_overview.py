@@ -69,7 +69,12 @@ def test_overview_route_matches_frontend_mock_shape() -> None:
         "ends_at": "2098-12-15T18:00:00+01:00",
         "earnings": 2.5,
         "vehicle": {"name": None, "plate": "KE 412 BC", "color": None, "photo": None},
-        "customer": {"first_name": "Jana", "phone": "+421 900 234 567"},
+        "customer": {
+            "first_name": "Jana",
+            "last_initial": "H",
+            "avatar_color": "burgundy",
+            "phone": "+421 900 234 567",
+        },
         "spot_name": "Parkovanie pri Hlavnej",
         "address": "Hlavná 41",
         "district": "Staré Mesto",
