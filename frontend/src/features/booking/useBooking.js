@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { bookableEnds, bookableStarts, findNearestFreeDate, getAxisWindows, getDayState, getFreeIntervals, toMinutes } from "../../api/availability";
 import { getNow } from "../../api/clock";
 import { calcPrice } from "../../lib/bookingPrice";
-import { formatTime, localDate } from "../../lib/formatDate";
+import { formatTime, localDate, termMinutes } from "../../lib/formatDate";
 
 // A term starting at `from` on `date`, with `duration` minutes if they fit; null when the date has no free start.
 function make(spot,date,from,duration){
@@ -65,6 +65,6 @@ export default function useBooking(spot){
         dayState:(date)=>getDayState(spot,date,now),
         setDate:(date)=>change(make(spot,date,term.from,term.to-term.from)),
         setTimes:({from,to})=>change({...term,from,to}),
-        price:term?calcPrice(spot.price,term.from,term.to):null,
+        price:term?calcPrice(spot.price,termMinutes(term.date,term.from,term.to)):null,
     }
 }

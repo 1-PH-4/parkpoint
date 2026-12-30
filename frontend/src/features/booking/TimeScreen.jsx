@@ -6,6 +6,7 @@ import DetailHeader from "../../components/DetailHeader";
 import OfflineBanner from "../../components/OfflineBanner";
 import useBack from "../../hooks/useBack";
 import { calcPrice } from "../../lib/bookingPrice";
+import { termMinutes } from "../../lib/formatDate";
 import { strings } from "../../lib/strings";
 import { fitTerm } from "../../lib/timeline";
 import StickyBar from "./StickyBar";
@@ -55,7 +56,7 @@ export default function TimeScreen(){
             {axisWindows.length
                 ?<TimeAxis windows={axisWindows} free={intervals} term={draft} onChange={setPicked}/>
                 :<div className="flex-1"/>}
-            <StickyBar amount={calcPrice(spot.price,draft.from,draft.to).total} note={t.withFee}>
+            <StickyBar amount={calcPrice(spot.price,termMinutes(draft.date,draft.from,draft.to)).total} note={t.withFee}>
                 <Button onClick={confirm}>{t.confirm}</Button>
             </StickyBar>
         </div>

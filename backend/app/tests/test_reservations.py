@@ -297,6 +297,32 @@ async def test_amount_rounds_half_up_like_the_frontend_price() -> None:
     assert created.amount == 0.71
 
 
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("starts_at", "ends_at", "amount"),
+    [
+        # 01:00-04:00 on the clock is 4 real hours when the clocks go back and 2 when they go forward.
+        ("2027-10-31T01:00:00+02:00", "2027-10-31T04:00:00+01:00", 8.96),
+        ("2027-03-28T01:00:00+01:00", "2027-03-28T04:00:00+02:00", 4.48),
+    ],
+)
+async def test_amount_is_for_the_real_time_on_a_clock_change_night(starts_at, ends_at, amount) -> None:
+    # The team chose real time (DST proposal, option A); frontend/src/lib/formatDate.js termMinutes counts the same.
+    spot = replace(MOCK_SPOTS[4], price=2.0, confirmed_bookings=())  # open 18:00-07:00 every day
+    repository = MemorySpotRepository((spot,))
+    payload = ReservationCreate(
+        spot_id=spot.id,
+        starts_at=datetime.fromisoformat(starts_at),
+        ends_at=datetime.fromisoformat(ends_at),
+        vehicle_plate="KE 123 AB",
+        attempt_id="clock-change-" + starts_at,
+    )
+
+    created = await create_reservation(repository, payload, now=payload.starts_at - timedelta(hours=3))
+
+    assert created.amount == amount
+
+
 def test_reservation_times_use_the_bratislava_offset_in_winter_and_summer() -> None:
     repository = MemorySpotRepository((replace(MOCK_SPOTS[2], confirmed_bookings=()),))
     app.dependency_overrides[get_spot_repository] = lambda: repository

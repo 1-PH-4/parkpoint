@@ -17,11 +17,13 @@ const cases=[
     [105,30,53,6,59,11], // 52.5 cents
     [350,150,875,105,980,183],
     [1,30,1,0,1,0], // 0.5 cent
+    [200,240,800,96,896,168], // 01:00-04:00 on 31. 10. 2027: 4 real hours (the clocks go back)
+    [200,120,400,48,448,84], // 01:00-04:00 on 28. 3. 2027: 2 real hours (the clocks go forward)
 ]
 
 test("booking price: whole cents, the same as the server",()=>{
     for(const [price,minutes,base,fee,total,vat] of cases){
-        const result=calcPrice(price/100,600,600+minutes)
+        const result=calcPrice(price/100,minutes)
         assert.deepEqual(
             [result.base,result.fee,result.total,result.vat],
             [base/100,fee/100,total/100,vat/100],
@@ -31,7 +33,6 @@ test("booking price: whole cents, the same as the server",()=>{
     }
 })
 
-test("booking price: a reservation across midnight and an empty one",()=>{
-    assert.equal(calcPrice(2.5,1410,1470).total,2.8)
-    assert.deepEqual(calcPrice(2.5,600,600),{hours:0,base:0,fee:0,total:0,vat:0})
+test("booking price: an empty booking costs nothing",()=>{
+    assert.deepEqual(calcPrice(2.5,0),{hours:0,base:0,fee:0,total:0,vat:0})
 })

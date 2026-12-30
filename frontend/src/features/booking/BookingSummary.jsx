@@ -7,7 +7,7 @@ import { getDefaultPaymentMethod, getPaymentMethodList, subscribePaymentMethods 
 import { payReservation } from "../../api/reservations";
 import Button from "../../components/Button";
 import OfflineBanner from "../../components/OfflineBanner";
-import { localIso } from "../../lib/formatDate";
+import { formatDuration, localIso, termMinutes } from "../../lib/formatDate";
 import { formatPrice } from "../../lib/formatPrice";
 import { freeCancelText } from "../../lib/freeCancel";
 import useBack from "../../hooks/useBack";
@@ -62,6 +62,7 @@ export default function BookingSummary(){
     const [attemptId]=useState(()=>globalThis.crypto?.randomUUID?.()??Date.now()+"-"+Math.random())
 
     if(!term||!vehicle) return <Navigate to={"/spots/"+spot.id+"/book"} replace/>
+    const minutes=termMinutes(term.date,term.from,term.to) // the real length, which the price is for
 
     const pay=async()=>{
         setPhase("processing")
@@ -89,7 +90,7 @@ export default function BookingSummary(){
                 <div className="flex-none bg-surface shadow-bar">
                     <div className="px-4 pt-2.25">
                         <p className="tnum whitespace-nowrap text-time-fit">{formatWindow(term.from,term.to)}</p>
-                        <p className="text-lead text-ink-secondary">{formatDayLine(term.date,term.to-term.from)}</p>
+                        <p className="text-lead text-ink-secondary">{formatDayLine(term.date,minutes)}</p>
                     </div>
                     <div className="flex items-center justify-between gap-3 px-4 pt-4.5 pb-4">
                         <span className="flex items-center gap-2 text-body-sm text-ink-secondary">
@@ -107,6 +108,10 @@ export default function BookingSummary(){
                         <div className="my-1 h-px bg-border"/>
                         <Row strong label={t.total} value={formatPrice(price.total)}/>
                         <span className="text-caption font-medium text-ink-muted">{t.vat+" "+formatPrice(price.vat)}</span>
+                        {/* The night the clocks change: the real length differs from the clock times, and so does the price. */}
+                        {minutes!==term.to-term.from&&(
+                            <span className="text-caption font-medium text-ink-muted">{t.clockChange.replace("{duration}",formatDuration(minutes))}</span>
+                        )}
                     </section>
                 </article>
 

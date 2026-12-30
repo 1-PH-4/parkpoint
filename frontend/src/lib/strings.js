@@ -580,6 +580,7 @@ export const strings = {
         fee: "Poplatok",
         total: "Spolu",
         vat: "Vrátane DPH",
+        clockChange: "V noci sa mení čas, rezervácia preto trvá {duration}. Platíte za skutočný čas.",
         pay: "Zaplatiť",
         payAgain: "Zaplatiť znova",
         processing: "Spracúvame platbu",
