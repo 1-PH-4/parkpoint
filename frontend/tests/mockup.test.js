@@ -171,6 +171,9 @@ test("free cancellation: the day stands before the time, today has no day",async
     assert.equal(text("2026-12-28T17:00:00+01:00"),"Zadarmo zrušíte do zajtra 16:00")
     assert.equal(text("2026-12-31T09:30:00+01:00"),"Zadarmo zrušíte do štv 31. 12. 08:30")
     assert.equal(text("2026-12-27T08:30:00+01:00"),null)
+    // Exactly 60 minutes before the start it is no longer free, the same boundary as the server.
+    assert.equal(text("2026-12-27T09:00:00+01:00"),null)
+    assert.equal(text("2026-12-27T09:01:00+01:00"),"Zadarmo zrušíte do 08:01")
 })
 
 test("no location permission: the card has the icon panel, both texts and no button",async()=>{

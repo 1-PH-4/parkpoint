@@ -192,6 +192,35 @@ async def test_cancel_inside_60_minutes_is_rejected() -> None:
 
 
 @pytest.mark.anyio
+async def test_cancel_exactly_60_minutes_before_the_start_is_rejected() -> None:
+    # Specification, open point 1: from the moment 60 minutes before the start it is not free.
+    repository = MemorySpotRepository((replace(MOCK_SPOTS[4], confirmed_bookings=()),))
+    payload, starts_at = _late_payload("cancel-boundary")
+    created = await create_reservation(
+        repository, payload, now=starts_at - timedelta(hours=3)
+    )
+
+    with pytest.raises(ReservationCancelTooLate):
+        await cancel_reservation(
+            repository, created.id, now=starts_at - timedelta(minutes=60)
+        )
+    cancelled = await cancel_reservation(
+        repository, created.id, now=starts_at - timedelta(minutes=60, microseconds=1)
+    )
+    assert cancelled.status == "cancelled"
+
+
+@pytest.mark.anyio
+async def test_paid_exactly_60_minutes_before_the_start_is_late() -> None:
+    repository = MemorySpotRepository((replace(MOCK_SPOTS[4], confirmed_bookings=()),))
+    payload, starts_at = _late_payload("paid-boundary")
+    await create_reservation(repository, payload, now=starts_at - timedelta(minutes=60))
+
+    (stored,) = repository._reservations.values()
+    assert stored.paid_late is True
+
+
+@pytest.mark.anyio
 async def test_cancelled_reservation_cannot_be_cancelled_again() -> None:
     repository = MemorySpotRepository((replace(MOCK_SPOTS[4], confirmed_bookings=()),))
     payload, starts_at = _late_payload("cancel-twice")

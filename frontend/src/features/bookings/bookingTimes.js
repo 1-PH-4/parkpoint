@@ -37,6 +37,7 @@ export function detailVariant(b){
 // The line of the Termín row: "Dnes 17:00 – 18:00" (live, upcoming) or "18. 11. 2026 17:00 – 18:00" (completed).
 export const detailTerm=(b,variant)=>variant==="completed"?formatDateWithYear(b.starts_at)+" "+timeRange(b.starts_at,b.ends_at):termLine(b)
 
-// Free cancellation ends 60 minutes before the start (design.md). The server checks it again when it cancels.
+// Free cancellation ends 60 minutes before the start (design.md); from that moment it is no longer free, as on the server,
+// which checks it again when it cancels.
 export const freeCancelUntil=(b)=>formatTime(new Date(Date.parse(b.starts_at)-FREE_CANCEL_MS).toISOString())
-export const canCancel=(b)=>Date.parse(NOW)<=Date.parse(b.starts_at)-FREE_CANCEL_MS
+export const canCancel=(b)=>Date.parse(NOW)<Date.parse(b.starts_at)-FREE_CANCEL_MS
