@@ -171,6 +171,9 @@ test("free cancellation: the day stands before the time, today has no day",async
     assert.equal(text("2026-12-28T17:00:00+01:00"),"Zadarmo zrušíte do zajtra 16:00")
     assert.equal(text("2026-12-31T09:30:00+01:00"),"Zadarmo zrušíte do štv 31. 12. 08:30")
     assert.equal(text("2026-12-27T08:30:00+01:00"),null)
+    // Exactly 60 minutes before the start it is no longer free, the same boundary as the server.
+    assert.equal(text("2026-12-27T09:00:00+01:00"),null)
+    assert.equal(text("2026-12-27T09:01:00+01:00"),"Zadarmo zrušíte do 08:01")
 })
 
 test("no location permission: the card has the icon panel, both texts and no button",async()=>{
@@ -331,9 +334,9 @@ test("owner timeline: axis across midnight, buffers, reservation state, shortene
     assert.equal(reservationState(r,"2026-12-14T10:30:00+01:00"),"done")
 
     const server={first_name:"Jana",last_name:"Horváthová",phone:"+421 900 234 567",avatar_color:"burgundy"}
-    const seen=ownerCustomer(server,r.ends_at,"2026-12-15T10:30:00+01:00")
+    const seen=ownerCustomer(server,r.ends_at,"2027-01-13T10:29:00+01:00")
     assert.deepEqual(seen,{first_name:"Jana",last_initial:"H",avatar_color:"burgundy",phone:server.phone})
-    assert.equal(ownerCustomer(server,r.ends_at,"2026-12-15T10:31:00+01:00").phone,null)
+    assert.equal(ownerCustomer(server,r.ends_at,"2027-01-13T10:30:00+01:00").phone,null)
 })
 
 test("booking timeline: no windows left today gives [] and the time screen still renders",async()=>{

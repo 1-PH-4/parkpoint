@@ -49,7 +49,7 @@ class CustomerRead(BaseModel):
     last_initial: str | None
     # Decided by the server from the customer's id; the client only shows it.
     avatar_color: AvatarColor
-    # null once the reservation ended more than 24 hours ago (specification, open point 7).
+    # null once the reservation ended 30 days ago or more (specification, open point 7).
     phone: str | None
 
 

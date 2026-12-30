@@ -37,7 +37,7 @@ export async function cancelBooking(id) {
     await new Promise((resolve) => setTimeout(resolve, 500));
     const item = items.find((b) => b.id === id);
     if (!item || item.status !== "upcoming") throw Object.assign(new Error("Reservation not found"), { code: "not_found" });
-    if (Date.parse(MOCK_NOW) > Date.parse(item.starts_at) - FREE_CANCEL_MS) throw Object.assign(new Error("Too late"), { code: "too_late" });
+    if (Date.parse(MOCK_NOW) >= Date.parse(item.starts_at) - FREE_CANCEL_MS) throw Object.assign(new Error("Too late"), { code: "too_late" });
     item.status = "cancelled";
 }
 

@@ -174,7 +174,9 @@ async def cancel_reservation(
     reservation = await repository.get_reservation(reservation_id, DEMO_CUSTOMER_ID)
     if reservation.state == "cancelled":
         raise ReservationAlreadyCancelled("Reservation is already cancelled")
-    if current_time > reservation.starts_at - FREE_CANCELLATION:
+    # From the moment 60 minutes before the start it is no longer free (specification, open point 1),
+    # the same boundary as paid_late above.
+    if current_time >= reservation.starts_at - FREE_CANCELLATION:
         raise ReservationCancelTooLate(
             "Free cancellation ended 60 minutes before the start"
         )

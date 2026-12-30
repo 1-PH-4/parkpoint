@@ -20,8 +20,8 @@ from app.services.spot_status import OwnerSpotNotFound
 
 INCOME_DAYS = 7
 # How long the owner still sees the customer's phone after the end, e.g. to report an overstay (specification 9).
-# A placeholder until the team decides open point 7 (GDPR).
-PHONE_VISIBLE_AFTER_END = timedelta(hours=24)
+# Fixed 30 days, not a calendar month. Open point 7 (GDPR) is still not decided.
+PHONE_VISIBLE_AFTER_END = timedelta(days=30)
 
 
 async def get_owner_overview(
