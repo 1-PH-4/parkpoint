@@ -1,6 +1,7 @@
 from datetime import UTC, date, datetime, timedelta
 
-from app.domain.customer import CustomerContact
+from app.domain.avatar import avatar_color
+from app.domain.customer import CustomerContact, last_initial
 from app.domain.pricing import round_money
 from app.domain.reservation import Reservation
 from app.domain.spot import Spot
@@ -101,6 +102,8 @@ def _owner_reservation(
         customer=(
             CustomerRead(
                 first_name=contact.first_name,
+                last_initial=last_initial(contact.last_name),
+                avatar_color=avatar_color(reservation.customer_id),
                 phone=contact.phone if phone_visible else None,
             )
             if contact is not None

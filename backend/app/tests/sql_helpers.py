@@ -78,7 +78,7 @@ def _users() -> list[User]:
         User(
             id=user_id,
             first_name=contact.first_name,
-            last_name="Test",
+            last_name=contact.last_name,
             email=f"user{user_id}@example.com",
             phone=contact.phone,
         )
