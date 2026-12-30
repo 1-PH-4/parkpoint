@@ -112,6 +112,9 @@ class SpotCreate(BaseModel):
             raise ValueError("Entry code is required")
         if self.entry_method != "code" and self.entry_code is not None:
             raise ValueError("Entry code is only allowed for code access")
+        # A new spot has no default schedule and is published at once (specification 32a, open point 9).
+        if not any(self.weekly_windows.values()):
+            raise ValueError("At least one weekly window is required")
         if self.city == "":
             self.city = None
         return self

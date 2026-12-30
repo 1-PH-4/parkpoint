@@ -48,6 +48,7 @@ from app.services.spot_availability import (
 from app.services.spot_creation import create_spot
 from app.services.spot_status import (
     OwnerSpotNotFound,
+    SpotHasNoAvailability,
     update_spot_status,
 )
 from app.services.weekly_schedule import replace_weekly_schedule
@@ -144,6 +145,11 @@ async def set_spot_status(
         raise HTTPException(
             status_code=409,
             detail="Owner registration must be completed before publishing spots",
+        ) from None
+    except SpotHasNoAvailability:
+        raise HTTPException(
+            status_code=422,
+            detail="A spot needs at least one weekly window before it can be published",
         ) from None
     return OwnerSpotRead.from_domain(spot)
 
